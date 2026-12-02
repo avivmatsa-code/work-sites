@@ -1205,6 +1205,42 @@
     text-align: center;
   }
 
+  /* Spacious Topic Summary Table (שורה אחת לכל נושא - מרווחת וברורה) */
+  .spacious-topics-table th {
+    padding: 16px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    background-color: var(--bg-muted);
+  }
+  .spacious-topics-table tbody tr.topic-row {
+    height: 64px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .spacious-topics-table tbody tr.topic-row:hover {
+    background-color: var(--theme-tint) !important;
+  }
+  .spacious-topics-table tbody tr.topic-row td {
+    padding: 16px 20px;
+    font-size: 15px;
+    vertical-align: middle;
+  }
+  .spacious-topics-table tbody tr.section-divider-row td {
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    background-color: var(--bg-muted);
+    color: var(--theme-primary);
+    border-top: 2px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .spacious-topics-table tbody tr.subtotal-row td,
+  .spacious-topics-table tbody tr.total-row td {
+    padding: 16px 20px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
   /* Responsive Breakpoints (1280px, 768px, 480px) */
   @media (max-width: 1280px) {
     .kpi-grid {
@@ -1632,23 +1668,27 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">מצב תחומי החיוב במערכת (הפרדה בין תקנת שירותי מידע לתקנת אגרות העברת בעלות)</div>
-            <div class="card-subtitle">כל תחום חיוב נפתח אוטומטית בתפריט הימני ברגע שנטען עבורו קובץ נתונים מתאים</div>
+            <div class="card-title">ריכוז סכומי חיוב לפי נושאים - שורה אחת לכל נושא (בהפרדה חזקה בין שירותי מידע לאגרות העברת בעלות)</div>
+            <div class="card-subtitle">לחיצה (קליק אחד) על כל שורת נושא בטבלה מובילה ישירות למסך הפירוט של אותו נושא בתפריט הימני</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-success" onclick="exportUnifiedToExcel()">📥 ייצוא לאקסל (.xlsx)</button>
+            <button class="btn" onclick="window.print()">🖨️ הדפס דוח</button>
           </div>
         </div>
         <div class="table-container">
-          <table id="tblDataSourcesDomains">
+          <table id="tblDataSourcesDomains" class="spacious-topics-table">
             <thead>
               <tr>
-                <th>תחום חיוב</th>
-                <th>קטגוריה / תקנה</th>
-                <th>סוג קובץ נתמך</th>
-                <th>כלל זיהוי אוטומטי</th>
+                <th>נושא החיוב (תחום)</th>
+                <th>סיווג תקנה תקציבית</th>
                 <th>סטטוס בתפריט</th>
-                <th>קבצים / חודשים שנטענו</th>
-                <th>כמות לחיוב</th>
-                <th>סכום לתשלום (₪)</th>
-                <th>מעבר למסך</th>
+                <th>קבצים ותקופות פעילות</th>
+                <th>מספר לקוחות / ספקים</th>
+                <th>סך כמות יחידות / העברות</th>
+                <th>תעריף מותאם לתקופה</th>
+                <th>סה"כ סכום לחיוב בנושא (₪)</th>
+                <th>מעבר למסך הפירוט</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -1689,8 +1729,8 @@
     <div id="screenUnified" class="screen-pane">
       <div class="workspace-header-bar">
         <div>
-          <h1 class="workspace-screen-title">מסך החיובים המאוחד - ריכוז כלל הלקוחות והספקים (בהפרדה בין שירותי מידע להעברת בעלות)</h1>
-          <div class="workspace-screen-subtitle">ריכוז החיובים לכל לקוח בהתאם לקבצים שנטענו, תוך הפרדה מלאה בין סכומי שירותי מידע לסכומי אגרות העברת בעלות (תקנות תקציביות נפרדות) | לחיצה על שורת לקוח פותחת פירוט מלא</div>
+          <h1 class="workspace-screen-title">מסך החיובים המאוחד - סיכום לפי נושאים וזיהוי כל החיובים ללקוח בכל התחומים</h1>
+          <div class="workspace-screen-subtitle">טבלה מרווחת עם שורה אחת לכל נושא (לחיצה מובילה למסך הפירוט בתפריט) + טבלת זיהוי כל החיובים לכל לקוח בכל התחומים, בהפרדה חזקה בין שירותי מידע לאגרות העברת בעלות</div>
         </div>
         <div class="toolbar-actions">
           <button class="btn btn-primary" onclick="openCentralFileBrowser()">➕ טעינת קבצים נוספים</button>
@@ -1711,9 +1751,9 @@
           <div class="form-field">
             <label for="selUnifiedDomain">סינון לפי קטגוריית תקנה / תחום חיוב</label>
             <select id="selUnifiedDomain" class="form-control" onchange="onUnifiedFilterChange()">
-              <option value="ALL">כל התחומים (עמודות נפרדות לשירותי מידע ולהעברת בעלות)</option>
-              <option value="CAT:INFO">שירותי מידע בלבד (כל תחומי המידע)</option>
-              <option value="CAT:OWNERSHIP">אגרות העברת בעלות בלבד (תקנה נפרדת)</option>
+              <option value="ALL">כל התחומים (הפרדה מלאה בין שירותי מידע להעברת בעלות)</option>
+              <option value="CAT:INFO">שירותי מידע בלבד (תקנה 40-50-01-36)</option>
+              <option value="CAT:OWNERSHIP">אגרות העברת בעלות בלבד (תקנה נפרדת 00-24-03-01)</option>
               <option value="שאילתות אצוות">שירותי מידע: שאילתות אצוות</option>
               <option value="שאילתות און ליין">שירותי מידע: שאילתות און ליין</option>
               <option value="תחנות צילום">שירותי מידע: תחנות צילום</option>
@@ -1729,7 +1769,7 @@
             <input type="text" id="txtUnifiedSearch" class="form-control" placeholder="הקלד שם לקוח, קוד גורם, ח.פ. או קוד מרכבה..." oninput="onUnifiedFilterChange()">
           </div>
           <div class="form-field">
-            <label for="selUnifiedSort">מיון תצוגה</label>
+            <label for="selUnifiedSort">מיון תצוגת לקוחות</label>
             <div style="display:flex; gap:8px;">
               <select id="selUnifiedSort" class="form-control" onchange="onUnifiedFilterChange()">
                 <option value="PAY_DESC">לפי היקף חיוב כספי (מהגבוה לנמוך)</option>
@@ -1746,11 +1786,43 @@
 
       <div class="kpi-grid" id="unifiedKpiGrid"></div>
 
+      <!-- Table 1: Spacious Summary Table - One Row per Topic (Clicks navigate to topic detail screen) -->
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">טבלת החיובים המאוחדת לכלל הלקוחות במערכת (הפרדה מלאה בין שירותי מידע לאגרות העברת בעלות)</div>
-            <div class="card-subtitle">לחיצה (קליק אחד) על כל לקוח פותחת חלונית פירוט מלאה המפרידה בין מרכיבי שירותי המידע למרכיבי אגרות העברת הבעלות</div>
+            <div class="card-title">טבלה 1: ריכוז סכומי חיוב לפי נושאים - שורה אחת לכל נושא (בהפרדה בין שירותי מידע לאגרות העברת בעלות)</div>
+            <div class="card-subtitle">לחיצה (קליק אחד) על כל שורת נושא מובילה ישירות למסך הפירוט של אותו נושא בתפריט הימני</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-success" onclick="exportUnifiedToExcel()">📥 ייצוא לאקסל (.xlsx)</button>
+            <button class="btn" onclick="window.print()">🖨️ הדפס דוח</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table id="tblUnifiedTopicsSummary" class="spacious-topics-table">
+            <thead>
+              <tr>
+                <th>נושא החיוב (תחום)</th>
+                <th>סיווג תקנה תקציבית</th>
+                <th>חודשי פעילות בסינון</th>
+                <th>לקוחות / ספקים בנושא</th>
+                <th>סך כמות יחידות / העברות</th>
+                <th>תעריף מותאם לתקופה</th>
+                <th>סה"כ סכום לחיוב בנושא (₪)</th>
+                <th>מעבר למסך הפירוט</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Table 2: Unified Customer Charges across ALL Domains -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">טבלה 2: זיהוי וריכוז כל החיובים ללקוח בכל התחומים (הפרדה מלאה בין שירותי מידע לאגרות העברת בעלות)</div>
+            <div class="card-subtitle">לחיצה (קליק אחד) על כל לקוח פותחת חלונית פירוט של כל חיוביו בכל התחומים, תוך הפרדה בין שירותי מידע לאגרות העברת בעלות</div>
           </div>
           <div style="display:flex; gap:8px;">
             <button class="btn btn-success" onclick="exportUnifiedToExcel()">📥 ייצוא לאקסל (.xlsx)</button>
@@ -1766,7 +1838,7 @@
                 <th>קוד גורם / זכיין</th>
                 <th>קוד מרכבה</th>
                 <th>שם הלקוח / הספק</th>
-                <th>תחומי חיוב (נושאים)</th>
+                <th>כל תחומי החיוב של הלקוח</th>
                 <th>כמות (שירותי מידע)</th>
                 <th>סך לתשלום - שירותי מידע (₪)</th>
                 <th>כמות העברות בעלות</th>
@@ -2794,11 +2866,10 @@
               </select>
             </div>
             <div class="form-field">
-              <label for="numTestsTariff">תעריף ליחידה (₪) - מק"ט 8002290</label>
+              <label for="numTestsTariff">תעריף קבוע למבחן עיוני (₪) - מק"ט 8002290</label>
               <div style="display:flex; gap:8px;">
                 <input type="number" id="numTestsTariff" class="form-control" step="0.01" min="0" value="4.20" oninput="onTestsFilterChange()">
-                <button type="button" class="btn" onclick="setTestsTariff(4.20)" title="תעריף מבחן עיוני (4.20 ₪)">4.20 ₪</button>
-                <button type="button" class="btn" onclick="setTestsTariff(6.93)" title="תעריף שאילתה (6.93 ₪)">6.93 ₪</button>
+                <button type="button" class="btn btn-primary" onclick="setTestsTariff(4.20)" title="תעריף קבוע למבחן עיוני בכל התקופה (4.20 ₪)">4.20 ₪ (קבוע)</button>
               </div>
             </div>
             <div class="form-field">
@@ -2876,7 +2947,7 @@
           </div>
           <div class="report-control-footer">
             <span id="testsFooterSource">מקור הנתונים: דוחות PDF מבחנים עיוניים לזכיין</span>
-            <span id="testsFooterControl">כלל חישוב: כמות נבחנים לזכיין בחודש × תעריף ליחידה (מק"ט 8002290)</span>
+            <span id="testsFooterControl">כלל חישוב: כמות נבחנים לזכיין בחודש × תעריף קבוע למבחן עיוני (4.20 ₪ בכל התקופה)</span>
           </div>
         </div>
       </div>
@@ -2889,7 +2960,7 @@
       <div class="workspace-header-bar">
         <div>
           <h1 class="workspace-screen-title">חיוב קורסים - ריכוז שאילתות ותשלומים לפי ספק וחודש (PDF)</h1>
-          <div class="workspace-screen-subtitle">קליטת דוחות PDF חודשיים של קורסי רענון וקורסי נהיגה נכונה (רשת עמל, מיב"ע, אורט, אנקורי) | תעריף עד 07/2026: 18.20 ₪ | תעריף מ-08/2026: 6.93 ₪</div>
+          <div class="workspace-screen-subtitle">קליטת דוחות PDF חודשיים של קורסי רענון וקורסי נהיגה נכונה (רשת עמל, מיב"ע, אורט, אנקורי) | תעריפים לפי תקופה: החל מ-10/2026: 6.93 ₪ | 1.7.26–30.9.26: 18.20 ₪ | מ-1.7.25: 17.90 ₪ | מ-1.7.24: 17.30 ₪ | מ-1.7.23: 16.80 ₪</div>
         </div>
         <div class="toolbar-actions" id="coursesHeaderToolbar" style="display:none;">
           <button class="btn btn-primary" onclick="openCoursesFileBrowser(false)">➕ הוספת דוח PDF נוסף</button>
@@ -2907,7 +2978,7 @@
           <div class="dropzone-title">טעינת דוחות סיכום קורסים שהסתיימו בפורמט PDF (NK2015F2 / NK2015FP)</div>
           <div class="dropzone-subtitle" id="coursesDropZoneSubtitle">
             גרור לכאן קובץ PDF חודשי אחד או יותר של סיכום קורסים (רשת עמל, מיב"ע, אורט, אנקורי וכו'), או לחץ לבחירת הקבצים.
-            המערכת מחשבת אוטומטית תעריף 18.20 ₪ עד יולי 2026 ותעריף 6.93 ₪ החל מאוגוסט 2026.
+            המערכת מחשבת אוטומטית את התעריף לפי תקופת הפעילות (החל מאוקטובר 2026: 6.93 ₪ | 1.7.2026–30.9.2026: 18.20 ₪ | מ-1.7.2025: 17.90 ₪ | מ-1.7.2024: 17.30 ₪ | מ-1.7.2023: 16.80 ₪).
           </div>
           <div class="dropzone-actions">
             <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); openCoursesFileBrowser(false)">📂 פתיחת חלונית לבחירת / הוספת דוחות PDF (Browse)</button>
@@ -2933,11 +3004,14 @@
               </select>
             </div>
             <div class="form-field">
-              <label for="selCoursesTariffPeriod">סינון לפי תקופת תעריף</label>
+              <label for="selCoursesTariffPeriod">סינון לפי מדרגת תעריף תקופתית</label>
               <select id="selCoursesTariffPeriod" class="form-control" onchange="onCoursesFilterChange()">
-                <option value="ALL">כל התקופות (18.20 ₪ / 6.93 ₪)</option>
-                <option value="UNTIL_JULY">עד יולי 2026 (תעריף 18.20 ₪)</option>
-                <option value="FROM_AUG">החל מאוגוסט 2026 (תעריף 6.93 ₪)</option>
+                <option value="ALL">כל התקופות (6.93 / 18.20 / 17.90 / 17.30 / 16.80 ₪)</option>
+                <option value="T_693">החל מ-01/10/2026 (תעריף שאילתה 6.93 ₪)</option>
+                <option value="T_1820">01/07/2026 עד 30/09/2026 (תעריף 18.20 ₪)</option>
+                <option value="T_1790">01/07/2025 עד 30/06/2026 (תעריף 17.90 ₪)</option>
+                <option value="T_1730">01/07/2024 עד 30/06/2025 (תעריף 17.30 ₪)</option>
+                <option value="T_1680">01/07/2023 עד 30/06/2024 (תעריף 16.80 ₪)</option>
               </select>
             </div>
             <div class="form-field">
@@ -3012,7 +3086,7 @@
           </div>
           <div class="report-control-footer">
             <span id="coursesFooterSource">מקור הנתונים: דוחות PDF סיכום קורסים שהסתיימו (NK2015F2 / NK2015FP)</span>
-            <span id="coursesFooterControl">כלל חישוב: עד סוף יולי 2026 תעריף 18.20 ₪ ליחידה | החל מאוגוסט 2026 תעריף 6.93 ₪ ליחידה</span>
+            <span id="coursesFooterControl">כלל חישוב: החל מ-10/2026: 6.93 ₪ | 1.7.2026–30.9.2026: 18.20 ₪ | מ-1.7.2025: 17.90 ₪ | מ-1.7.2024: 17.30 ₪ | מ-1.7.2023: 16.80 ₪</span>
           </div>
         </div>
       </div>
@@ -3066,7 +3140,7 @@
           </div>
           <div class="report-control-footer">
             <span>מקור הנתונים: דוחות PDF חודשיים של מבחנים עיוניים לזכיין</span>
-            <span>בקרת התאמה מלאה: סך כל הנבחנים זהה לסכום 9 שפות הבחינה בדוח המקור</span>
+            <span>בקרת התאמה מלאה: סך כל הנבחנים זהה לסכום 9 שפות הבחינה בדוח המקור (תעריף קבוע: 4.20 ₪)</span>
           </div>
         </div>
       </div>
@@ -3121,7 +3195,7 @@
           </div>
           <div class="report-control-footer">
             <span>מקור הנתונים: דוחות PDF סיכום קורסים שהסתיימו (NK2015F2 / NK2015FP)</span>
-            <span>בקרת תעריף: עד 07/2026 תעריף 18.20 ₪ | החל מ-08/2026 תעריף 6.93 ₪</span>
+            <span>בקרת תעריף: החל מ-10/2026: 6.93 ₪ | 1.7.26–30.9.26: 18.20 ₪ | מ-1.7.25: 17.90 ₪ | מ-1.7.24: 17.30 ₪ | מ-1.7.23: 16.80 ₪</span>
           </div>
         </div>
       </div>
@@ -3150,7 +3224,7 @@
           <div class="dropzone-icon">🧾</div>
           <div class="dropzone-title">טעינת קובץ ההכנסות - כל החשבוניות שהופקו השנה (.xlsx)</div>
           <div class="dropzone-subtitle" id="missingInvoicesDropZoneSubtitle">
-            גרור לכאן את קובץ ההכנסות השנתי ממרכבה (למשל: 2026_11_23_-_הכנסות_שנה_נוכחית.xlsx), או לחץ לבחירת הקובץ מהמחשב.
+            גרור לכאן את קובץ ההכנסות השנתי ממרכבה (למשל: 2026_12_02_-_הכנסות_שנה_נוכחית.xlsx), או לחץ לבחירת הקובץ מהמחשב.
             המערכת תצליב אוטומטית בין כל החיובים שנטענו במערכת בחודש הפעילות לבין החשבוניות שהופקו בחודש העוקב (לפי קוד לקוח במרכבה בעמודה D, או שם חשבון בעמודה E, וסכום החשבונית בעמודה L).
           </div>
           <div class="dropzone-actions">
@@ -3176,11 +3250,11 @@
               </select>
             </div>
             <div class="form-field">
-              <label for="selMissingDomain">3. סינון לפי תחום חיוב</label>
+              <label for="selMissingDomain">3. סינון לפי תחום חיוב / תקנה</label>
               <select id="selMissingDomain" class="form-control" onchange="onMissingFilterChange()">
-                <option value="ALL">כל תחומי החיוב שנטענו</option>
-                <option value="CAT:INFO">שירותי מידע בלבד (כל תחומי המידע)</option>
-                <option value="CAT:OWNERSHIP">אגרות העברת בעלות בלבד (תקנה נפרדת)</option>
+                <option value="ALL">כל תחומי החיוב והתקנות</option>
+                <option value="CAT:INFO">שירותי מידע בלבד (תקנה 40-50-01-36)</option>
+                <option value="CAT:OWNERSHIP">אגרות העברת בעלות בלבד (תקנה 00-24-03-01)</option>
                 <option value="שאילתות אצוות">שירותי מידע: שאילתות אצוות</option>
                 <option value="שאילתות און ליין">שירותי מידע: שאילתות און ליין</option>
                 <option value="תחנות צילום">שירותי מידע: תחנות צילום</option>
@@ -3200,6 +3274,7 @@
                   <option value="AMOUNT_DIFF">קיימת חשבונית ללקוח אך בסכום שונה</option>
                   <option value="MATCHED_ONLY">חיובים תקינים שנמצאה להם חשבונית</option>
                   <option value="ALL">הצג הכל (חיובים חסרים + תקינים)</option>
+                  <option value="RAW_INVOICES">כל החשבוניות בקובץ ההכנסות (לפי תקנה ונושא)</option>
                 </select>
               </div>
             </div>
@@ -4129,13 +4204,15 @@ async function readZipEntries(arrayBuffer) {
     const extraLen = view.getUint16(pos + 30, true);
     const commentLen = view.getUint16(pos + 32, true);
     const localHeaderOffset = view.getUint32(pos + 42, true);
-    const name = decoder.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+    const name = decoder.decode(bytes.subarray(pos + 46, pos + 46 + nameLen)).replace(/\\/g, "/");
     entries[name] = { method, compSize, uncompSize, localHeaderOffset };
     pos += 46 + nameLen + extraLen + commentLen;
   }
 
   async function getEntryText(entryName) {
-    const info = entries[entryName];
+    const normTarget = entryName.replace(/\\/g, "/").toLowerCase();
+    const actualKey = Object.keys(entries).find(k => k.toLowerCase() === normTarget);
+    const info = actualKey ? entries[actualKey] : null;
     if (!info) return null;
     const lhPos = info.localHeaderOffset;
     const lhNameLen = view.getUint16(lhPos + 26, true);
@@ -4144,11 +4221,8 @@ async function readZipEntries(arrayBuffer) {
     const compData = bytes.subarray(dataStart, dataStart + info.compSize);
     if (info.method === 0) return decoder.decode(compData);
     if (info.method === 8) {
-      const ds = new DecompressionStream("deflate-raw");
-      const writer = ds.writable.getWriter();
-      writer.write(compData);
-      writer.close();
-      const resp = new Response(ds.readable);
+      const stream = new Blob([compData]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      const resp = new Response(stream);
       return decoder.decode(await resp.arrayBuffer());
     }
     throw new Error("שיטת דחיסה לא נתמכת בקובץ XLSX");
@@ -4165,7 +4239,8 @@ async function parseXlsxFirstSheetRows(file) {
   const ssXmlText = await zip.getEntryText("xl/sharedStrings.xml");
   if (ssXmlText) {
     const ssDoc = domParser.parseFromString(ssXmlText, "application/xml");
-    const siNodes = ssDoc.getElementsByTagName("si");
+    let siNodes = ssDoc.getElementsByTagName("si");
+    if (!siNodes || siNodes.length === 0) siNodes = ssDoc.getElementsByTagNameNS("*", "si");
     for (let i = 0; i < siNodes.length; i++) {
       sharedStrings.push(siNodes[i].textContent || "");
     }
@@ -4176,12 +4251,14 @@ async function parseXlsxFirstSheetRows(file) {
 
   const shXmlText = await zip.getEntryText(sheetName);
   const shDoc = domParser.parseFromString(shXmlText, "application/xml");
-  const rowNodes = shDoc.getElementsByTagName("row");
+  let rowNodes = shDoc.getElementsByTagName("row");
+  if (!rowNodes || rowNodes.length === 0) rowNodes = shDoc.getElementsByTagNameNS("*", "row");
 
   const sheetRows = [];
   for (let i = 0; i < rowNodes.length; i++) {
     const rNode = rowNodes[i];
-    const cNodes = rNode.getElementsByTagName("c");
+    let cNodes = rNode.getElementsByTagName("c");
+    if (!cNodes || cNodes.length === 0) cNodes = rNode.getElementsByTagNameNS("*", "c");
     const cols = {};
     for (let j = 0; j < cNodes.length; j++) {
       const c = cNodes[j];
@@ -4192,7 +4269,8 @@ async function parseXlsxFirstSheetRows(file) {
       if (t === "inlineStr") {
         val = c.textContent || "";
       } else {
-        const vNode = c.getElementsByTagName("v")[0];
+        let vNode = c.getElementsByTagName("v")[0];
+        if (!vNode) vNode = c.getElementsByTagNameNS("*", "v")[0];
         if (vNode) {
           val = vNode.textContent || "";
           if (t === "s") {
@@ -4476,9 +4554,17 @@ function downloadNativeXlsx(filename, sheets) {
 }
 
 /* =========================================================================
-   DOMAIN 1: שאילתות אצוות (BATCH QUERIES LOGIC)
+   PERIOD-AWARE TARIFF ENGINE & DOMAIN 1: שאילתות אצוות (BATCH QUERIES LOGIC)
    ========================================================================= */
 const BATCH_SKU_UNIT_PRICE = 6.93;
+
+function getQueryTariffByYear(yearOrMonthKey) {
+  const s = String(yearOrMonthKey || "").trim();
+  const m = s.match(/(20\d{2})/);
+  const y = m ? parseInt(m[1], 10) : 2026;
+  if (y <= 2025) return 6.10;
+  return 6.93;
+}
 
 const HEB_MONTHS_NAMES = {
   1: "ינואר", 2: "פברואר", 3: "מרץ", 4: "אפריל",
@@ -4635,13 +4721,15 @@ function getAggregatedBatchClients() {
         suspectPairs.push(`יום ${d1.day} ויום ${d2.day} (כמות: ${fmtNum(d1.quantity)})`);
       }
     }
+    const unitTariff = getQueryTariffByYear(item.year);
     return {
       ...item,
+      unitTariff,
       fileNamesList: Array.from(item.fileNames).join(", "),
       days: sortedDays,
       hasSuspiciousDuplicate,
       suspectSummary: suspectPairs.join(" | "),
-      amountToPay: Number((item.totalQuantity * BATCH_SKU_UNIT_PRICE).toFixed(2))
+      amountToPay: Number((item.totalQuantity * unitTariff).toFixed(2))
     };
   });
 
@@ -4684,7 +4772,7 @@ function populateBatchPeriods(forceShowAll = false) {
   let html = `<option value="ALL">כל התקופות והקבצים שנטענו (${sortedPeriods.length} תקופות | ${sortedFiles.length} קבצים)</option>`;
   for (const p of sortedPeriods) {
     const [y, m] = p.split("-");
-    html += `<option value="PERIOD:${escHtml(p)}">חודש פעילות: ${parseInt(m, 10)}/${y}</option>`;
+    html += `<option value="PERIOD:${escHtml(p)}">חודש פעילות: ${parseInt(m, 10)}/${y} (תעריף: ${fmtCurrency(getQueryTariffByYear(y))})</option>`;
   }
   if (sortedFiles.length > 1) {
     for (const fn of sortedFiles) {
@@ -4742,15 +4830,16 @@ function renderBatchScreens() {
     navBadge.textContent = "ממתין";
     navBadge.className = "badge badge-muted";
     document.getElementById("batchDropZoneSubtitle").textContent =
-      "גרור לכאן קובץ אקסל (אחד או יותר) של שאילתות אצוות, או לחץ על הכפתור לפתיחת חלונית הדפדפן ובחירת הקובץ מהמחשב. כל קובץ נוסף שייטען יישמר בזיכרון הסשן לצד הקבצים הקודמים ויאפשר סינון ביניהם.";
+      "גרור לכאן קובץ אקסל (אחד או יותר) של שאילתות אצוות, או לחץ על הכפתור לפתיחת חלונית הדפדפן ובחירת הקובץ מהמחשב. תעריף מותאם אוטומטית לשנת הפעילות (2025: 6.10 ₪ | 2026: 6.93 ₪).";
     return;
   }
 
   const clients = getAggregatedBatchClients();
   const totalQueries = clients.reduce((acc, c) => acc + c.totalQuantity, 0);
-  const totalAmount = Number((totalQueries * BATCH_SKU_UNIT_PRICE).toFixed(2));
+  const totalAmount = Number(clients.reduce((acc, c) => acc + c.amountToPay, 0).toFixed(2));
   const suspectCount = clients.filter(c => c.hasSuspiciousDuplicate).length;
   const periods = Array.from(new Set(clients.map(c => `${c.month}/${c.year}`).filter(x => x !== "/"))).join(", ") || "-";
+  const distinctTariffs = Array.from(new Set(clients.map(c => fmtCurrency(c.unitTariff)))).join(" / ") || "6.93 ₪";
 
   navBadge.textContent = `${fmtNum(clients.length)} שורות`;
   navBadge.className = "badge badge-success";
@@ -4774,9 +4863,9 @@ function renderBatchScreens() {
       <div class="kpi-meta"><span>כמות חודשית מלאה לכל הלקוחות</span><span>ממוצע לשורה: ${clients.length ? fmtNum(Math.round(totalQueries / clients.length)) : 0}</span></div>
     </div>
     <div class="kpi-card kpi-success">
-      <div class="kpi-label"><span>סה"כ סכום לתשלום (₪)</span><span class="badge badge-success">6.93 ₪ ליחידה</span></div>
+      <div class="kpi-label"><span>סה"כ סכום לתשלום (₪)</span><span class="badge badge-success">תעריף: ${escHtml(distinctTariffs)}</span></div>
       <div class="kpi-val">${fmtCurrency(totalAmount)}</div>
-      <div class="kpi-meta"><span>מחושב ככמות שאילתות × 6.93 ₪</span><span>מוכן לייצוא לאקסל</span></div>
+      <div class="kpi-meta"><span>תעריף מותאם לשנה (2025: 6.10 ₪ | 2026: 6.93 ₪)</span></div>
     </div>
   `;
   document.getElementById("batchKpiGrid").innerHTML = kpiHtml;
@@ -4806,7 +4895,7 @@ function renderBatchScreens() {
         ? `<span class="suspect-alert-icon" title="חשד לטעות: כמות זהה בתאריכים סמוכים (${escHtml(c.suspectSummary)}). לחץ לבדיקת הפירוט היומי." onclick="event.stopPropagation(); openBatchClientDrilldown('${escHtml(c.payerCode)}', '${escHtml(c.year)}', '${escHtml(c.month)}')">!</span>`
         : "";
 
-      const periodBadge = `<span class="badge badge-muted">${escHtml(String(c.month).padStart(2, "0"))}/${escHtml(c.year)}</span>`;
+      const periodBadge = `<span class="badge badge-muted">${escHtml(String(c.month).padStart(2, "0"))}/${escHtml(c.year)} (${fmtCurrency(c.unitTariff)})</span>`;
 
       const rowHtml = `
         <tr class="clickable-row" onclick="openBatchClientDrilldown('${escHtml(c.payerCode)}', '${escHtml(c.year)}', '${escHtml(c.month)}')" title="לחיצה (קליק אחד) לפתיחת הפירוט היומי של הלקוח">
@@ -4845,7 +4934,7 @@ function renderBatchScreens() {
   document.getElementById("batchFooterSource").textContent =
     `מקור הנתונים בסשן (${batchState.fileNames.length} קבצים): ${batchState.fileNames.join(", ")} | חודשי פעילות: ${periods}`;
   document.getElementById("batchFooterControl").textContent =
-    `בקרת התאמה: ${fmtNum(clients.length)} שורות לקוח | סה"כ שאילתות: ${fmtNum(totalQueries)} × 6.93 ₪ = ${fmtCurrency(totalAmount)}`;
+    `בקרת התאמה: ${fmtNum(clients.length)} שורות לקוח | סה"כ שאילתות: ${fmtNum(totalQueries)} | סה"כ לתשלום (${distinctTariffs}): ${fmtCurrency(totalAmount)}`;
 }
 
 function openBatchClientDrilldown(payerCode, year, month) {
@@ -4856,8 +4945,9 @@ function openBatchClientDrilldown(payerCode, year, month) {
 
   if (rows.length === 0) return;
   const first = rows[0];
+  const unitTariff = getQueryTariffByYear(year);
   const totalQty = rows.reduce((acc, r) => acc + r.quantity, 0);
-  const totalAmt = Number((totalQty * BATCH_SKU_UNIT_PRICE).toFixed(2));
+  const totalAmt = Number((totalQty * unitTariff).toFixed(2));
 
   let hasSuspect = false;
   const suspectList = [];
@@ -4886,7 +4976,7 @@ function openBatchClientDrilldown(payerCode, year, month) {
     ${suspectBanner}
     <div style="margin-bottom:16px; padding:12px 16px; background:var(--bg-muted); border:1px solid var(--border-color); border-radius:var(--radius-md); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
       <div><strong>שם הלקוח:</strong> ${escHtml(first.clientName)} (${escHtml(first.payerCode)})</div>
-      <div><strong>קוד מרכבה:</strong> ${escHtml(first.merkavaCode)} | <strong>חודש פעילות:</strong> ${escHtml(first.month)}/${escHtml(first.year)}</div>
+      <div><strong>קוד מרכבה:</strong> ${escHtml(first.merkavaCode)} | <strong>חודש פעילות:</strong> ${escHtml(first.month)}/${escHtml(first.year)} | <strong>תעריף:</strong> ${fmtCurrency(unitTariff)}</div>
       <div><strong>סה"כ לחודש:</strong> <span style="color:var(--theme-primary); font-weight:700;">${fmtNum(totalQty)} שאילתות</span> (${fmtCurrency(totalAmt)})</div>
     </div>
     <div class="table-container">
@@ -4896,7 +4986,7 @@ function openBatchClientDrilldown(payerCode, year, month) {
             <th>#</th>
             <th>יום בחודש (עמודה I)</th>
             <th>כמות שאילתות יומית</th>
-            <th>סכום לתשלום (₪)</th>
+            <th>סכום לתשלום (${fmtCurrency(unitTariff)})</th>
             <th>בקרת כפילויות</th>
           </tr>
         </thead>
@@ -4904,7 +4994,7 @@ function openBatchClientDrilldown(payerCode, year, month) {
   `;
 
   rows.forEach((r, idx) => {
-    const rowAmt = Number((r.quantity * BATCH_SKU_UNIT_PRICE).toFixed(2));
+    const rowAmt = Number((r.quantity * unitTariff).toFixed(2));
     const rowStyle = r.isSuspect ? `style="background-color:var(--bg-danger);"` : "";
     const statusHtml = r.isSuspect
       ? `<span class="badge badge-danger">! כמות זהה לתאריך סמוך</span>`
@@ -5018,7 +5108,7 @@ function exportBatchToExcel() {
     const suspectText = isWarn ? `! חשד לכפילות בתאריכים סמוכים (${c.suspectSummary})` : "תקין";
 
     for (const d of c.days) {
-      const dayAmt = Number((d.quantity * BATCH_SKU_UNIT_PRICE).toFixed(2));
+      const dayAmt = Number((d.quantity * c.unitTariff).toFixed(2));
       dailyRows.push([
         { v: periodLabel, t: "s", warn: d.isSuspect },
         { v: c.payerCode, t: "s", warn: d.isSuspect },
@@ -5039,12 +5129,12 @@ function exportBatchToExcel() {
       { v: suspectText, t: "s", warn: isWarn },
       { v: c.sku, t: "s", warn: isWarn },
       { v: c.totalQuantity, t: "n", warn: isWarn },
-      { v: BATCH_SKU_UNIT_PRICE, t: "c", warn: isWarn },
+      { v: c.unitTariff, t: "c", warn: isWarn },
       { v: c.amountToPay, t: "c", warn: isWarn }
     ];
   });
 
-  totalAmount = Number((totalQty * BATCH_SKU_UNIT_PRICE).toFixed(2));
+  totalAmount = Number(totalAmount.toFixed(2));
   const suspectClientsCount = clients.filter(c => c.hasSuspiciousDuplicate).length;
 
   summaryRows.push([
@@ -5055,7 +5145,7 @@ function exportBatchToExcel() {
     { v: suspectClientsCount > 0 ? `! ${suspectClientsCount} לקוחות עם חשד לכפילות` : "ללא חשד כפילויות", t: "s", bold: true },
     { v: "8001394", t: "s", bold: true },
     { v: totalQty, t: "n", bold: true },
-    { v: BATCH_SKU_UNIT_PRICE, t: "c", bold: true },
+    { v: "", t: "s", bold: true },
     { v: totalAmount, t: "c", bold: true }
   ]);
 
@@ -5081,7 +5171,7 @@ function exportBatchToExcel() {
 }
 
 /* =========================================================================
-   DOMAIN 1B: שאילתות און ליין (ONLINE QUERIES - NO ROW GROUPING, 6.93 ₪)
+   DOMAIN 1B: שאילתות און ליין (ONLINE QUERIES - NO ROW GROUPING, PERIOD TARIFF)
    ========================================================================= */
 function openOnlineFileBrowser(replaceAll) {
   if (replaceAll) {
@@ -5131,7 +5221,8 @@ function parseOnlineSheetRows(sheetRows, fileName) {
     const monthKey = `${year}-${month}`;
     const quantity = parseInt(qtyRaw || "0", 10) || 0;
     const sku = (cols[colMap.sku] || "").trim() || "8001398";
-    const amountToPay = Number((quantity * ONLINE_QUERY_UNIT_PRICE).toFixed(2));
+    const unitTariff = getQueryTariffByYear(year);
+    const amountToPay = Number((quantity * unitTariff).toFixed(2));
     rowSeq++;
 
     parsed.push({
@@ -5145,6 +5236,7 @@ function parseOnlineSheetRows(sheetRows, fileName) {
       quantity,
       sku,
       merkavaCode,
+      unitTariff,
       amountToPay,
       fileName
     });
@@ -5223,7 +5315,7 @@ function populateOnlinePeriods(resetToAll = false) {
 
   let html = `<option value="ALL">כל התקופות והקבצים שנטענו (${onlineState.fileNames.length} קבצים)</option>`;
   for (const [key, p] of periodSet.entries()) {
-    html += `<option value="${escHtml(key)}">חודש פעילות: ${escHtml(p.month)}/${escHtml(p.year)} (${fmtNum(p.count)} שורות)</option>`;
+    html += `<option value="${escHtml(key)}">חודש פעילות: ${escHtml(p.month)}/${escHtml(p.year)} (${fmtNum(p.count)} שורות | תעריף ${fmtCurrency(getQueryTariffByYear(p.year))})</option>`;
   }
   if (fileSet.size > 1) {
     for (const [key, f] of fileSet.entries()) {
@@ -5281,16 +5373,17 @@ function renderOnlineScreens() {
     navBadge.textContent = "ממתין";
     navBadge.className = "badge badge-muted";
     document.getElementById("onlineDropZoneSubtitle").textContent =
-      "גרור לכאן קובץ אקסל (אחד או יותר) של שאילתות און ליין (ללא קוד תשובה), או טען דרך מסך 'מקורות הנתונים'. כל השורות מוצגות כפי שהן (ללא קיבוץ) ומחושבות לפי 6.93 ₪ לשאילתה.";
+      "גרור לכאן קובץ אקסל (אחד או יותר) של שאילתות און ליין (ללא קוד תשובה), או טען דרך מסך 'מקורות הנתונים'. התעריף מותאם אוטומטית לשנת הפעילות (2025: 6.10 ₪ | 2026: 6.93 ₪).";
     return;
   }
 
   const rows = getFilteredOnlineRows();
   const totalQueries = rows.reduce((acc, r) => acc + r.quantity, 0);
-  const totalAmount = Number((totalQueries * ONLINE_QUERY_UNIT_PRICE).toFixed(2));
+  const totalAmount = Number(rows.reduce((acc, r) => acc + r.amountToPay, 0).toFixed(2));
   const uniqueCustomers = new Set(rows.map(r => r.payerCode || r.clientName)).size;
   const uniqueSkus = new Set(rows.map(r => r.sku)).size;
   const periods = Array.from(new Set(rows.map(r => `${r.month}/${r.year}`))).join(", ") || "-";
+  const distinctTariffs = Array.from(new Set(rows.map(r => fmtCurrency(r.unitTariff || getQueryTariffByYear(r.year))))).join(" / ") || "6.93 ₪";
 
   navBadge.textContent = `${fmtNum(onlineState.rawRows.length)} שורות`;
   navBadge.className = "badge badge-success";
@@ -5323,11 +5416,11 @@ function renderOnlineScreens() {
     <div class="kpi-card kpi-success">
       <div class="kpi-label">
         <span>סה"כ סכום לתשלום (₪)</span>
-        <span class="badge badge-success">תעריף: 6.93 ₪</span>
+        <span class="badge badge-success">תעריף: ${escHtml(distinctTariffs)}</span>
       </div>
       <div class="kpi-val">${fmtCurrency(totalAmount)}</div>
       <div class="kpi-meta">
-        <span>מחושב לפי כמות שאילתות בשורה × 6.93 ₪</span>
+        <span>מחושב לפי תעריף התקופה (2025: 6.10 ₪ | 2026: 6.93 ₪)</span>
       </div>
     </div>
   `;
@@ -5354,7 +5447,8 @@ function renderOnlineScreens() {
         ? `<span class="badge badge-warning" title="קוד מרכבה חסר / מאופס">${escHtml(r.merkavaCode || "00000000")}</span>`
         : `<span class="num">${escHtml(r.merkavaCode)}</span>`;
 
-      const periodBadge = `<span class="badge badge-muted">${escHtml(r.month)}/${escHtml(r.year)}</span>`;
+      const rowTariff = r.unitTariff || getQueryTariffByYear(r.year);
+      const periodBadge = `<span class="badge badge-muted">${escHtml(r.month)}/${escHtml(r.year)} (${fmtCurrency(rowTariff)})</span>`;
 
       const rowHtml = `
         <tr class="clickable-row" onclick="openOnlineClientDrilldown('${escHtml(r.payerCode)}', '${escHtml(r.year)}', '${escHtml(r.month)}', '${escHtml(r.rowId)}')" title="לחיצה (קליק אחד) לפתיחת פירוט שורות החיוב של הלקוח">
@@ -5392,7 +5486,7 @@ function renderOnlineScreens() {
   document.getElementById("onlineFooterSource").textContent =
     `מקור הנתונים בסשן (${onlineState.fileNames.length} קבצים): ${onlineState.fileNames.join(", ")} | חודשי פעילות: ${periods}`;
   document.getElementById("onlineFooterControl").textContent =
-    `בקרת התאמה: ${fmtNum(rows.length)} שורות חיוב (ללא קיבוץ) | סה"כ שאילתות: ${fmtNum(totalQueries)} × 6.93 ₪ = ${fmtCurrency(totalAmount)}`;
+    `בקרת התאמה: ${fmtNum(rows.length)} שורות חיוב (ללא קיבוץ) | סה"כ שאילתות: ${fmtNum(totalQueries)} | סה"כ לתשלום (${distinctTariffs}): ${fmtCurrency(totalAmount)}`;
 }
 
 function openOnlineClientDrilldown(payerCode, year, month, clickedRowId) {
@@ -5401,7 +5495,7 @@ function openOnlineClientDrilldown(payerCode, year, month, clickedRowId) {
 
   const first = clientRows[0];
   const totalQty = clientRows.reduce((a, b) => a + b.quantity, 0);
-  const totalAmt = Number((totalQty * ONLINE_QUERY_UNIT_PRICE).toFixed(2));
+  const totalAmt = Number(clientRows.reduce((a, b) => a + b.amountToPay, 0).toFixed(2));
   const distinctMonths = Array.from(new Set(clientRows.map(r => `${r.month}/${r.year}`))).join(", ");
   const distinctSkus = Array.from(new Set(clientRows.map(r => r.sku))).join(", ");
 
@@ -5432,6 +5526,7 @@ function openOnlineClientDrilldown(payerCode, year, month, clickedRowId) {
   clientRows.forEach((r, idx) => {
     const isClicked = r.rowId === clickedRowId;
     const style = isClicked ? `style="background-color:var(--bg-info);"` : "";
+    const rowTariff = r.unitTariff || getQueryTariffByYear(r.year);
     html += `
       <tr ${style}>
         <td class="num">${idx + 1}</td>
@@ -5440,7 +5535,7 @@ function openOnlineClientDrilldown(payerCode, year, month, clickedRowId) {
         <td class="num">${escHtml(r.merkavaCode)}</td>
         <td class="num" style="font-weight:700;">${escHtml(r.sku)}</td>
         <td class="num" style="font-weight:700;">${fmtNum(r.quantity)}</td>
-        <td class="num">6.93 ₪</td>
+        <td class="num">${fmtCurrency(rowTariff)}</td>
         <td class="num" style="font-weight:700; color:var(--color-success);">${fmtCurrency(r.amountToPay)}</td>
         <td style="font-size:13px; color:var(--text-secondary);">${escHtml(r.fileName)}</td>
       </tr>
@@ -5451,7 +5546,7 @@ function openOnlineClientDrilldown(payerCode, year, month, clickedRowId) {
         <tr class="total-row">
           <td colspan="5">סה"כ ללקוח ${escHtml(first.clientName)} (${clientRows.length} שורות בקובץ)</td>
           <td class="num">${fmtNum(totalQty)}</td>
-          <td class="num">6.93 ₪</td>
+          <td class="num">-</td>
           <td class="num">${fmtCurrency(totalAmt)}</td>
           <td>-</td>
         </tr>
@@ -5534,6 +5629,7 @@ function exportOnlineToExcel() {
   const sheet1Rows = rows.map(r => {
     totalQty += r.quantity;
     totalAmount += r.amountToPay;
+    const rowTariff = r.unitTariff || getQueryTariffByYear(r.year);
     return [
       { v: `${r.month}/${r.year}`, t: "s" },
       { v: r.payerCode, t: "s" },
@@ -5541,13 +5637,13 @@ function exportOnlineToExcel() {
       { v: r.clientName, t: "s" },
       { v: r.sku, t: "s" },
       { v: r.quantity, t: "n" },
-      { v: ONLINE_QUERY_UNIT_PRICE, t: "c" },
+      { v: rowTariff, t: "c" },
       { v: r.amountToPay, t: "c" },
       { v: r.fileName, t: "s" }
     ];
   });
 
-  totalAmount = Number((totalQty * ONLINE_QUERY_UNIT_PRICE).toFixed(2));
+  totalAmount = Number(totalAmount.toFixed(2));
   sheet1Rows.push([
     { v: "סה\"כ כללי לחיוב", t: "s", bold: true },
     { v: "", t: "s", bold: true },
@@ -5555,7 +5651,7 @@ function exportOnlineToExcel() {
     { v: `${rows.length} שורות חיוב (ללא קיבוץ)`, t: "s", bold: true },
     { v: "", t: "s", bold: true },
     { v: totalQty, t: "n", bold: true },
-    { v: ONLINE_QUERY_UNIT_PRICE, t: "c", bold: true },
+    { v: "", t: "s", bold: true },
     { v: totalAmount, t: "c", bold: true },
     { v: "", t: "s", bold: true }
   ]);
@@ -5747,8 +5843,14 @@ function getVendorBadge(v) {
   return `<span class="badge badge-info">${escHtml(v)}</span>`;
 }
 
-function photoAmt(queries) {
-  return Number((Number(queries || 0) * PHOTO_QUERY_UNIT_PRICE).toFixed(2));
+function photoAmt(queries, monthKey) {
+  let tariff = PHOTO_QUERY_UNIT_PRICE;
+  if (monthKey && monthKey !== "ALL") {
+    tariff = getQueryTariffByYear(monthKey);
+  } else if (photoState.rows.length > 0) {
+    tariff = getQueryTariffByYear(photoState.rows[0].monthKey || photoState.rows[0].year);
+  }
+  return Number((Number(queries || 0) * tariff).toFixed(2));
 }
 
 function renderPhotoScreens() {
@@ -6415,6 +6517,7 @@ async function parseSingleAutodchPdf(file) {
     if (mMonth) {
       reportMonthKey = `${mMonth[2]}-${mMonth[1]}`;
     }
+    const unitTariff = getQueryTariffByYear(reportMonthKey);
 
     // Check National Insurance (111000000550 ביטוח לאומי - אכיפה)
     if (pageText.includes("111000000550")) {
@@ -6442,7 +6545,8 @@ async function parseSingleAutodchPdf(file) {
             skuDesc: meta.skuDesc,
             billable: meta.billable,
             quantity: qty,
-            amountToPay: meta.billable ? Number((qty * AUTODCH_UNIT_PRICE).toFixed(2)) : 0,
+            unitTariff,
+            amountToPay: meta.billable ? Number((qty * unitTariff).toFixed(2)) : 0,
             fileName: file.name
           });
         }
@@ -6478,7 +6582,8 @@ async function parseSingleAutodchPdf(file) {
               skuDesc: meta.skuDesc,
               billable: meta.billable,
               quantity: qty,
-              amountToPay: meta.billable ? Number((qty * AUTODCH_UNIT_PRICE).toFixed(2)) : 0,
+              unitTariff,
+              amountToPay: meta.billable ? Number((qty * unitTariff).toFixed(2)) : 0,
               fileName: file.name
             });
           }
@@ -6499,7 +6604,8 @@ async function parseSingleAutodchPdf(file) {
               skuDesc: meta.skuDesc,
               billable: meta.billable,
               quantity: qty,
-              amountToPay: meta.billable ? Number((qty * AUTODCH_UNIT_PRICE).toFixed(2)) : 0,
+              unitTariff,
+              amountToPay: meta.billable ? Number((qty * unitTariff).toFixed(2)) : 0,
               fileName: file.name
             });
           }
@@ -7204,11 +7310,27 @@ function openTestsFileBrowser(replaceAll) {
   }
 }
 
+const THEORY_TEST_UNIT_PRICE = 4.20;
+
+function getEffectiveTestRowTariff(r) {
+  if (testsState.tariffMode === "MANUAL" && testsState.tariff > 0) {
+    return testsState.tariff;
+  }
+  return THEORY_TEST_UNIT_PRICE;
+}
+
 function setTestsTariff(val) {
-  testsState.tariff = Number(val) || 0;
+  if (val === "AUTO" || Number(val) === 4.20) {
+    testsState.tariffMode = "FIXED_420";
+    testsState.tariff = 4.20;
+  } else {
+    testsState.tariffMode = "MANUAL";
+    testsState.tariff = Number(val) || 4.20;
+  }
   const inp = document.getElementById("numTestsTariff");
   if (inp) inp.value = testsState.tariff.toFixed(2);
   renderTestsScreens();
+  syncAllScreensAndNavigation();
 }
 
 async function parseSingleTestsPdf(file) {
@@ -7345,7 +7467,7 @@ async function handleTestsFilesUpload(fileList, replaceExisting) {
   renderTestsScreens();
   syncAllScreensAndNavigation();
   const totalQ = testsState.rows.reduce((a, b) => a + b.totalExaminees, 0);
-  const totalPay = Number((totalQ * testsState.tariff).toFixed(2));
+  const totalPay = Number(testsState.rows.reduce((a, b) => a + b.totalExaminees * getEffectiveTestRowTariff(b), 0).toFixed(2));
   updateStatusBanner(
     `נקלטו בהצלחה ${added} דוחות מבחנים עיוניים (סה"כ ${fmtNum(totalQ)} נבחנים/שאילתות | סה"כ לתשלום: ${fmtCurrency(totalPay)}).`,
     "success"
@@ -7378,16 +7500,25 @@ function onTestsFilterChange() {
   testsState.filters.vendor = document.getElementById("selTestsVendor").value;
   testsState.filters.search = document.getElementById("txtTestsSearch").value.trim();
   const tVal = parseFloat(document.getElementById("numTestsTariff").value);
-  if (!isNaN(tVal) && tVal >= 0) testsState.tariff = tVal;
+  if (!isNaN(tVal) && tVal >= 0 && Math.abs(tVal - testsState.tariff) > 0.001) {
+    testsState.tariff = tVal;
+    testsState.tariffMode = "MANUAL";
+  }
   renderTestsScreens();
+  syncAllScreensAndNavigation();
 }
 
 function resetTestsFilters() {
   testsState.filters = { month: "ALL", vendor: "ALL", search: "" };
+  testsState.tariffMode = "FIXED_420";
+  testsState.tariff = 4.20;
   document.getElementById("selTestsMonth").value = "ALL";
   document.getElementById("selTestsVendor").value = "ALL";
   document.getElementById("txtTestsSearch").value = "";
+  const inp = document.getElementById("numTestsTariff");
+  if (inp) inp.value = "4.20";
   renderTestsScreens();
+  syncAllScreensAndNavigation();
 }
 
 function getFilteredTestsRows() {
@@ -7425,17 +7556,17 @@ function renderTestsScreens() {
   }
 
   const rows = getFilteredTestsRows();
-  const unitTariff = testsState.tariff;
   const totalQty = rows.reduce((a, b) => a + b.totalExaminees, 0);
   const totalPassed = rows.reduce((a, b) => a + b.passed, 0);
-  const totalPay = Number((totalQty * unitTariff).toFixed(2));
+  const totalPay = Number(rows.reduce((a, b) => a + b.totalExaminees * getEffectiveTestRowTariff(b), 0).toFixed(2));
   const avgPassPct = totalQty > 0 ? Math.round((totalPassed / totalQty) * 100) : 0;
+  const distinctTariffs = Array.from(new Set(rows.map(r => fmtCurrency(getEffectiveTestRowTariff(r))))).join(" / ") || "4.20 ₪";
 
   navBadge.textContent = `${testsState.rows.length} דוחות`;
   navBadge.className = "badge badge-success";
 
   document.getElementById("testsDropZoneSubtitle").textContent =
-    `שמורים בזיכרון הסשן (${testsState.fileNames.length} קבצי PDF): ${testsState.fileNames.join(", ")} | סה"כ ${fmtNum(totalQty)} מבחנים לחיוב.`;
+    `שמורים בזיכרון הסשן (${testsState.fileNames.length} קבצי PDF): ${testsState.fileNames.join(", ")} | סה"כ ${fmtNum(totalQty)} מבחנים לחיוב (${fmtCurrency(totalPay)}).`;
 
   const kpiHtml = `
     <div class="kpi-card">
@@ -7444,9 +7575,9 @@ function renderTestsScreens() {
       <div class="kpi-meta"><span>מתוך ${rows.length} דוחות ספקים בחודשים שנטענו</span></div>
     </div>
     <div class="kpi-card kpi-success">
-      <div class="kpi-label"><span>סה"כ סכום לתשלום (₪)</span><span class="badge badge-success">תעריף: ${fmtCurrency(unitTariff)}</span></div>
+      <div class="kpi-label"><span>סה"כ סכום לתשלום (₪)</span><span class="badge badge-success">תעריף: ${escHtml(distinctTariffs)}</span></div>
       <div class="kpi-val">${fmtCurrency(totalPay)}</div>
-      <div class="kpi-meta"><span>מחושב כסך נבחנים × ${fmtCurrency(unitTariff)}</span></div>
+      <div class="kpi-meta"><span>תעריף קבוע למבחן עיוני: 4.20 ₪ בכל התקופה</span></div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label"><span>סה"כ עברו ושיעור הצלחה משוקלל</span><span class="badge badge-muted">${avgPassPct}% הצלחה</span></div>
@@ -7462,7 +7593,8 @@ function renderTestsScreens() {
   const sumL = { hebrew: 0, english: 0, arabic: 0, russian: 0, french: 0, spanish: 0, amharic: 0, hebrewAudio: 0, arabicAudio: 0 };
 
   rows.forEach((r, idx) => {
-    const rowPay = Number((r.totalExaminees * unitTariff).toFixed(2));
+    const rowTariff = getEffectiveTestRowTariff(r);
+    const rowPay = Number((r.totalExaminees * rowTariff).toFixed(2));
     const L = r.languages;
     sumL.hebrew += L.hebrew; sumL.english += L.english; sumL.arabic += L.arabic;
     sumL.russian += L.russian; sumL.french += L.french; sumL.spanish += L.spanish;
@@ -7477,7 +7609,7 @@ function renderTestsScreens() {
         <td class="num">${escHtml(r.sku)}</td>
         <td class="num">${fmtNum(r.passed)} <span class="badge badge-muted">${escHtml(r.passRate)}</span></td>
         <td class="num" style="font-weight:700; color:var(--theme-primary);">${fmtNum(r.totalExaminees)}</td>
-        <td class="num">${fmtCurrency(unitTariff)}</td>
+        <td class="num">${fmtCurrency(rowTariff)}</td>
         <td class="num" style="font-weight:700; color:var(--color-success);">${fmtCurrency(rowPay)}</td>
       </tr>
     `;
@@ -7508,7 +7640,7 @@ function renderTestsScreens() {
         <td colspan="5">סה"כ (${rows.length} דוחות ספקים)</td>
         <td class="num">${fmtNum(totalPassed)} (${avgPassPct}%)</td>
         <td class="num">${fmtNum(totalQty)}</td>
-        <td class="num">${fmtCurrency(unitTariff)}</td>
+        <td class="num">${escHtml(distinctTariffs)}</td>
         <td class="num">${fmtCurrency(totalPay)}</td>
       </tr>
     `;
@@ -7536,13 +7668,13 @@ function renderTestsScreens() {
   document.querySelector("#tblTestsReport tbody").innerHTML = billHtml;
   document.querySelector("#tblTestsLanguages tbody").innerHTML = langHtml;
   document.getElementById("testsFooterSource").textContent = `מקור הנתונים: ${testsState.fileNames.join(", ")}`;
-  document.getElementById("testsFooterControl").textContent = `סה"כ נבחנים: ${fmtNum(totalQty)} × ${fmtCurrency(unitTariff)} = ${fmtCurrency(totalPay)}`;
+  document.getElementById("testsFooterControl").textContent = `סה"כ נבחנים: ${fmtNum(totalQty)} × ${distinctTariffs} = ${fmtCurrency(totalPay)}`;
 }
 
 function openTestsDrilldown(monthKey, vendorName) {
   const r = testsState.rows.find(x => x.monthKey === monthKey && x.vendorName === vendorName);
   if (!r) return;
-  const unitTariff = testsState.tariff;
+  const unitTariff = getEffectiveTestRowTariff(r);
   const rowPay = Number((r.totalExaminees * unitTariff).toFixed(2));
   const L = r.languages;
   const langItems = [
@@ -7623,10 +7755,10 @@ function exportTestsToExcel() {
     return;
   }
 
-  const unitTariff = testsState.tariff;
   let totQty = 0, totPassed = 0, totPay = 0;
 
   const sheet1Rows = rows.map(r => {
+    const unitTariff = getEffectiveTestRowTariff(r);
     const pay = Number((r.totalExaminees * unitTariff).toFixed(2));
     totQty += r.totalExaminees;
     totPassed += r.passed;
@@ -7644,7 +7776,7 @@ function exportTestsToExcel() {
     ];
   });
 
-  totPay = Number((totQty * unitTariff).toFixed(2));
+  totPay = Number(totPay.toFixed(2));
   if (rows.length > 1) {
     sheet1Rows.push([
       { v: "סה\"כ כל הזכיינים", t: "s", bold: true },
@@ -7654,7 +7786,7 @@ function exportTestsToExcel() {
       { v: totPassed, t: "n", bold: true },
       { v: "", t: "s", bold: true },
       { v: totQty, t: "n", bold: true },
-      { v: unitTariff, t: "c", bold: true },
+      { v: "", t: "s", bold: true },
       { v: totPay, t: "c", bold: true }
     ]);
   }
@@ -7708,11 +7840,29 @@ function openCoursesFileBrowser(replaceAll) {
 }
 
 function getCourseTariffByMonth(year, month) {
-  // Tariff rule: Up to end of July 2026 = 18.20 ₪ | From August 2026 onwards = 6.93 ₪
-  if (year < 2026 || (year === 2026 && month <= 7)) {
-    return 18.20;
-  }
-  return 6.93;
+  // מחירי שאילתות הקורסים לפי תקופה:
+  // החל מאוקטובר 2026 (01/10/2026): מחיר שאילתה רגילה 6.93 ₪
+  // מ- 1.7.2026 עד 30.9.2026: 18.20 ₪
+  // מ- 1.7.2025 עד 30.6.2026: 17.90 ₪
+  // מ- 1.7.2024 עד 30.6.2025: 17.30 ₪
+  // מ- 1.7.2023 עד 30.6.2024: 16.80 ₪
+  const y = parseInt(year, 10) || 2026;
+  const m = parseInt(month, 10) || 1;
+  const ym = y * 100 + m;
+  if (ym >= 202610) return 6.93;
+  if (ym >= 202607) return 18.20;
+  if (ym >= 202507) return 17.90;
+  if (ym >= 202407) return 17.30;
+  return 16.80;
+}
+
+function getCourseTariffBadgeHtml(unitTariff) {
+  if (unitTariff === 6.93) return `<span class="badge badge-success">6.93 ₪ (החל מ-10/2026 - שאילתה)</span>`;
+  if (unitTariff === 18.20) return `<span class="badge badge-info">18.20 ₪ (1.7.26–30.9.26)</span>`;
+  if (unitTariff === 17.90) return `<span class="badge badge-info">17.90 ₪ (מ-01/07/2025)</span>`;
+  if (unitTariff === 17.30) return `<span class="badge badge-warning">17.30 ₪ (מ-01/07/2024)</span>`;
+  if (unitTariff === 16.80) return `<span class="badge badge-muted">16.80 ₪ (מ-01/07/2023)</span>`;
+  return `<span class="badge badge-info">${fmtCurrency(unitTariff)}</span>`;
 }
 
 function normalizeCourseVendor(rawName) {
@@ -7976,8 +8126,11 @@ function getFilteredCoursesRows() {
   return coursesState.rows.filter(r => {
     if (f.month !== "ALL" && r.monthKey !== f.month) return false;
     if (f.vendor !== "ALL" && r.vendorKey !== f.vendor) return false;
-    if (f.tariffPeriod === "UNTIL_JULY" && r.unitTariff !== 18.20) return false;
-    if (f.tariffPeriod === "FROM_AUG" && r.unitTariff !== 6.93) return false;
+    if (f.tariffPeriod === "T_693" && r.unitTariff !== 6.93) return false;
+    if (f.tariffPeriod === "T_1820" && r.unitTariff !== 18.20) return false;
+    if (f.tariffPeriod === "T_1790" && r.unitTariff !== 17.90) return false;
+    if (f.tariffPeriod === "T_1730" && r.unitTariff !== 17.30) return false;
+    if (f.tariffPeriod === "T_1680" && r.unitTariff !== 16.80) return false;
     if (q) {
       const hay = `${r.vendorKey} ${r.vendorDisplay} ${r.vendorFull} ${r.monthKey}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -8033,9 +8186,9 @@ function renderCoursesScreens() {
       <div class="kpi-meta"><span>רענון: ${fmtCurrency(totalRefreshPay)} | נהיגה נכונה: ${fmtCurrency(totalCorrectPay)}</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label"><span>מדיניות תעריפי קורסים 2026</span><span class="badge badge-muted">לפי חודש פעילות</span></div>
-      <div class="kpi-val" style="font-size:20px;">18.20 ₪ / 6.93 ₪</div>
-      <div class="kpi-meta"><span>עד סוף יולי 2026: 18.20 ₪ | החל מאוגוסט 2026: 6.93 ₪</span></div>
+      <div class="kpi-label"><span>מדרגות תעריפי קורסים לפי תקופה</span><span class="badge badge-muted">לפי חודש פעילות</span></div>
+      <div class="kpi-val" style="font-size:17px;">6.93 / 18.20 / 17.90 / 17.30 / 16.80 ₪</div>
+      <div class="kpi-meta"><span>מ-10/26: 6.93 | 1.7.26–30.9.26: 18.20 | מ-1.7.25: 17.90 | מ-1.7.24: 17.30 | מ-1.7.23: 16.80</span></div>
     </div>
   `;
   document.getElementById("coursesKpiGrid").innerHTML = kpiHtml;
@@ -8046,9 +8199,7 @@ function renderCoursesScreens() {
   let skuIdx = 0;
 
   rows.forEach((r, idx) => {
-    const tariffBadge = r.unitTariff === 18.20
-      ? `<span class="badge badge-info">18.20 ₪ (עד 07/26)</span>`
-      : `<span class="badge badge-success">6.93 ₪ (מ-08/26)</span>`;
+    const tariffBadge = getCourseTariffBadgeHtml(r.unitTariff);
 
     const breakdownSub = r.advancedQty > 0
       ? `<div style="font-size:13px; color:var(--text-secondary);">(${fmtNum(r.basicQty)} בסיסיים + ${fmtNum(r.advancedQty)} מתקדמים)</div>`
@@ -9140,7 +9291,7 @@ async function handleCentralFilesUpload(fileList) {
             photoState.rows.push(...res.rows);
             renderPhotoScreens();
 
-            const amt = Number((res.fileSummary.totalCalls * PHOTO_QUERY_UNIT_PRICE).toFixed(2));
+            const amt = Number(res.rows.reduce((a, b) => a + b.calls * getQueryTariffByYear(b.monthKey), 0).toFixed(2));
             recordLoadedFileLog({
               fileName: file.name,
               fileType: "Excel (.xlsx)",
@@ -9190,7 +9341,7 @@ async function handleCentralFilesUpload(fileList) {
               renderBatchScreens();
 
               const totQ = parsed.reduce((a, b) => a + b.quantity, 0);
-              const totAmt = Number((totQ * BATCH_SKU_UNIT_PRICE).toFixed(2));
+              const totAmt = Number(parsed.reduce((a, b) => a + b.quantity * getQueryTariffByYear(b.year), 0).toFixed(2));
               const periodsStr = Array.from(new Set(parsed.map(p => `${String(p.month).padStart(2, "0")}/${p.year}`))).join(", ");
               recordLoadedFileLog({
                 fileName: file.name,
@@ -9218,7 +9369,7 @@ async function handleCentralFilesUpload(fileList) {
               renderOnlineScreens();
 
               const totQ = parsed.reduce((a, b) => a + b.quantity, 0);
-              const totAmt = Number((totQ * ONLINE_QUERY_UNIT_PRICE).toFixed(2));
+              const totAmt = Number(parsed.reduce((a, b) => a + b.amountToPay, 0).toFixed(2));
               const periodsStr = Array.from(new Set(parsed.map(p => `${p.month}/${p.year}`))).join(", ");
               recordLoadedFileLog({
                 fileName: file.name,
@@ -9253,7 +9404,7 @@ async function handleCentralFilesUpload(fileList) {
             renderTestsScreens();
 
             const totQ = rows.reduce((a, b) => a + b.totalExaminees, 0);
-            const totAmt = Number((totQ * testsState.tariff).toFixed(2));
+            const totAmt = Number(rows.reduce((a, b) => a + b.totalExaminees * getEffectiveTestRowTariff(b), 0).toFixed(2));
             const periodsStr = Array.from(new Set(rows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
             const vendorsStr = rows.map(r => r.vendorName).join(", ");
             recordLoadedFileLog({
@@ -9361,69 +9512,85 @@ async function handleCentralFilesUpload(fileList) {
   }
 }
 
-function renderDataSourcesScreen() {
-  const hasBatch = batchState.rawRows.length > 0;
-  const hasOnline = onlineState.rawRows.length > 0;
-  const hasPhoto = photoState.rows.length > 0;
-  const hasTests = testsState.rows.length > 0;
-  const hasCourses = coursesState.rows.length > 0;
-  const hasTlv = autodchState.tlvRows.length > 0;
-  const hasBtl = autodchState.btlRows.length > 0;
-  const hasOwnership = ownershipState.rows.length > 0;
-  const hasAny = hasAnyLoadedSystemData();
+function buildTopicsSummaryList(monthFilter) {
+  const mf = monthFilter && monthFilter !== "ALL" ? monthFilter : null;
 
-  const toolbar = document.getElementById("centralHeaderToolbar");
-  const btnGoUnified = document.getElementById("btnCentralGoUnified");
-  const btnClearAll = document.getElementById("btnCentralClearAll");
-  const navBadgeDS = document.getElementById("navBadgeDataSources");
+  // 1. Batch Queries
+  const batchRows = batchState.rawRows.filter(r => {
+    const mk = `${r.year}-${String(r.month).padStart(2, "0")}`;
+    return !mf || mk === mf;
+  });
+  const batchCustSet = new Set(batchRows.map(r => r.payerCode));
+  const batchQty = batchRows.reduce((a, b) => a + b.quantity, 0);
+  const batchPay = Number(batchRows.reduce((a, b) => a + b.quantity * getQueryTariffByYear(b.year), 0).toFixed(2));
+  const batchTariffs = Array.from(new Set(batchRows.map(r => `${getQueryTariffByYear(r.year).toFixed(2)} ₪`))).join(" / ") || "6.10 / 6.93 ₪";
+  const batchPeriods = Array.from(new Set(batchRows.map(r => `${String(r.month).padStart(2, "0")}/${r.year}`))).join(", ");
 
-  if (toolbar) toolbar.style.display = hasAny ? "flex" : "none";
-  if (btnGoUnified) btnGoUnified.style.display = hasAny ? "inline-flex" : "none";
-  if (btnClearAll) btnClearAll.style.display = hasAny ? "inline-flex" : "none";
+  // 2. Online Queries
+  const onlineRows = onlineState.rawRows.filter(r => !mf || r.monthKey === mf);
+  const onlineCustSet = new Set(onlineRows.map(r => r.payerCode));
+  const onlineQty = onlineRows.reduce((a, b) => a + b.quantity, 0);
+  const onlinePay = Number(onlineRows.reduce((a, b) => a + b.amountToPay, 0).toFixed(2));
+  const onlineTariffs = Array.from(new Set(onlineRows.map(r => `${(r.unitTariff || getQueryTariffByYear(r.year)).toFixed(2)} ₪`))).join(" / ") || "6.10 / 6.93 ₪";
+  const onlinePeriods = Array.from(new Set(onlineRows.map(r => `${r.month}/${r.year}`))).join(", ");
 
-  const batchClients = getAggregatedBatchClients();
-  const batchQty = batchClients.reduce((a, b) => a + b.totalQuantity, 0);
-  const batchPay = Number((batchQty * BATCH_SKU_UNIT_PRICE).toFixed(2));
-  const batchPeriods = Array.from(new Set(batchState.rawRows.map(r => `${String(r.month).padStart(2, "0")}/${r.year}`))).join(", ");
+  // 3. Photo Stations
+  const photoRows = photoState.rows.filter(r => !mf || r.monthKey === mf);
+  const photoCustSet = new Set(photoRows.map(r => r.vendor));
+  const photoQty = photoRows.reduce((a, b) => a + b.calls, 0);
+  const photoPay = Number(photoRows.reduce((a, b) => a + b.calls * getQueryTariffByYear(b.monthKey), 0).toFixed(2));
+  const photoTariffs = Array.from(new Set(photoRows.map(r => `${getQueryTariffByYear(r.monthKey).toFixed(2)} ₪`))).join(" / ") || "6.10 / 6.93 ₪";
+  const photoPeriods = Array.from(new Set(photoRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
-  const onlineQty = onlineState.rawRows.reduce((a, b) => a + b.quantity, 0);
-  const onlinePay = Number((onlineQty * ONLINE_QUERY_UNIT_PRICE).toFixed(2));
-  const onlinePeriods = Array.from(new Set(onlineState.rawRows.map(r => `${r.month}/${r.year}`))).join(", ");
+  // 4. Theory Tests
+  const testsRows = testsState.rows.filter(r => !mf || r.monthKey === mf);
+  const testsCustSet = new Set(testsRows.map(r => r.vendorName));
+  const testsQty = testsRows.reduce((a, b) => a + b.totalExaminees, 0);
+  const testsPay = Number(testsRows.reduce((a, b) => a + b.totalExaminees * getEffectiveTestRowTariff(b), 0).toFixed(2));
+  const testsTariffs = Array.from(new Set(testsRows.map(r => `${getEffectiveTestRowTariff(r).toFixed(2)} ₪`))).join(" / ") || "4.20 ₪";
+  const testsPeriods = Array.from(new Set(testsRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
-  const photoQty = photoState.rows.reduce((a, b) => a + b.calls, 0);
-  const photoPay = Number((photoQty * PHOTO_QUERY_UNIT_PRICE).toFixed(2));
-  const photoPeriods = Array.from(new Set(photoState.rows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
+  // 5. Courses
+  const coursesRows = coursesState.rows.filter(r => !mf || r.monthKey === mf);
+  const coursesCustSet = new Set(coursesRows.map(r => r.vendorKey));
+  const coursesQty = coursesRows.reduce((a, b) => a + b.totalQty, 0);
+  const coursesPay = Number(coursesRows.reduce((a, b) => a + b.totalPay, 0).toFixed(2));
+  const coursesTariffs = Array.from(new Set(coursesRows.map(r => `${r.unitTariff.toFixed(2)} ₪`))).join(" / ") || "6.93 / 18.20 / 17.90 / 17.30 / 16.80 ₪";
+  const coursesPeriods = Array.from(new Set(coursesRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
-  const testsQty = testsState.rows.reduce((a, b) => a + b.totalExaminees, 0);
-  const testsPay = Number((testsQty * testsState.tariff).toFixed(2));
-  const testsPeriods = Array.from(new Set(testsState.rows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
+  // 6. Tel Aviv (#AUTODCH)
+  const tlvRows = autodchState.tlvRows.filter(r => r.billable && (!mf || r.monthKey === mf));
+  const tlvQty = tlvRows.reduce((a, b) => a + b.quantity, 0);
+  const tlvPay = Number(tlvRows.reduce((a, b) => a + b.amountToPay, 0).toFixed(2));
+  const tlvTariffs = Array.from(new Set(tlvRows.map(r => `${(r.unitTariff || getQueryTariffByYear(r.monthKey)).toFixed(2)} ₪`))).join(" / ") || "6.10 / 6.93 ₪";
+  const tlvPeriods = Array.from(new Set(tlvRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
-  const coursesQty = coursesState.rows.reduce((a, b) => a + b.totalQty, 0);
-  const coursesPay = Number(coursesState.rows.reduce((a, b) => a + b.totalPay, 0).toFixed(2));
-  const coursesPeriods = Array.from(new Set(coursesState.rows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
+  // 7. National Insurance (#AUTODCH)
+  const btlRows = autodchState.btlRows.filter(r => r.billable && (!mf || r.monthKey === mf));
+  const btlQty = btlRows.reduce((a, b) => a + b.quantity, 0);
+  const btlPay = Number(btlRows.reduce((a, b) => a + b.amountToPay, 0).toFixed(2));
+  const btlTariffs = Array.from(new Set(btlRows.map(r => `${(r.unitTariff || getQueryTariffByYear(r.monthKey)).toFixed(2)} ₪`))).join(" / ") || "6.10 / 6.93 ₪";
+  const btlPeriods = Array.from(new Set(btlRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
-  const tlvBillable = autodchState.tlvRows.filter(r => r.billable);
-  const tlvQty = tlvBillable.reduce((a, b) => a + b.quantity, 0);
-  const tlvPay = Number((tlvQty * AUTODCH_UNIT_PRICE).toFixed(2));
-  const tlvPeriods = Array.from(new Set(autodchState.tlvRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
+  // 8. Ownership Transfer Fees
+  const ownRows = ownershipState.rows.filter(r => !mf || r.monthKey === mf);
+  const ownCustSet = new Set(ownRows.map(r => r.companyNum || r.payerCode || r.companyName));
+  const ownQty = ownRows.reduce((a, b) => a + b.transfersCount, 0);
+  const ownPay = Number(ownRows.reduce((a, b) => a + b.amount, 0).toFixed(2));
+  const ownTariffs = Array.from(new Set(ownRows.map(r => `${r.feeRate} ₪`))).join(" / ") || "257 / 87 / 43 ₪";
+  const ownPeriods = Array.from(new Set(ownRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
-  const btlBillable = autodchState.btlRows.filter(r => r.billable);
-  const btlQty = btlBillable.reduce((a, b) => a + b.quantity, 0);
-  const btlPay = Number((btlQty * AUTODCH_UNIT_PRICE).toFixed(2));
-  const btlPeriods = Array.from(new Set(autodchState.btlRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
-
-  const ownershipQty = ownershipState.rows.reduce((a, b) => a + b.transfersCount, 0);
-  const ownershipPay = Number(ownershipState.rows.reduce((a, b) => a + b.amount, 0).toFixed(2));
-  const ownershipPeriods = Array.from(new Set(ownershipState.rows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
-
-  const domainsStatus = [
+  return [
     {
       name: "שאילתות אצוות",
       category: "שירותי מידע",
       format: "Excel (.xlsx)",
-      rule: "עמודות B-I עם קוד תשובה/יום בעמודה I (מק\"ט 8001394 - 6.93 ₪)",
-      loaded: hasBatch,
-      filesInfo: hasBatch ? `${batchState.fileNames.length} קבצים (${batchPeriods})` : "טרם נטען קובץ",
+      rule: "מק\"ט 8001394 | קיבוץ יומי ללקוח (2025: 6.10 ₪ | 2026: 6.93 ₪)",
+      loaded: batchState.rawRows.length > 0,
+      hasDataInFilter: batchRows.length > 0,
+      filesInfo: batchState.rawRows.length > 0 ? `${batchState.fileNames.length} קבצים (${batchPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
+      customersCount: batchCustSet.size,
+      tariffsStr: batchTariffs,
       qty: batchQty,
       pay: batchPay,
       screenId: "screenBatch",
@@ -9434,9 +9601,12 @@ function renderDataSourcesScreen() {
       name: "שאילתות און ליין",
       category: "שירותי מידע",
       format: "Excel (.xlsx)",
-      rule: "עמודות B-I ללא קוד תשובה בעמודה I - ללא קיבוץ שורות (6.93 ₪)",
-      loaded: hasOnline,
-      filesInfo: hasOnline ? `${onlineState.fileNames.length} קבצים (${onlinePeriods})` : "טרם נטען קובץ",
+      rule: "ללא קוד תשובה וללא קיבוץ שורות (2025: 6.10 ₪ | 2026: 6.93 ₪)",
+      loaded: onlineState.rawRows.length > 0,
+      hasDataInFilter: onlineRows.length > 0,
+      filesInfo: onlineState.rawRows.length > 0 ? `${onlineState.fileNames.length} קבצים (${onlinePeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
+      customersCount: onlineCustSet.size,
+      tariffsStr: onlineTariffs,
       qty: onlineQty,
       pay: onlinePay,
       screenId: "screenOnline",
@@ -9447,9 +9617,12 @@ function renderDataSourcesScreen() {
       name: "תחנות צילום",
       category: "שירותי מידע",
       format: "Excel (.xlsx)",
-      rule: "דוחות MF_Report (הלפרין / מרמנת - נהגים, בינלאומי, משיטים - 6.93 ₪)",
-      loaded: hasPhoto,
-      filesInfo: hasPhoto ? `${photoState.files.length} קבצים (${photoPeriods})` : "טרם נטען קובץ",
+      rule: "דוחות MF_Report - הלפרין / מרמנת (2025: 6.10 ₪ | 2026: 6.93 ₪)",
+      loaded: photoState.rows.length > 0,
+      hasDataInFilter: photoRows.length > 0,
+      filesInfo: photoState.rows.length > 0 ? `${photoState.files.length} קבצים (${photoPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
+      customersCount: photoCustSet.size,
+      tariffsStr: photoTariffs,
       qty: photoQty,
       pay: photoPay,
       screenId: "screenPhoto",
@@ -9460,9 +9633,12 @@ function renderDataSourcesScreen() {
       name: "מבחנים עיוניים",
       category: "שירותי מידע",
       format: "PDF (.pdf)",
-      rule: "דוח 'מבחנים עיוניים לזכיין' (אורט, מעוף, אנקורי - מק\"ט 8002290)",
-      loaded: hasTests,
-      filesInfo: hasTests ? `${testsState.fileNames.length} דוחות (${testsPeriods})` : "טרם נטען קובץ",
+      rule: "דוח מבחנים עיוניים לזכיין - מק\"ט 8002290 (תעריף קבוע: 4.20 ₪ בכל התקופה)",
+      loaded: testsState.rows.length > 0,
+      hasDataInFilter: testsRows.length > 0,
+      filesInfo: testsState.rows.length > 0 ? `${testsState.fileNames.length} דוחות (${testsPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
+      customersCount: testsCustSet.size,
+      tariffsStr: testsTariffs,
       qty: testsQty,
       pay: testsPay,
       screenId: "screenTests",
@@ -9473,9 +9649,12 @@ function renderDataSourcesScreen() {
       name: "חיוב קורסים",
       category: "שירותי מידע",
       format: "PDF (.pdf)",
-      rule: "דוח NK2015F2 / NK2015FP (רענון ונהיגה נכונה - 18.20 ₪ / 6.93 ₪)",
-      loaded: hasCourses,
-      filesInfo: hasCourses ? `${coursesState.fileNames.length} דוחות (${coursesPeriods})` : "טרם נטען קובץ",
+      rule: "דוח NK2015F2/FP - רענון ונהיגה נכונה (מ-10/26: 6.93 | 1.7.26–30.9.26: 18.20 | מ-1.7.25: 17.90 | מ-1.7.24: 17.30 | מ-1.7.23: 16.80 ₪)",
+      loaded: coursesState.rows.length > 0,
+      hasDataInFilter: coursesRows.length > 0,
+      filesInfo: coursesState.rows.length > 0 ? `${coursesState.fileNames.length} דוחות (${coursesPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
+      customersCount: coursesCustSet.size,
+      tariffsStr: coursesTariffs,
       qty: coursesQty,
       pay: coursesPay,
       screenId: "screenCourses",
@@ -9486,9 +9665,12 @@ function renderDataSourcesScreen() {
       name: "חיובים לתל אביב",
       category: "שירותי מידע",
       format: "PDF (#AUTODCH)",
-      rule: "דוח כמות פניות למשרד התחבורה - קודים 113000000177, 855, 113000000857",
-      loaded: hasTlv,
-      filesInfo: hasTlv ? `${autodchState.fileNames.length} דוחות (${tlvPeriods})` : "טרם נטען קובץ",
+      rule: "דוח פניות למשרד התחבורה - עיריית ת\"א (2025: 6.10 ₪ | 2026: 6.93 ₪)",
+      loaded: autodchState.tlvRows.length > 0,
+      hasDataInFilter: tlvRows.length > 0,
+      filesInfo: autodchState.tlvRows.length > 0 ? `${autodchState.fileNames.length} דוחות (${tlvPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
+      customersCount: tlvRows.length > 0 ? 1 : 0,
+      tariffsStr: tlvTariffs,
       qty: tlvQty,
       pay: tlvPay,
       screenId: "screenTelAviv",
@@ -9499,9 +9681,12 @@ function renderDataSourcesScreen() {
       name: "חיובים לביטוח הלאומי",
       category: "שירותי מידע",
       format: "PDF (#AUTODCH)",
-      rule: "דוח כמות פניות למשרד התחבורה - קוד 111000000550 (מק\"ט 8001384)",
-      loaded: hasBtl,
-      filesInfo: hasBtl ? `${autodchState.fileNames.length} דוחות (${btlPeriods})` : "טרם נטען קובץ",
+      rule: "דוח פניות למשרד התחבורה - קוד 111000000550 מק\"ט 8001384 (2025: 6.10 ₪ | 2026: 6.93 ₪)",
+      loaded: autodchState.btlRows.length > 0,
+      hasDataInFilter: btlRows.length > 0,
+      filesInfo: autodchState.btlRows.length > 0 ? `${autodchState.fileNames.length} דוחות (${btlPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
+      customersCount: btlRows.length > 0 ? 1 : 0,
+      tariffsStr: btlTariffs,
       qty: btlQty,
       pay: btlPay,
       screenId: "screenBtl",
@@ -9512,35 +9697,38 @@ function renderDataSourcesScreen() {
       name: "אגרות העברת בעלות מציי רכב",
       category: "אגרות העברת בעלות",
       format: "Excel (.xlsx)",
-      rule: "קובץ אגרות העברת בעלות מציי רכב (אגרות 257 / 87 / 43 ₪ - סינון שורות סה\"כ)",
-      loaded: hasOwnership,
-      filesInfo: hasOwnership ? `${ownershipState.fileNames.length} קבצים (${ownershipPeriods})` : "טרם נטען קובץ",
-      qty: ownershipQty,
-      pay: ownershipPay,
+      rule: "אגרות העברת בעלות מציי רכב - תקנה 00-24-03-01 (257 / 87 / 43 ₪ - ללא שורות סה\"כ)",
+      loaded: ownershipState.rows.length > 0,
+      hasDataInFilter: ownRows.length > 0,
+      filesInfo: ownershipState.rows.length > 0 ? `${ownershipState.fileNames.length} קבצים (${ownPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
+      customersCount: ownCustSet.size,
+      tariffsStr: ownTariffs,
+      qty: ownQty,
+      pay: ownPay,
       screenId: "screenOwnership",
       navId: "navItemOwnership",
       isOwnership: true
-    },
-    {
-      name: "זיהוי חיובים חסרים (קובץ הכנסות)",
-      category: "בקרת חשבוניות",
-      format: "Excel (.xlsx)",
-      rule: "קובץ חשבוניות שנה נוכחית ממרכבה (לקוח D, שם חשבון E, תאריך רישום F, סכום L)",
-      loaded: missingInvoicesState.invoices.length > 0,
-      filesInfo: missingInvoicesState.invoices.length > 0
-        ? `${missingInvoicesState.fileNames.length} קבצים (${fmtNum(missingInvoicesState.invoices.length)} חשבוניות)`
-        : "טרם נטען קובץ הכנסות",
-      qty: missingInvoicesState.invoices.length,
-      pay: Number(missingInvoicesState.invoices.reduce((a, b) => a + b.amount, 0).toFixed(2)),
-      screenId: "screenMissingCharges",
-      navId: "navItemMissingCharges",
-      isReconciliationOnly: true
     }
   ];
+}
 
-  const billingDomainsOnly = domainsStatus.filter(d => !d.isReconciliationOnly);
-  const infoDomainsOnly = domainsStatus.filter(d => d.isInfoService);
-  const activeDomainsCount = billingDomainsOnly.filter(d => d.loaded).length;
+function renderDataSourcesScreen() {
+  const hasAny = hasAnyLoadedSystemData() || missingInvoicesState.invoices.length > 0;
+
+  const toolbar = document.getElementById("centralHeaderToolbar");
+  const btnGoUnified = document.getElementById("btnCentralGoUnified");
+  const btnClearAll = document.getElementById("btnCentralClearAll");
+  const navBadgeDS = document.getElementById("navBadgeDataSources");
+
+  if (toolbar) toolbar.style.display = hasAny ? "flex" : "none";
+  if (btnGoUnified) btnGoUnified.style.display = hasAnyLoadedSystemData() ? "inline-flex" : "none";
+  if (btnClearAll) btnClearAll.style.display = hasAny ? "inline-flex" : "none";
+
+  const billingDomains = buildTopicsSummaryList("ALL");
+  const infoDomainsOnly = billingDomains.filter(d => d.isInfoService);
+  const ownershipDomain = billingDomains.find(d => d.isOwnership);
+  const activeDomainsCount = billingDomains.filter(d => d.loaded).length;
+
   const totalSystemFiles =
     batchState.fileNames.length +
     onlineState.fileNames.length +
@@ -9550,8 +9738,11 @@ function renderDataSourcesScreen() {
     autodchState.fileNames.length +
     ownershipState.fileNames.length +
     missingInvoicesState.fileNames.length;
+
   const infoTotalPay = Number(infoDomainsOnly.reduce((a, b) => a + b.pay, 0).toFixed(2));
   const infoTotalQty = infoDomainsOnly.reduce((a, b) => a + b.qty, 0);
+  const ownershipPay = ownershipDomain ? ownershipDomain.pay : 0;
+  const ownershipQty = ownershipDomain ? ownershipDomain.qty : 0;
   const unifiedCustomersCount = getUnifiedCustomersList().length;
 
   if (navBadgeDS) {
@@ -9568,45 +9759,91 @@ function renderDataSourcesScreen() {
         <div class="kpi-meta"><span>סה"כ קבצים שנטענו בסשן: ${fmtNum(totalSystemFiles)} קבצים</span></div>
       </div>
       <div class="kpi-card kpi-success">
-        <div class="kpi-label"><span>סך הכל חיובי שירותי מידע (₪)</span><span class="badge badge-info">תקנת שירותי מידע</span></div>
+        <div class="kpi-label"><span>סך הכל חיובי שירותי מידע (₪)</span><span class="badge badge-info">תקנת שירותי מידע (40-50-01-36)</span></div>
         <div class="kpi-val">${fmtCurrency(infoTotalPay)}</div>
         <div class="kpi-meta"><span>סה"כ יחידות מידע: ${fmtNum(infoTotalQty)} (שאילתות, צילום, מבחנים, קורסים, ת"א וביטוח לאומי)</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label"><span>סך הכל אגרות העברת בעלות (₪)</span><span class="badge badge-warning">תקנת העברת בעלות (נפרד)</span></div>
+        <div class="kpi-label"><span>סך הכל אגרות העברת בעלות (₪)</span><span class="badge badge-warning">תקנת העברת בעלות (00-24-03-01)</span></div>
         <div class="kpi-val">${fmtCurrency(ownershipPay)}</div>
         <div class="kpi-meta"><span>סה"כ העברות בעלות מציי רכב: ${fmtNum(ownershipQty)} (${ownershipState.fileNames.length} קבצים)</span></div>
       </div>
     `;
   }
 
+  const domainsStatus = [
+    ...billingDomains,
+    {
+      name: "זיהוי חיובים חסרים (קובץ הכנסות מרכבה)",
+      category: "בקרת חשבוניות",
+      format: "Excel (.xlsx)",
+      rule: "קובץ חשבוניות שנה נוכחית ממרכבה (שירותי מידע 40-50-01-36 | אגרות 00-24-03-01)",
+      loaded: missingInvoicesState.invoices.length > 0,
+      filesInfo: missingInvoicesState.invoices.length > 0
+        ? `${missingInvoicesState.fileNames.length} קבצים (${fmtNum(missingInvoicesState.invoices.length)} חשבוניות)`
+        : "טרם נטען קובץ הכנסות",
+      qty: missingInvoicesState.invoices.length,
+      pay: Number(missingInvoicesState.invoices.reduce((a, b) => a + b.amount, 0).toFixed(2)),
+      screenId: "screenMissingCharges",
+      navId: "navItemMissingCharges",
+      isReconciliationOnly: true
+    }
+  ];
+
   let domRowsHtml = "";
   for (const d of domainsStatus) {
     const statusBadge = d.loaded
       ? `<span class="badge badge-success">פתוח ופעיל בתפריט ✓</span>`
-      : `<span class="badge badge-muted">נעול - ממתין לקובץ</span>`;
+      : `<span class="badge badge-muted">ממתין לקובץ</span>`;
     const catBadge = d.isOwnership
       ? `<span class="badge badge-warning">אגרות העברת בעלות</span>`
       : d.isInfoService
       ? `<span class="badge badge-info">שירותי מידע</span>`
       : `<span class="badge badge-muted">בקרת חשבוניות</span>`;
-    const actionBtn = d.loaded
-      ? `<button class="btn btn-primary" style="min-height:34px; padding:0 12px; font-size:13px;" onclick="navigateScreen('${d.screenId}', document.getElementById('${d.navId}'))">עבור למסך ←</button>`
-      : `<button class="btn" style="min-height:34px; padding:0 12px; font-size:13px;" onclick="openCentralFileBrowser()">טען קובץ</button>`;
+
+    const rowClickAttr = d.loaded || d.isReconciliationOnly
+      ? `class="topic-row" onclick="navigateScreen('${d.screenId}', document.getElementById('${d.navId}'))" title="לחץ על השורה למעבר ישיר למסך הפירוט בתפריט"`
+      : `class="topic-row" onclick="openCentralFileBrowser()" title="לחץ לטעינת קובץ עבור נושא זה"`;
+
+    const actionBtn = d.loaded || d.isReconciliationOnly
+      ? `<button class="btn btn-primary" style="min-height:36px; padding:0 14px; font-size:13px;" onclick="event.stopPropagation(); navigateScreen('${d.screenId}', document.getElementById('${d.navId}'))">פתח מסך פירוט ←</button>`
+      : `<button class="btn" style="min-height:36px; padding:0 14px; font-size:13px;" onclick="event.stopPropagation(); openCentralFileBrowser()">טען קובץ</button>`;
 
     domRowsHtml += `
-      <tr>
-        <td style="font-weight:700;">${escHtml(d.name)}</td>
+      <tr ${rowClickAttr}>
+        <td><span class="topic-name-link">${escHtml(d.name)}</span></td>
         <td>${catBadge}</td>
         <td><span class="badge badge-muted">${escHtml(d.format)}</span></td>
         <td style="font-size:13px; color:var(--text-secondary);">${escHtml(d.rule)}</td>
         <td>${statusBadge}</td>
         <td style="font-weight:${d.loaded ? '700' : '400'};">${escHtml(d.filesInfo)}</td>
         <td class="num" style="font-weight:700;">${d.loaded ? fmtNum(d.qty) : "-"}</td>
-        <td class="num" style="font-weight:700; color:${d.loaded ? 'var(--color-success)' : 'var(--text-secondary)'};">${d.loaded ? fmtCurrency(d.pay) : "-"}</td>
+        <td class="num" style="font-weight:700; font-size:15px; color:${d.loaded ? (d.isOwnership ? 'var(--theme-primary)' : 'var(--color-success)') : 'var(--text-secondary)'};">${d.loaded ? fmtCurrency(d.pay) : "-"}</td>
         <td>${actionBtn}</td>
       </tr>
     `;
+
+    // Insert subtotal row right after the 7 Information Services topics
+    if (d.name === "חיובים לביטוח הלאומי") {
+      domRowsHtml += `
+        <tr class="subtotal-row">
+          <td colspan="6">סה"כ לתשלום - תקנת שירותי מידע (7 נושאי שירותי מידע - תקנה 40-50-01-36)</td>
+          <td class="num">${fmtNum(infoTotalQty)}</td>
+          <td class="num" style="color:var(--color-success); font-size:15px;">${fmtCurrency(infoTotalPay)}</td>
+          <td><span class="badge badge-info">שירותי מידע</span></td>
+        </tr>
+      `;
+    }
+    if (d.isOwnership) {
+      domRowsHtml += `
+        <tr class="subtotal-row">
+          <td colspan="6">סה"כ לתשלום - תקנת אגרות העברת בעלות (בנפרד משירותי מידע - תקנה 00-24-03-01)</td>
+          <td class="num">${fmtNum(ownershipQty)}</td>
+          <td class="num" style="color:var(--theme-primary); font-size:15px;">${fmtCurrency(ownershipPay)}</td>
+          <td><span class="badge badge-warning">העברת בעלות</span></td>
+        </tr>
+      `;
+    }
   }
   const domTableBody = document.querySelector("#tblDataSourcesDomains tbody");
   if (domTableBody) domTableBody.innerHTML = domRowsHtml;
@@ -9684,6 +9921,7 @@ function clearAllSystemData() {
   renderCoursesScreens();
   renderAutodchScreens();
   renderOwnershipScreens();
+  renderMissingChargesScreens();
 
   navigateScreen("screenDataSources", document.getElementById("navItemDataSources"));
   syncAllScreensAndNavigation();
@@ -9694,59 +9932,89 @@ function clearAllSystemData() {
 /* =========================================================================
    SCREEN 0B & 0C: מסך החיובים המאוחד (UNIFIED CUSTOMER BILLING SCREEN)
    ========================================================================= */
-function resolveUnifiedCustomerIdentity(rawCode, rawName, merkavaCode) {
+function buildCrossDomainCustomerLookup() {
+  const codeToMerkava = new Map();
+  const merkavaToName = new Map();
+
+  const registerPair = (rawCode, rawMerkava, rawName) => {
+    const c = String(rawCode || "").trim();
+    const m = String(rawMerkava || "").trim();
+    const normM = normalizeMerkavaCode(m);
+    const name = String(rawName || "").trim().replace(/\s{2,}/g, " ");
+    // Do not merge different municipalities that share OneCity's Merkava code (30566497)
+    if (normM && normM !== "0" && normM !== "30566497") {
+      if (c && c !== "-") codeToMerkava.set(c, m);
+      if (name && !name.includes("וואן סיטי") && !merkavaToName.has(normM)) {
+        merkavaToName.set(normM, name);
+      }
+    }
+  };
+
+  for (const r of batchState.rawRows) registerPair(r.payerCode, r.merkavaCode, r.clientName);
+  for (const r of onlineState.rawRows) registerPair(r.payerCode, r.merkavaCode, r.clientName);
+  for (const r of ownershipState.rows) {
+    registerPair(r.payerCode, r.merkavaCode, r.companyName);
+    registerPair(r.companyNum, r.merkavaCode, r.companyName);
+  }
+  return { codeToMerkava, merkavaToName };
+}
+
+function resolveUnifiedCustomerIdentity(rawCode, rawName, merkavaCode, lookup) {
   const code = String(rawCode || "").trim();
   const name = String(rawName || "").trim().replace(/\s{2,}/g, " ");
-  const merkava = String(merkavaCode || "").trim();
+  let merkava = String(merkavaCode || "").trim();
+  if ((!merkava || merkava === "-" || /^0+$/.test(merkava)) && lookup && code && lookup.codeToMerkava.has(code)) {
+    merkava = lookup.codeToMerkava.get(code);
+  }
   const normM = normalizeMerkavaCode(merkava);
 
   // Check well-known entities that may appear across multiple PDF and Excel reports
-  if (code === "111000000550" || name.includes("ביטוח לאומי")) {
+  if (code === "111000000550" || name.includes("ביטוח לאומי") || normM === "30025352") {
     return {
       clientKey: "UNIFIED_BTL_111000000550",
       displayCode: code || "111000000550",
       displayName: "המוסד לביטוח לאומי (אכיפה ושאילתות)",
-      merkavaCode: merkava && !/^0+$/.test(merkava) ? merkava : "-"
+      merkavaCode: merkava && !/^0+$/.test(merkava) && merkava !== "-" ? merkava : "30025352"
     };
   }
-  if (code === "113000000177" || code === "855" || code === "113000000857" || name.includes("עירית תל אביב") || name.includes("עיריית תל אביב")) {
+  if (code === "113000000177" || code === "855" || code === "113000000857" || name.includes("עירית תל אביב") || name.includes("עיריית תל אביב") || normM === "200279") {
     return {
       clientKey: "UNIFIED_TLV_MUNICIPALITY",
       displayCode: code || "113000000177",
       displayName: "עיריית תל אביב - יפו",
-      merkavaCode: merkava && !/^0+$/.test(merkava) ? merkava : "200279"
+      merkavaCode: merkava && !/^0+$/.test(merkava) && merkava !== "-" ? merkava : "200279"
     };
   }
-  if (name.includes("אורט") || code === "אורט") {
+  if (name.includes("אורט") || code === "אורט" || normM === "30002495") {
     return {
       clientKey: "UNIFIED_VENDOR_ORT",
       displayCode: code && code !== "אורט" ? code : "ספק קורסים/מבחנים",
-      displayName: "רשת אורט ישראל",
-      merkavaCode: merkava || "-"
+      displayName: "אורט ישראל (קורסים ומבחנים עיוניים)",
+      merkavaCode: merkava && merkava !== "-" ? merkava : "30002495"
     };
   }
-  if (name.includes("אנקורי") || code === "אנקורי") {
+  if (name.includes("אנקורי") || code === "אנקורי" || normM === "12002229") {
     return {
       clientKey: "UNIFIED_VENDOR_ANKORI",
       displayCode: code && code !== "אנקורי" ? code : "ספק קורסים/מבחנים",
-      displayName: "רשת חינוך אנקורי",
-      merkavaCode: merkava || "-"
+      displayName: "רשת חינוך אנקורי (קורסים ומבחנים עיוניים)",
+      merkavaCode: merkava && merkava !== "-" ? merkava : "12002229"
     };
   }
-  if (name.includes("עמל") || code === "רשת עמל") {
+  if (name.includes("עמל") || code === "רשת עמל" || normM === "12002699") {
     return {
       clientKey: "UNIFIED_VENDOR_AMAL",
       displayCode: code && code !== "רשת עמל" ? code : "ספק קורסים",
       displayName: "רשת עמל 1 בע\"מ",
-      merkavaCode: merkava || "-"
+      merkavaCode: merkava && merkava !== "-" ? merkava : "12002699"
     };
   }
-  if (name.includes("בני עקיבא") || name.includes("מיב\"ע") || name.includes("מיבע")) {
+  if (name.includes("בני עקיבא") || name.includes("בני-עקיבא") || name.includes("מיב\"ע") || name.includes("מיבע") || normM === "30221384") {
     return {
       clientKey: "UNIFIED_VENDOR_YBA",
       displayCode: "ספק קורסים",
       displayName: "מרכז ישיבות בני עקיבא (מיב\"ע)",
-      merkavaCode: merkava || "-"
+      merkavaCode: merkava && merkava !== "-" ? merkava : "30221384"
     };
   }
   if (name.includes("מעוף") || code === "מעוף") {
@@ -9765,27 +10033,31 @@ function resolveUnifiedCustomerIdentity(rawCode, rawName, merkavaCode) {
       merkavaCode: merkava || "-"
     };
   }
-  if (name.includes("מרמנת")) {
+  if (name.includes("מרמנת") || normM === "12001389") {
     return {
       clientKey: "UNIFIED_VENDOR_MARMANET",
       displayCode: "זכיין צילום",
       displayName: "מרמנת (תחנות צילום)",
-      merkavaCode: merkava || "-"
+      merkavaCode: merkava && merkava !== "-" ? merkava : "12001389"
     };
   }
 
-  // Unify by payerCode (or Merkava code for commercial fleet entities when payerCode matches)
-  const key = code && code !== "-" ? `CLIENT_${code}` : normM ? `MERKAVA_${normM}` : `NAME_${name}`;
+  // Unify by Merkava code across all domains (except OneCity 30566497 where each municipality has its own payerCode)
+  const useMerkavaKey = normM && normM !== "0" && normM !== "30566497";
+  const key = useMerkavaKey ? `MERKAVA_${normM}` : (code && code !== "-" ? `CLIENT_${code}` : `NAME_${name}`);
+  const canonicalName = (useMerkavaKey && lookup && lookup.merkavaToName.get(normM)) || name || `לקוח ${code}`;
+
   return {
     clientKey: key,
     displayCode: code || "-",
-    displayName: name || `לקוח ${code}`,
+    displayName: canonicalName,
     merkavaCode: merkava || "-"
   };
 }
 
 function collectAllUnifiedBillingComponents() {
   const components = [];
+  const lookup = buildCrossDomainCustomerLookup();
 
   // 1. Batch Queries (grouped per client + month) -> שירותי מידע
   const batchMap = new Map();
@@ -9795,6 +10067,7 @@ function collectAllUnifiedBillingComponents() {
     if (!batchMap.has(k)) {
       batchMap.set(k, {
         monthKey: mk,
+        year: r.year,
         payerCode: r.payerCode,
         clientName: r.clientName,
         merkavaCode: r.merkavaCode,
@@ -9809,7 +10082,8 @@ function collectAllUnifiedBillingComponents() {
     item.daysCount++;
   }
   for (const item of batchMap.values()) {
-    const id = resolveUnifiedCustomerIdentity(item.payerCode, item.clientName, item.merkavaCode);
+    const id = resolveUnifiedCustomerIdentity(item.payerCode, item.clientName, item.merkavaCode, lookup);
+    const tariff = getQueryTariffByYear(item.year);
     components.push({
       ...id,
       rawCode: item.payerCode,
@@ -9820,15 +10094,16 @@ function collectAllUnifiedBillingComponents() {
       componentDesc: `שאילתות אצווה (${item.daysCount} ימי פעילות בחודש)`,
       sku: item.sku,
       quantity: item.quantity,
-      unitTariff: BATCH_SKU_UNIT_PRICE,
-      amountToPay: Number((item.quantity * BATCH_SKU_UNIT_PRICE).toFixed(2)),
+      unitTariff: tariff,
+      amountToPay: Number((item.quantity * tariff).toFixed(2)),
       fileName: item.fileName
     });
   }
 
   // 2. Online Queries (every row as-is without grouping) -> שירותי מידע
   for (const r of onlineState.rawRows) {
-    const id = resolveUnifiedCustomerIdentity(r.payerCode, r.clientName, r.merkavaCode);
+    const id = resolveUnifiedCustomerIdentity(r.payerCode, r.clientName, r.merkavaCode, lookup);
+    const tariff = r.unitTariff || getQueryTariffByYear(r.year);
     components.push({
       ...id,
       rawCode: r.payerCode,
@@ -9839,7 +10114,7 @@ function collectAllUnifiedBillingComponents() {
       componentDesc: `שאילתות און ליין - ${r.clientName} (שורה #${r.rowSeq})`,
       sku: r.sku,
       quantity: r.quantity,
-      unitTariff: ONLINE_QUERY_UNIT_PRICE,
+      unitTariff: tariff,
       amountToPay: r.amountToPay,
       fileName: r.fileName
     });
@@ -9864,7 +10139,8 @@ function collectAllUnifiedBillingComponents() {
     item.branchesCount.add(r.stationId || r.stationName);
   }
   for (const item of photoMap.values()) {
-    const id = resolveUnifiedCustomerIdentity("זכיין צילום", item.vendor, "-");
+    const id = resolveUnifiedCustomerIdentity("זכיין צילום", item.vendor, "-", lookup);
+    const tariff = getQueryTariffByYear(item.monthKey);
     components.push({
       ...id,
       rawCode: item.vendor,
@@ -9875,16 +10151,17 @@ function collectAllUnifiedBillingComponents() {
       componentDesc: `תחנות צילום - ${item.service} (${item.branchesCount.size} סניפים)`,
       sku: "תחנות צילום",
       quantity: item.calls,
-      unitTariff: PHOTO_QUERY_UNIT_PRICE,
-      amountToPay: Number((item.calls * PHOTO_QUERY_UNIT_PRICE).toFixed(2)),
+      unitTariff: tariff,
+      amountToPay: Number((item.calls * tariff).toFixed(2)),
       fileName: item.fileName
     });
   }
 
   // 4. Theory Tests -> שירותי מידע
   for (const r of testsState.rows) {
-    const id = resolveUnifiedCustomerIdentity(r.vendorCode, r.vendorName, "-");
-    const pay = Number((r.totalExaminees * testsState.tariff).toFixed(2));
+    const id = resolveUnifiedCustomerIdentity(r.vendorCode, r.vendorName, "-", lookup);
+    const tariff = getEffectiveTestRowTariff(r);
+    const pay = Number((r.totalExaminees * tariff).toFixed(2));
     components.push({
       ...id,
       rawCode: r.vendorCode,
@@ -9895,7 +10172,7 @@ function collectAllUnifiedBillingComponents() {
       componentDesc: `מבחנים עיוניים לזכיין (עברו: ${fmtNum(r.passed)} | ${r.passRate})`,
       sku: r.sku || "8002290",
       quantity: r.totalExaminees,
-      unitTariff: testsState.tariff,
+      unitTariff: tariff,
       amountToPay: pay,
       fileName: r.fileName
     });
@@ -9903,7 +10180,7 @@ function collectAllUnifiedBillingComponents() {
 
   // 5. Courses (Refresh + Correct Driving components) -> שירותי מידע
   for (const r of coursesState.rows) {
-    const id = resolveUnifiedCustomerIdentity(r.vendorKey, r.vendorDisplay, "-");
+    const id = resolveUnifiedCustomerIdentity(r.vendorKey, r.vendorDisplay, "-", lookup);
     if (r.refreshQty > 0) {
       components.push({
         ...id,
@@ -9941,7 +10218,8 @@ function collectAllUnifiedBillingComponents() {
   // 6. Tel Aviv Municipality (#AUTODCH billable rows) -> שירותי מידע
   for (const r of autodchState.tlvRows) {
     if (!r.billable) continue;
-    const id = resolveUnifiedCustomerIdentity(r.code, r.clientName, "200279");
+    const id = resolveUnifiedCustomerIdentity(r.code, r.clientName, "200279", lookup);
+    const tariff = r.unitTariff || getQueryTariffByYear(r.monthKey);
     components.push({
       ...id,
       rawCode: r.code,
@@ -9952,7 +10230,7 @@ function collectAllUnifiedBillingComponents() {
       componentDesc: `${r.subReport} - ${r.action}`,
       sku: r.sku,
       quantity: r.quantity,
-      unitTariff: AUTODCH_UNIT_PRICE,
+      unitTariff: tariff,
       amountToPay: r.amountToPay,
       fileName: r.fileName
     });
@@ -9961,7 +10239,8 @@ function collectAllUnifiedBillingComponents() {
   // 7. National Insurance (#AUTODCH billable rows) -> שירותי מידע
   for (const r of autodchState.btlRows) {
     if (!r.billable) continue;
-    const id = resolveUnifiedCustomerIdentity(r.code, r.clientName, "-");
+    const id = resolveUnifiedCustomerIdentity(r.code, r.clientName, "30025352", lookup);
+    const tariff = r.unitTariff || getQueryTariffByYear(r.monthKey);
     components.push({
       ...id,
       rawCode: r.code,
@@ -9972,7 +10251,7 @@ function collectAllUnifiedBillingComponents() {
       componentDesc: `${r.system} - ${r.action}`,
       sku: r.sku,
       quantity: r.quantity,
-      unitTariff: AUTODCH_UNIT_PRICE,
+      unitTariff: tariff,
       amountToPay: r.amountToPay,
       fileName: r.fileName
     });
@@ -9980,7 +10259,7 @@ function collectAllUnifiedBillingComponents() {
 
   // 8. Ownership Transfer Fees (אגרות העברת בעלות מציי רכב) -> תקנה נפרדת (OWNERSHIP)
   for (const r of ownershipState.rows) {
-    const id = resolveUnifiedCustomerIdentity(r.payerCode, r.companyName, r.merkavaCode);
+    const id = resolveUnifiedCustomerIdentity(r.payerCode !== "-" ? r.payerCode : r.companyNum, r.companyName, r.merkavaCode, lookup);
     components.push({
       ...id,
       rawCode: r.payerCode !== "-" ? r.payerCode : r.companyNum,
@@ -10128,6 +10407,68 @@ function renderUnifiedScreens() {
     navBadge.className = hasAny ? "badge badge-success" : "badge badge-muted";
   }
 
+  // Render the spacious Topic Summary Table (One row per topic, clicking navigates to detail screen)
+  const topicsSummary = buildTopicsSummaryList(unifiedState.filters.month);
+  const topicsBody = document.querySelector("#tblUnifiedTopicsSummary tbody");
+  if (topicsBody) {
+    let tRowsHtml = "";
+    let sumInfoQty = 0, sumInfoPay = 0, sumOwnQty = 0, sumOwnPay = 0;
+    topicsSummary.forEach((d, idx) => {
+      if (d.isOwnership) {
+        sumOwnQty += d.qty;
+        sumOwnPay = Number((sumOwnPay + d.pay).toFixed(2));
+      } else {
+        sumInfoQty += d.qty;
+        sumInfoPay = Number((sumInfoPay + d.pay).toFixed(2));
+      }
+      const catBadge = d.isOwnership
+        ? `<span class="badge badge-warning">אגרות העברת בעלות (00-24-03-01)</span>`
+        : `<span class="badge badge-info">שירותי מידע (40-50-01-36)</span>`;
+      const rowAction = d.loaded
+        ? `onclick="navigateScreen('${d.screenId}', document.getElementById('${d.navId}'))"`
+        : `onclick="navigateScreen('screenDataSources', document.getElementById('navItemDataSources'))"`;
+      const navBtn = d.loaded
+        ? `<button class="btn btn-primary" style="min-height:36px; padding:0 14px; font-size:13px;" onclick="event.stopPropagation(); navigateScreen('${d.screenId}', document.getElementById('${d.navId}'))">למסך הפירוט ←</button>`
+        : `<span class="badge badge-muted">טרם נטען קובץ</span>`;
+
+      tRowsHtml += `
+        <tr class="topic-row" ${rowAction} title="לחץ על השורה למעבר ישיר למסך הפירוט של '${escHtml(d.name)}' בתפריט">
+          <td class="num">${idx + 1}</td>
+          <td><span class="topic-name-link">${escHtml(d.name)}</span></td>
+          <td>${catBadge}</td>
+          <td style="font-size:13px; color:var(--text-secondary);">${escHtml(d.filesInfo)}</td>
+          <td class="num" style="font-weight:700;">${d.hasDataInFilter ? fmtNum(d.customersCount) : "-"}</td>
+          <td class="num"><span class="badge badge-muted">${escHtml(d.tariffsStr)}</span></td>
+          <td class="num" style="font-weight:700;">${d.hasDataInFilter ? fmtNum(d.qty) : "-"}</td>
+          <td class="num" style="font-weight:700; font-size:16px; color:${d.hasDataInFilter ? (d.isOwnership ? 'var(--theme-primary)' : 'var(--color-success)') : 'var(--text-secondary)'};">${d.hasDataInFilter ? fmtCurrency(d.pay) : "-"}</td>
+          <td>${navBtn}</td>
+        </tr>
+      `;
+
+      if (d.name === "חיובים לביטוח הלאומי") {
+        tRowsHtml += `
+          <tr class="subtotal-row">
+            <td colspan="6">סה"כ לתשלום - תקנת שירותי מידע (כל 7 נושאי שירותי המידע)</td>
+            <td class="num">${fmtNum(sumInfoQty)}</td>
+            <td class="num" style="color:var(--color-success); font-size:16px;">${fmtCurrency(sumInfoPay)}</td>
+            <td><span class="badge badge-info">שירותי מידע</span></td>
+          </tr>
+        `;
+      }
+      if (d.isOwnership) {
+        tRowsHtml += `
+          <tr class="subtotal-row">
+            <td colspan="6">סה"כ לתשלום - תקנת אגרות העברת בעלות מציי רכב (בנפרד משירותי מידע)</td>
+            <td class="num">${fmtNum(sumOwnQty)}</td>
+            <td class="num" style="color:var(--theme-primary); font-size:16px;">${fmtCurrency(sumOwnPay)}</td>
+            <td><span class="badge badge-warning">העברת בעלות</span></td>
+          </tr>
+        `;
+      }
+    });
+    topicsBody.innerHTML = tRowsHtml;
+  }
+
   const totalInfoQty = customers.reduce((a, b) => a + b.infoQuantity, 0);
   const totalInfoPay = Number(customers.reduce((a, b) => a + b.infoAmountToPay, 0).toFixed(2));
   const totalOwnQty = customers.reduce((a, b) => a + b.ownershipQuantity, 0);
@@ -10143,12 +10484,12 @@ function renderUnifiedScreens() {
       <div class="kpi-meta"><span>מתוכם ${fmtNum(multiTopicCount)} לקוחות המשלבים מספר נושאי חיוב</span></div>
     </div>
     <div class="kpi-card kpi-success">
-      <div class="kpi-label"><span>סך לתשלום - שירותי מידע (₪)</span><span class="badge badge-info">תקנת שירותי מידע</span></div>
+      <div class="kpi-label"><span>סך לתשלום - שירותי מידע (₪)</span><span class="badge badge-info">תקנת שירותי מידע (40-50-01-36)</span></div>
       <div class="kpi-val">${fmtCurrency(totalInfoPay)}</div>
       <div class="kpi-meta"><span>סה"כ יחידות / שאילתות שירותי מידע: ${fmtNum(totalInfoQty)}</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label"><span>סך לתשלום - אגרות העברת בעלות (₪)</span><span class="badge badge-warning">תקנת העברת בעלות (נפרד)</span></div>
+      <div class="kpi-label"><span>סך לתשלום - אגרות העברת בעלות (₪)</span><span class="badge badge-warning">תקנת העברת בעלות (00-24-03-01)</span></div>
       <div class="kpi-val">${fmtCurrency(totalOwnPay)}</div>
       <div class="kpi-meta"><span>סה"כ העברות בעלות מציי רכב: ${fmtNum(totalOwnQty)}</span></div>
     </div>
@@ -10180,7 +10521,7 @@ function renderUnifiedScreens() {
         : `<span class="num">${escHtml(c.merkavaStr)}</span>`;
 
       rowsHtml += `
-        <tr class="clickable-row" onclick="openUnifiedClientDrilldown('${escHtml(c.clientKey)}')" title="לחיצה (קליק אחד) לפתיחת פירוט החיובים של הלקוח לפי נושאים ומרכיבים">
+        <tr class="clickable-row" onclick="openUnifiedClientDrilldown('${escHtml(c.clientKey)}')" title="לחיצה (קליק אחד) לפתיחת פירוט כל החיובים של הלקוח בכל התחומים">
           <td class="num">${idx + 1}</td>
           <td>${monthsBadges}</td>
           <td class="num" style="font-weight:700;">${escHtml(c.codesStr)}</td>
@@ -10220,6 +10561,17 @@ function renderUnifiedScreens() {
   }
 }
 
+const DOMAIN_NAVIGATION_MAP = {
+  "שאילתות אצוות": { screenId: "screenBatch", navId: "navItemBatch" },
+  "שאילתות און ליין": { screenId: "screenOnline", navId: "navItemOnline" },
+  "תחנות צילום": { screenId: "screenPhoto", navId: "navItemPhoto" },
+  "מבחנים עיוניים": { screenId: "screenTests", navId: "navItemTests" },
+  "חיוב קורסים": { screenId: "screenCourses", navId: "navItemCourses" },
+  "עיריית תל אביב": { screenId: "screenTelAviv", navId: "navItemTelAviv" },
+  "המוסד לביטוח הלאומי": { screenId: "screenBtl", navId: "navItemBtl" },
+  "אגרות העברת בעלות": { screenId: "screenOwnership", navId: "navItemOwnership" }
+};
+
 function openUnifiedClientDrilldown(clientKey) {
   const customers = getUnifiedCustomersList();
   const cust = customers.find(c => c.clientKey === clientKey);
@@ -10246,8 +10598,12 @@ function openUnifiedClientDrilldown(clientKey) {
   let topicRowsHtml = "";
   Array.from(topicMap.values()).forEach((t, idx) => {
     const catBadge = t.domain === "אגרות העברת בעלות"
-      ? `<span class="badge badge-warning">תקנת העברת בעלות</span>`
-      : `<span class="badge badge-info">תקנת שירותי מידע</span>`;
+      ? `<span class="badge badge-warning">תקנת העברת בעלות (00-24-03-01)</span>`
+      : `<span class="badge badge-info">תקנת שירותי מידע (40-50-01-36)</span>`;
+    const navTarget = DOMAIN_NAVIGATION_MAP[t.domain];
+    const goBtn = navTarget
+      ? `<button class="btn btn-primary" style="min-height:32px; padding:0 12px; font-size:12px;" onclick="closeDrillModal(); navigateScreen('${navTarget.screenId}', document.getElementById('${navTarget.navId}'))">למסך התחום ←</button>`
+      : "-";
     topicRowsHtml += `
       <tr>
         <td class="num">${idx + 1}</td>
@@ -10255,7 +10611,8 @@ function openUnifiedClientDrilldown(clientKey) {
         <td><strong>${escHtml(t.domain)}</strong></td>
         <td class="num">${fmtNum(t.componentsCount)} מרכיבים</td>
         <td class="num" style="font-weight:700;">${fmtNum(t.quantity)}</td>
-        <td class="num" style="font-weight:700; color:var(--color-success);">${fmtCurrency(t.amountToPay)}</td>
+        <td class="num" style="font-weight:700; color:${t.domain === 'אגרות העברת בעלות' ? 'var(--theme-primary)' : 'var(--color-success)'};">${fmtCurrency(t.amountToPay)}</td>
+        <td>${goBtn}</td>
       </tr>
     `;
   });
@@ -10273,7 +10630,7 @@ function openUnifiedClientDrilldown(clientKey) {
         <td class="num">${escHtml(comp.sku)}</td>
         <td class="num" style="font-weight:700;">${fmtNum(comp.quantity)}</td>
         <td class="num">${fmtCurrency(comp.unitTariff)}</td>
-        <td class="num" style="font-weight:700; color:var(--color-success);">${fmtCurrency(comp.amountToPay)}</td>
+        <td class="num" style="font-weight:700; color:${comp.category === 'OWNERSHIP' ? 'var(--theme-primary)' : 'var(--color-success)'};">${fmtCurrency(comp.amountToPay)}</td>
         <td style="font-size:13px; color:var(--text-secondary);">${escHtml(comp.fileName)}</td>
       </tr>
     `;
@@ -10283,8 +10640,8 @@ function openUnifiedClientDrilldown(clientKey) {
     <div style="margin-bottom:16px; padding:12px 16px; background:var(--bg-muted); border:1px solid var(--border-color); border-radius:var(--radius-md); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
       <div><strong>שם הלקוח / הספק:</strong> ${escHtml(cust.displayName)}</div>
       <div><strong>קוד גורם / זכיין:</strong> ${escHtml(cust.codesStr)} | <strong>קוד מרכבה:</strong> ${escHtml(cust.merkavaStr)}</div>
-      <div><strong>שירותי מידע:</strong> <span style="color:var(--color-success); font-weight:700;">${fmtCurrency(cust.infoAmountToPay)}</span> (${fmtNum(cust.infoQuantity)} יח')</div>
-      <div><strong>אגרות העברת בעלות:</strong> <span style="color:var(--theme-primary); font-weight:700;">${fmtCurrency(cust.ownershipAmountToPay)}</span> (${fmtNum(cust.ownershipQuantity)} העברות)</div>
+      <div><strong>שירותי מידע (40-50-01-36):</strong> <span style="color:var(--color-success); font-weight:700;">${fmtCurrency(cust.infoAmountToPay)}</span> (${fmtNum(cust.infoQuantity)} יח')</div>
+      <div><strong>אגרות העברת בעלות (00-24-03-01):</strong> <span style="color:var(--theme-primary); font-weight:700;">${fmtCurrency(cust.ownershipAmountToPay)}</span> (${fmtNum(cust.ownershipQuantity)} העברות)</div>
     </div>
 
     <div style="font-size:16px; font-weight:700; margin-bottom:8px;">1. ריכוז חיובי הלקוח לפי נושאי חיוב ותקנות (${topicMap.size} נושאים)</div>
@@ -10298,29 +10655,30 @@ function openUnifiedClientDrilldown(clientKey) {
             <th>מספר מרכיבי חיוב</th>
             <th>סה"כ כמות יחידות בנושא</th>
             <th>סה"כ לתשלום בנושא (₪)</th>
+            <th>ניווט</th>
           </tr>
         </thead>
         <tbody>
           ${topicRowsHtml}
           ${cust.infoAmountToPay > 0 ? `
           <tr class="subtotal-row">
-            <td colspan="3">סה"כ לתשלום - תקנת שירותי מידע</td>
-            <td class="num">-</td>
+            <td colspan="4">סה"כ לתשלום - תקנת שירותי מידע (40-50-01-36)</td>
             <td class="num">${fmtNum(cust.infoQuantity)}</td>
             <td class="num">${fmtCurrency(cust.infoAmountToPay)}</td>
+            <td>-</td>
           </tr>` : ""}
           ${cust.ownershipAmountToPay > 0 ? `
           <tr class="subtotal-row">
-            <td colspan="3">סה"כ לתשלום - תקנת אגרות העברת בעלות (נפרד)</td>
-            <td class="num">-</td>
+            <td colspan="4">סה"כ לתשלום - תקנת אגרות העברת בעלות (00-24-03-01 - נפרד)</td>
             <td class="num">${fmtNum(cust.ownershipQuantity)}</td>
             <td class="num">${fmtCurrency(cust.ownershipAmountToPay)}</td>
+            <td>-</td>
           </tr>` : ""}
         </tbody>
       </table>
     </div>
 
-    <div style="font-size:16px; font-weight:700; margin-bottom:8px;">2. פירוט מלא של כל מרכיבי החיובים ללקוח (${cust.components.length} שורות מרכיבים)</div>
+    <div style="font-size:16px; font-weight:700; margin-bottom:8px;">2. פירוט מלא של כל מרכיבי החיובים ללקוח בכל התחומים (${cust.components.length} שורות מרכיבים)</div>
     <div class="table-container">
       <table>
         <thead>
@@ -10332,7 +10690,7 @@ function openUnifiedClientDrilldown(clientKey) {
             <th>תיאור מרכיב החיוב</th>
             <th>מק"ט / אגרה</th>
             <th>כמות</th>
-            <th>תעריף (₪)</th>
+            <th>תעריף לתקופה (₪)</th>
             <th>סכום לתשלום (₪)</th>
             <th>קובץ מקור</th>
           </tr>
@@ -10344,7 +10702,7 @@ function openUnifiedClientDrilldown(clientKey) {
     </div>
   `;
 
-  openDrillModal(`פירוט חיובים ללקוח - ${cust.displayName}`, html);
+  openDrillModal(`פירוט כל החיובים ללקוח - ${cust.displayName}`, html);
 }
 
 function exportUnifiedToExcel() {
@@ -10352,6 +10710,51 @@ function exportUnifiedToExcel() {
   if (customers.length === 0) {
     updateStatusBanner("אין נתונים במסך החיובים המאוחד לייצוא. נא לטעון קבצים תחילה.", "warning");
     return;
+  }
+
+  // Sheet 0: Topic Summary (שורה אחת לכל נושא בהפרדה בין התקנות)
+  const topics = buildTopicsSummaryList(unifiedState.filters.month);
+  let sumTopicInfoQty = 0, sumTopicInfoPay = 0, sumTopicOwnQty = 0, sumTopicOwnPay = 0;
+  const sheetTopicsRows = [];
+  for (const t of topics) {
+    if (t.isOwnership) {
+      sumTopicOwnQty += t.qty;
+      sumTopicOwnPay = Number((sumTopicOwnPay + t.pay).toFixed(2));
+    } else {
+      sumTopicInfoQty += t.qty;
+      sumTopicInfoPay = Number((sumTopicInfoPay + t.pay).toFixed(2));
+    }
+    sheetTopicsRows.push([
+      { v: t.name, t: "s", bold: true },
+      { v: t.category, t: "s" },
+      { v: t.filesInfo, t: "s" },
+      { v: t.customersCount, t: "n" },
+      { v: t.tariffsStr, t: "s" },
+      { v: t.qty, t: "n" },
+      { v: t.pay, t: "c", bold: true }
+    ]);
+    if (t.name === "חיובים לביטוח הלאומי") {
+      sheetTopicsRows.push([
+        { v: "סה\"כ לתשלום - תקנת שירותי מידע (40-50-01-36)", t: "s", bold: true },
+        { v: "שירותי מידע", t: "s", bold: true },
+        { v: "", t: "s", bold: true },
+        { v: "", t: "s", bold: true },
+        { v: "", t: "s", bold: true },
+        { v: sumTopicInfoQty, t: "n", bold: true },
+        { v: sumTopicInfoPay, t: "c", bold: true }
+      ]);
+    }
+    if (t.isOwnership) {
+      sheetTopicsRows.push([
+        { v: "סה\"כ לתשלום - תקנת אגרות העברת בעלות (00-24-03-01)", t: "s", bold: true },
+        { v: "אגרות העברת בעלות", t: "s", bold: true },
+        { v: "", t: "s", bold: true },
+        { v: "", t: "s", bold: true },
+        { v: "", t: "s", bold: true },
+        { v: sumTopicOwnQty, t: "n", bold: true },
+        { v: sumTopicOwnPay, t: "c", bold: true }
+      ]);
+    }
   }
 
   let totInfoQty = 0, totInfoPay = 0, totOwnQty = 0, totOwnPay = 0;
@@ -10409,9 +10812,15 @@ function exportUnifiedToExcel() {
     { v: totOwnPay, t: "c", bold: true }
   ]);
 
-  downloadNativeXlsx("דוח_חיובים_מאוחד_לכלל_הלקוחות.xlsx", [
+  downloadNativeXlsx("דוח_חיובים_מאוחד_לפי_נושאים_ולקוחות.xlsx", [
     {
-      name: "ריכוז חיובים (הפרדת תקנות)",
+      name: "ריכוז לפי נושאי חיוב",
+      headers: ["נושא החיוב (תחום)", "תקנה תקציבית", "קבצים ותקופות", "מספר לקוחות / ספקים", "תעריף לתקופה (₪)", "סה\"כ כמות יחידות", "סכום חיוב לנושא (₪)"],
+      rows: sheetTopicsRows,
+      colWidths: [28, 22, 34, 18, 20, 18, 22]
+    },
+    {
+      name: "ריכוז לקוחות (הפרדת תקנות)",
       headers: ["חודשי חיוב", "קוד גורם / זכיין", "קוד מרכבה", "שם הלקוח / הספק", "תחומי חיוב משולבים", "כמות (שירותי מידע)", "סך לתשלום - שירותי מידע (₪)", "כמות העברות בעלות", "סך לתשלום - אגרות העברת בעלות (₪)"],
       rows: sheet1Rows,
       colWidths: [18, 18, 16, 34, 34, 18, 22, 18, 24]
@@ -10424,7 +10833,7 @@ function exportUnifiedToExcel() {
     }
   ]);
 
-  updateStatusBanner(`יוצא בהצלחה קובץ אקסל מאוחד (שירותי מידע: ${fmtCurrency(totInfoPay)} | אגרות העברת בעלות: ${fmtCurrency(totOwnPay)}).`, "success");
+  updateStatusBanner(`יוצא בהצלחה קובץ אקסל מאוחד לפי נושאים ולקוחות (שירותי מידע: ${fmtCurrency(totInfoPay)} | אגרות העברת בעלות: ${fmtCurrency(totOwnPay)}).`, "success");
 }
 
 /* =========================================================================
@@ -10572,6 +10981,51 @@ function isAccountNameMatch(sourceName, invoiceAccountName) {
   return false;
 }
 
+function classifyInvoiceTopic(rawMerkava, accountName, text, counterAccount, budgetItem) {
+  const m = normalizeMerkavaCode(rawMerkava);
+  const e = String(accountName || "").trim();
+  const q = String(text || "").trim();
+  const r = String(counterAccount || "").trim();
+  const u = String(budgetItem || "").trim();
+
+  if (u.includes("00-24-03-01") || r.includes("אגרות") || q.includes("העברת בעלות") || q.includes("העברות בעלות")) {
+    return {
+      regulationCategory: "OWNERSHIP_TRANSFER",
+      regulationLabel: "אגרות העברת בעלות (00-24-03-01)",
+      inferredDomain: "אגרות העברת בעלות"
+    };
+  }
+
+  let inferredDomain = "שאילתות אצוות";
+  if (m === "31389774" || m === "30003106" || q.includes("צילום נהגים") || q.includes("משיטים") || q.includes("בינלאומי") || q.includes("רנב") || q.includes("רבנ") || q.includes("תחנות צילום")) {
+    inferredDomain = "תחנות צילום";
+  } else if (q.includes("מבחנים עיוניים") || m === "30505400") {
+    inferredDomain = "מבחנים עיוניים";
+  } else if (
+    q.includes("קורס") ||
+    q.includes("רענון") ||
+    q.includes("ריענון") ||
+    q.includes("נהיגה נכונה") ||
+    m === "30064666" ||
+    m === "30221384" ||
+    ((m === "30060005" || m === "30284439") && !q.includes("טוקן") && !q.includes("טוקנים") && !q.includes("מבחנים"))
+  ) {
+    inferredDomain = "חיוב קורסים";
+  } else if (m === "200279" || e.includes("תל אביב")) {
+    inferredDomain = "עיריית תל אביב";
+  } else if (m === "30000316" || e.includes("ביטוח לאומי")) {
+    inferredDomain = "המוסד לביטוח הלאומי";
+  } else if (q.includes("און ליין") || q.includes("אונליין") || q.includes("טוקן") || q.includes("טוקנים")) {
+    inferredDomain = "שאילתות און ליין";
+  }
+
+  return {
+    regulationCategory: "INFO_SERVICES",
+    regulationLabel: "שירותי מידע (40-50-01-36)",
+    inferredDomain
+  };
+}
+
 function parseInvoicesSheetRows(sheetRows, fileName) {
   if (!sheetRows || sheetRows.length === 0) return [];
   const hRow = sheetRows[0]?.cols || sheetRows[0] || {};
@@ -10585,7 +11039,10 @@ function parseInvoicesSheetRows(sheetRows, fileName) {
     amount: "L",
     currency: "N",
     text: "Q",
+    counterAccount: "R",
     yearMonth: "S",
+    fiscalYear: "T",
+    budgetItem: "U",
     billingDoc: "W"
   };
 
@@ -10593,12 +11050,15 @@ function parseInvoicesSheetRows(sheetRows, fileName) {
     const t = String(text || "").trim();
     if (t === "לקוח" || t === "קוד לקוח") colMap.merkavaClient = colLet;
     else if (t.includes("שם חשבון")) {
-      if (!t.includes("נגדי")) colMap.accountName = colLet;
+      if (t.includes("נגדי")) colMap.counterAccount = colLet;
+      else colMap.accountName = colLet;
     } else if (t.includes("תאריך רישום")) colMap.regDate = colLet;
     else if (t === "מספר מסמך") colMap.docNumber = colLet;
     else if (t.includes("סכום במטבע מסמך") || t === "סכום") colMap.amount = colLet;
     else if (t === "טקסט") colMap.text = colLet;
     else if (t === "שנה/חודש") colMap.yearMonth = colLet;
+    else if (t.includes("שנת כספים")) colMap.fiscalYear = colLet;
+    else if (t.includes("שורה נגדית")) colMap.budgetItem = colLet;
     else if (t === "מסמך חיוב") colMap.billingDoc = colLet;
   }
 
@@ -10607,12 +11067,19 @@ function parseInvoicesSheetRows(sheetRows, fileName) {
     const cols = sheetRows[i]?.cols || sheetRows[i] || {};
     const rawMerkava = String(cols[colMap.merkavaClient] || "").trim();
     const accountName = String(cols[colMap.accountName] || "").trim().replace(/\s{2,}/g, " ");
+    const rawDocNum = String(cols[colMap.docNumber] || "").trim();
     const rawAmt = String(cols[colMap.amount] || "").replace(/,/g, "").trim();
-    if (!rawMerkava && !accountName && !rawAmt) continue;
+    // Skip empty rows and bottom grand total summary row (where D, E, G are empty and L holds the total sum)
+    if (!rawMerkava && !accountName && !rawDocNum) continue;
     if (rawMerkava === "לקוח" || accountName === "שם חשבון") continue;
+    if (rawMerkava.includes("סה\"כ") || accountName.includes("סה\"כ")) continue;
 
     const amount = Number((parseFloat(rawAmt) || 0).toFixed(2));
     const { regDateDisplay, regMonthKey } = parseExcelSerialOrDateStr(cols[colMap.regDate], cols[colMap.yearMonth]);
+    const textVal = String(cols[colMap.text] || "").trim();
+    const counterAccount = String(cols[colMap.counterAccount] || "").trim();
+    const budgetItem = String(cols[colMap.budgetItem] || "").trim();
+    const topicMeta = classifyInvoiceTopic(rawMerkava, accountName, textVal, counterAccount, budgetItem);
 
     parsed.push({
       id: `${fileName}_${i}`,
@@ -10622,9 +11089,14 @@ function parseInvoicesSheetRows(sheetRows, fileName) {
       normName: normalizeHebAccountName(accountName),
       regDateDisplay,
       regMonthKey,
-      docNumber: String(cols[colMap.docNumber] || "").trim(),
+      docNumber: rawDocNum,
       amount,
-      text: String(cols[colMap.text] || "").trim(),
+      text: textVal,
+      counterAccount,
+      budgetItem,
+      regulationCategory: topicMeta.regulationCategory,
+      regulationLabel: topicMeta.regulationLabel,
+      inferredDomain: topicMeta.inferredDomain,
       yearMonthRaw: String(cols[colMap.yearMonth] || "").trim(),
       billingDoc: String(cols[colMap.billingDoc] || "").trim(),
       fileName
@@ -10651,7 +11123,10 @@ async function handleMissingInvoicesUpload(fileList) {
         missingInvoicesState.invoices.push(...parsed);
         added += parsed.length;
 
-        const totInvAmt = Number(parsed.reduce((a, b) => a + b.amount, 0).toFixed(2));
+        const infoInvs = parsed.filter(x => x.regulationCategory === "INFO_SERVICES");
+        const ownInvs = parsed.filter(x => x.regulationCategory === "OWNERSHIP_TRANSFER");
+        const infoAmt = Number(infoInvs.reduce((a, b) => a + b.amount, 0).toFixed(2));
+        const ownAmt = Number(ownInvs.reduce((a, b) => a + b.amount, 0).toFixed(2));
         const invMonths = Array.from(new Set(parsed.map(x => x.regMonthKey).filter(Boolean))).sort();
         const monthsSummary = invMonths.length > 2
           ? `${invMonths[0]} עד ${invMonths[invMonths.length - 1]} (${invMonths.length} חודשים)`
@@ -10662,7 +11137,7 @@ async function handleMissingInvoicesUpload(fileList) {
           fileType: "Excel (.xlsx)",
           domain: "זיהוי חיובים חסרים (קובץ הכנסות)",
           periods: monthsSummary,
-          summary: `${fmtNum(parsed.length)} חשבוניות מרכבה (${fmtCurrency(totInvAmt)})`,
+          summary: `${fmtNum(parsed.length)} חשבוניות (שירותי מידע: ${fmtCurrency(infoAmt)} | העברת בעלות: ${fmtCurrency(ownAmt)})`,
           screenId: "screenMissingCharges",
           navId: "navItemMissingCharges"
         });
@@ -10681,8 +11156,10 @@ async function handleMissingInvoicesUpload(fileList) {
 
   populateMissingFilters(true);
   syncAllScreensAndNavigation();
+  const totInfo = Number(missingInvoicesState.invoices.filter(x => x.regulationCategory === "INFO_SERVICES").reduce((a, b) => a + b.amount, 0).toFixed(2));
+  const totOwn = Number(missingInvoicesState.invoices.filter(x => x.regulationCategory === "OWNERSHIP_TRANSFER").reduce((a, b) => a + b.amount, 0).toFixed(2));
   updateStatusBanner(
-    `נקלט בהצלחה קובץ ההכנסות (${fmtNum(missingInvoicesState.invoices.length)} חשבוניות). בוצעה הצלבה אוטומטית מול תחומי החיוב הפעילים.`,
+    `נקלט בהצלחה קובץ ההכנסות (${fmtNum(missingInvoicesState.invoices.length)} חשבוניות: שירותי מידע ${fmtCurrency(totInfo)} | אגרות העברת בעלות ${fmtCurrency(totOwn)}).`,
     "success"
   );
   logAudit("UPLOAD_INVOICES", files.map(f => f.name).join(", "), `נקלטו ${added} חשבוניות מרכבה לבדיקת חיובים חסרים`);
@@ -10706,7 +11183,9 @@ function getKnownVendorMerkavaAndName(domain, rawCode, rawName) {
   if (n.includes("עמל") || c === "רשת עמל") return { merkavaCode: "30064666", accountHint: "רשת עמל 1 בע\"מ (חל\"צ)" };
   if (n.includes("אנקורי") || c === "אנקורי") return { merkavaCode: "30284439", accountHint: "מפעלי אנקורי (1971) בעמ" };
   if (n.includes("מעוף") || c === "מעוף") return { merkavaCode: "30505400", accountHint: "מעוף משאבי אנוש )מקבוצת מעוף( בע\"מ" };
-  if (n.includes("בני עקיבא") || n.includes("מיב\"ע") || n.includes("מיבע")) return { merkavaCode: "", accountHint: "מרכז ישיבות בני עקיבא" };
+  if (n.includes("בני עקיבא") || n.includes("בני-עקיבא") || n.includes("מיב\"ע") || n.includes("מיבע")) {
+    return { merkavaCode: "30221384", accountHint: "מרכז ישיבות בני-עקיבא בישראל" };
+  }
   if (c === "111000000550" || n.includes("ביטוח לאומי")) return { merkavaCode: "30000316", accountHint: "ביטוח לאומי המשרד הראשי" };
   if (c === "113000000177" || c === "855" || c === "113000000857" || n.includes("תל אביב")) return { merkavaCode: "200279", accountHint: "עיריית תל אביב" };
   return { merkavaCode: "", accountHint: n };
@@ -10724,6 +11203,7 @@ function collectExpectedBillingRecordsForReconciliation() {
     if (!batchMap.has(k)) {
       batchMap.set(k, {
         monthKey: mk,
+        year: r.year,
         payerCode: r.payerCode,
         clientName: r.clientName,
         merkavaCode: r.merkavaCode,
@@ -10740,18 +11220,23 @@ function collectExpectedBillingRecordsForReconciliation() {
   for (const b of batchMap.values()) {
     if (b.quantity <= 0) continue;
     seq++;
+    const unitTariff = getQueryTariffByYear(b.year || b.monthKey);
+    const expAmt = Number((b.quantity * unitTariff).toFixed(2));
     expected.push({
       itemId: `EXP_BATCH_${seq}`,
       monthKey: b.monthKey,
       domain: "שאילתות אצוות",
-      subTopic: `שאילתות אצוות (מק"ט ${b.sku} | ${b.daysCount} ימים)`,
+      subTopic: `שאילתות אצוות (מק"ט ${b.sku} | ${b.daysCount} ימים | תעריף ${fmtCurrency(unitTariff)})`,
       payerCode: b.payerCode,
       merkavaCode: b.merkavaCode || "00000000",
       clientName: b.clientName,
       quantity: b.quantity,
-      expectedAmount: Number((b.quantity * BATCH_SKU_UNIT_PRICE).toFixed(2)),
-      altAmounts: [],
-      subComponents: [`מק"ט ${b.sku}: ${fmtNum(b.quantity)} שאילתות × 6.93 ₪`],
+      expectedAmount: expAmt,
+      altAmounts: [
+        Number((b.quantity * 6.93).toFixed(2)),
+        Number((b.quantity * 6.10).toFixed(2))
+      ],
+      subComponents: [`מק"ט ${b.sku}: ${fmtNum(b.quantity)} שאילתות × ${fmtCurrency(unitTariff)} = ${fmtCurrency(expAmt)}`],
       fileName: b.fileName
     });
   }
@@ -10790,7 +11275,11 @@ function collectExpectedBillingRecordsForReconciliation() {
     seq++;
     const normM = normalizeMerkavaCode(o.merkavaCode);
     const combinedMerkavaAmt = normM ? onlineMerkavaMonthTotals.get(`${o.monthKey}|||${normM}`) : null;
-    const altAmounts = [...o.rowAmounts];
+    const altAmounts = [
+      ...o.rowAmounts,
+      Number((o.totalQty * 6.93).toFixed(2)),
+      Number((o.totalQty * 6.10).toFixed(2))
+    ];
     if (combinedMerkavaAmt && Math.abs(combinedMerkavaAmt - o.totalAmt) > 0.05) {
       altAmounts.push(combinedMerkavaAmt);
     }
@@ -10817,7 +11306,8 @@ function collectExpectedBillingRecordsForReconciliation() {
     if (r.calls <= 0) continue;
     const k = `${r.monthKey}|||${r.vendor}|||${r.service}`;
     const vKey = `${r.monthKey}|||${r.vendor}`;
-    const rowAmt = Number((r.calls * PHOTO_QUERY_UNIT_PRICE).toFixed(2));
+    const unitTariff = getQueryTariffByYear(r.monthKey);
+    const rowAmt = Number((r.calls * unitTariff).toFixed(2));
     photoVendorMonthSum.set(vKey, Number(((photoVendorMonthSum.get(vKey) || 0) + rowAmt).toFixed(2)));
     if (!photoMap.has(k)) {
       photoMap.set(k, {
@@ -10833,7 +11323,8 @@ function collectExpectedBillingRecordsForReconciliation() {
   for (const p of photoMap.values()) {
     seq++;
     const known = getKnownVendorMerkavaAndName("תחנות צילום", p.vendor, p.vendor);
-    const amt = Number((p.calls * PHOTO_QUERY_UNIT_PRICE).toFixed(2));
+    const unitTariff = getQueryTariffByYear(p.monthKey);
+    const amt = Number((p.calls * unitTariff).toFixed(2));
     const vSum = photoVendorMonthSum.get(`${p.monthKey}|||${p.vendor}`) || amt;
     expected.push({
       itemId: `EXP_PHOTO_${seq}`,
@@ -10846,8 +11337,12 @@ function collectExpectedBillingRecordsForReconciliation() {
       accountSearchName: known.accountHint || p.vendor,
       quantity: p.calls,
       expectedAmount: amt,
-      altAmounts: vSum !== amt ? [vSum] : [],
-      subComponents: [`שירות: ${p.service} | ${fmtNum(p.calls)} שאילתות × 6.93 ₪ = ${fmtCurrency(amt)}`],
+      altAmounts: [
+        ...(vSum !== amt ? [vSum] : []),
+        Number((p.calls * 6.93).toFixed(2)),
+        Number((p.calls * 6.10).toFixed(2))
+      ],
+      subComponents: [`שירות: ${p.service} | ${fmtNum(p.calls)} שאילתות × ${fmtCurrency(unitTariff)} = ${fmtCurrency(amt)}`],
       fileName: p.fileName
     });
   }
@@ -10857,12 +11352,13 @@ function collectExpectedBillingRecordsForReconciliation() {
     if (r.totalExaminees <= 0) continue;
     seq++;
     const known = getKnownVendorMerkavaAndName("מבחנים עיוניים", r.vendorCode, r.vendorName);
-    const amt = Number((r.totalExaminees * testsState.tariff).toFixed(2));
+    const unitTariff = getEffectiveTestRowTariff(r);
+    const amt = Number((r.totalExaminees * unitTariff).toFixed(2));
     expected.push({
       itemId: `EXP_TESTS_${seq}`,
       monthKey: r.monthKey,
       domain: "מבחנים עיוניים",
-      subTopic: `מבחנים עיוניים לזכיין (מק"ט ${r.sku || "8002290"})`,
+      subTopic: `מבחנים עיוניים לזכיין (מק"ט ${r.sku || "8002290"} | תעריף ${fmtCurrency(unitTariff)})`,
       payerCode: r.vendorCode,
       merkavaCode: known.merkavaCode || "00000000",
       clientName: r.vendorName,
@@ -10870,10 +11366,11 @@ function collectExpectedBillingRecordsForReconciliation() {
       quantity: r.totalExaminees,
       expectedAmount: amt,
       altAmounts: [
-        Number((r.totalExaminees * 4.20).toFixed(2)),
-        Number((r.totalExaminees * 6.93).toFixed(2))
+        Number((r.totalExaminees * 6.93).toFixed(2)),
+        Number((r.totalExaminees * 6.10).toFixed(2)),
+        Number((r.totalExaminees * 4.20).toFixed(2))
       ],
-      subComponents: [`${fmtNum(r.totalExaminees)} נבחנים × ${fmtCurrency(testsState.tariff)} = ${fmtCurrency(amt)}`],
+      subComponents: [`${fmtNum(r.totalExaminees)} נבחנים × ${fmtCurrency(unitTariff)} = ${fmtCurrency(amt)}`],
       fileName: r.fileName
     });
   }
@@ -10883,20 +11380,28 @@ function collectExpectedBillingRecordsForReconciliation() {
     if (r.totalQty <= 0) continue;
     seq++;
     const known = getKnownVendorMerkavaAndName("חיוב קורסים", r.vendorKey, r.vendorDisplay);
-    const alt1820 = Number((r.totalQty * 18.20).toFixed(2));
-    const alt693 = Number((r.totalQty * 6.93).toFixed(2));
     expected.push({
       itemId: `EXP_COURSES_${seq}`,
       monthKey: r.monthKey,
       domain: "חיוב קורסים",
-      subTopic: `קורסי רענון (${fmtNum(r.refreshQty)}) + נהיגה נכונה (${fmtNum(r.correctDrivingQty)})`,
+      subTopic: `קורסי רענון (${fmtNum(r.refreshQty)}) + נהיגה נכונה (${fmtNum(r.correctDrivingQty)}) | תעריף ${fmtCurrency(r.unitTariff)}`,
       payerCode: r.vendorKey,
       merkavaCode: known.merkavaCode || "00000000",
       clientName: r.vendorDisplay,
       accountSearchName: known.accountHint || r.vendorDisplay,
       quantity: r.totalQty,
       expectedAmount: r.totalPay,
-      altAmounts: [r.refreshPay, r.correctDrivingPay, alt1820, alt693],
+      altAmounts: [
+        r.refreshPay,
+        r.correctDrivingPay,
+        Number((r.totalQty * 18.20).toFixed(2)),
+        Number((r.totalQty * 17.90).toFixed(2)),
+        Number((r.totalQty * 17.30).toFixed(2)),
+        Number((r.totalQty * 16.80).toFixed(2)),
+        Number((r.refreshQty * 16.80).toFixed(2)),
+        Number((r.correctDrivingQty * 16.80).toFixed(2)),
+        Number((r.totalQty * 6.93).toFixed(2))
+      ],
       subComponents: [
         `קורסי רענון (8001401): ${fmtNum(r.refreshQty)} × ${fmtCurrency(r.unitTariff)} = ${fmtCurrency(r.refreshPay)}`,
         `קורסי נהיגה נכונה (8001400): ${fmtNum(r.correctDrivingQty)} × ${fmtCurrency(r.unitTariff)} = ${fmtCurrency(r.correctDrivingPay)}`
@@ -10909,6 +11414,7 @@ function collectExpectedBillingRecordsForReconciliation() {
   for (const r of autodchState.tlvRows) {
     if (!r.billable || r.quantity <= 0) continue;
     seq++;
+    const unitTariff = r.unitTariff || getQueryTariffByYear(r.monthKey);
     expected.push({
       itemId: `EXP_TLV_${seq}`,
       monthKey: r.monthKey,
@@ -10920,8 +11426,11 @@ function collectExpectedBillingRecordsForReconciliation() {
       accountSearchName: "עיריית תל אביב",
       quantity: r.quantity,
       expectedAmount: r.amountToPay,
-      altAmounts: [],
-      subComponents: [`קוד ${r.code} | ${r.action} (${r.sku}): ${fmtNum(r.quantity)} × 6.93 ₪ = ${fmtCurrency(r.amountToPay)}`],
+      altAmounts: [
+        Number((r.quantity * 6.93).toFixed(2)),
+        Number((r.quantity * 6.10).toFixed(2))
+      ],
+      subComponents: [`קוד ${r.code} | ${r.action} (${r.sku}): ${fmtNum(r.quantity)} × ${fmtCurrency(unitTariff)} = ${fmtCurrency(r.amountToPay)}`],
       fileName: r.fileName
     });
   }
@@ -10930,6 +11439,7 @@ function collectExpectedBillingRecordsForReconciliation() {
   for (const r of autodchState.btlRows) {
     if (!r.billable || r.quantity <= 0) continue;
     seq++;
+    const unitTariff = r.unitTariff || getQueryTariffByYear(r.monthKey);
     expected.push({
       itemId: `EXP_BTL_${seq}`,
       monthKey: r.monthKey,
@@ -10941,8 +11451,11 @@ function collectExpectedBillingRecordsForReconciliation() {
       accountSearchName: "ביטוח לאומי",
       quantity: r.quantity,
       expectedAmount: r.amountToPay,
-      altAmounts: [],
-      subComponents: [`${r.system} - ${r.action} (${r.sku}): ${fmtNum(r.quantity)} × 6.93 ₪ = ${fmtCurrency(r.amountToPay)}`],
+      altAmounts: [
+        Number((r.quantity * 6.93).toFixed(2)),
+        Number((r.quantity * 6.10).toFixed(2))
+      ],
+      subComponents: [`${r.system} - ${r.action} (${r.sku}): ${fmtNum(r.quantity)} × ${fmtCurrency(unitTariff)} = ${fmtCurrency(r.amountToPay)}`],
       fileName: r.fileName
     });
   }
@@ -10957,10 +11470,10 @@ function collectExpectedBillingRecordsForReconciliation() {
   // Group by monthKey + companyKey (Merkava code / Company number) so we compare against the monthly Ownership Transfer invoice in Merkava,
   // while keeping individual payerCode/fee subtotals in altAmounts (e.g. when a company has 2 payerCodes billed separately like Carasso Motors).
   const ownMap = new Map();
-  for (const r of ownershipState.rawRows) {
-    if (r.amountToPay <= 0 && r.quantity <= 0) continue;
+  for (const r of ownershipState.rows) {
+    if (r.amount <= 0 && r.transfersCount <= 0) continue;
     const normM = normalizeMerkavaCode(r.merkavaCode);
-    const compKey = `${r.monthKey}|||${normM || r.companyNum || r.clientName}`;
+    const compKey = `${r.monthKey}|||${normM || r.companyNum || r.companyName}`;
     if (!ownMap.has(compKey)) {
       ownMap.set(compKey, {
         monthKey: r.monthKey,
@@ -10968,7 +11481,7 @@ function collectExpectedBillingRecordsForReconciliation() {
         payerCodesSet: new Set(),
         payerAmountsMap: new Map(),
         merkavaCode: r.merkavaCode || "00000000",
-        clientName: r.clientName,
+        clientName: r.companyName,
         totalQty: 0,
         totalAmt: 0,
         rowAmounts: [],
@@ -10977,14 +11490,14 @@ function collectExpectedBillingRecordsForReconciliation() {
       });
     }
     const g = ownMap.get(compKey);
-    if (r.payerCode) {
+    if (r.payerCode && r.payerCode !== "-") {
       g.payerCodesSet.add(r.payerCode);
-      g.payerAmountsMap.set(r.payerCode, Number(((g.payerAmountsMap.get(r.payerCode) || 0) + r.amountToPay).toFixed(2)));
+      g.payerAmountsMap.set(r.payerCode, Number(((g.payerAmountsMap.get(r.payerCode) || 0) + r.amount).toFixed(2)));
     }
-    g.totalQty += r.quantity;
-    g.totalAmt = Number((g.totalAmt + r.amountToPay).toFixed(2));
-    g.rowAmounts.push(r.amountToPay);
-    g.subComponents.push(`קוד גורם ${r.payerCode} | אגרה ${fmtCurrency(r.feeRate)}: ${fmtNum(r.quantity)} העברות = ${fmtCurrency(r.amountToPay)}`);
+    g.totalQty += r.transfersCount;
+    g.totalAmt = Number((g.totalAmt + r.amount).toFixed(2));
+    g.rowAmounts.push(r.amount);
+    g.subComponents.push(`קוד גורם ${r.payerCode} | אגרה ${fmtCurrency(r.feeRate)}: ${fmtNum(r.transfersCount)} העברות = ${fmtCurrency(r.amount)}`);
   }
 
   for (const o of ownMap.values()) {
@@ -11064,9 +11577,12 @@ function runMissingChargesReconciliation() {
         ? knownMuni.municipalityName
         : item.accountSearchName || item.clientName;
 
-    // Filter helper to ensure a local authority never matches "וואן סיטי איי טי בע"מ" in the invoices file
+    // Filter helper to ensure:
+    // 1. A local authority never matches "וואן סיטי איי טי בע"מ" in the invoices file
+    // 2. Strong separation between Information Services (40-50-01-36) and Ownership Transfer Fees (00-24-03-01)
     const isAllowedInvoiceForItem = inv => {
       if (isLocalAuth && isOneCityEntity(inv.merkavaCode, inv.accountName)) return false;
+      if (inv.regulationCategory && item.regulationCategory && inv.regulationCategory !== item.regulationCategory) return false;
       return true;
     };
 
@@ -11154,7 +11670,7 @@ function runMissingChargesReconciliation() {
       ...item,
       targetInvMonthKey,
       status,
-       isMissing: status !== "MATCHED",
+      isMissing: status !== "MATCHED",
       matchedIdentityMethod,
       matchedInvoice,
       clientInvoicesInMonth,
@@ -11235,6 +11751,63 @@ function resetMissingFilters() {
   renderMissingChargesScreens();
 }
 
+function openRawInvoiceDrilldown(invId) {
+  const inv = missingInvoicesState.invoices.find(x => x.id === invId);
+  if (!inv) return;
+  const clientInvs = missingInvoicesState.invoices.filter(x =>
+    (inv.normMerkava && x.normMerkava === inv.normMerkava) ||
+    (!inv.normMerkava && x.accountName === inv.accountName)
+  );
+  const infoSum = Number(clientInvs.filter(x => x.regulationCategory === "INFO_SERVICES").reduce((a, b) => a + b.amount, 0).toFixed(2));
+  const ownSum = Number(clientInvs.filter(x => x.regulationCategory === "OWNERSHIP_TRANSFER").reduce((a, b) => a + b.amount, 0).toFixed(2));
+
+  let rowsHtml = "";
+  clientInvs.forEach((r, idx) => {
+    const isSelected = r.id === invId;
+    const catBadge = r.regulationCategory === "OWNERSHIP_TRANSFER"
+      ? `<span class="badge badge-warning">אגרות העברת בעלות (00-24-03-01)</span>`
+      : `<span class="badge badge-info">שירותי מידע (40-50-01-36)</span>`;
+    rowsHtml += `
+      <tr ${isSelected ? 'style="background-color:var(--bg-info);"' : ""}>
+        <td class="num">${idx + 1}</td>
+        <td class="num" style="font-weight:700;">${escHtml(r.docNumber)}</td>
+        <td class="num">${escHtml(r.regDateDisplay)} (${escHtml(r.yearMonthRaw)})</td>
+        <td>${catBadge}</td>
+        <td><strong>${escHtml(r.inferredDomain)}</strong></td>
+        <td class="num" style="font-weight:700; color:var(--color-success);">${fmtCurrency(r.amount)}</td>
+        <td>${escHtml(r.text || "-")}</td>
+      </tr>
+    `;
+  });
+
+  const html = `
+    <div style="margin-bottom:16px; padding:12px 16px; background:var(--bg-muted); border:1px solid var(--border-color); border-radius:var(--radius-md); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div><strong>שם חשבון במרכבה (עמודה E):</strong> ${escHtml(inv.accountName)}</div>
+      <div><strong>קוד לקוח במרכבה (עמודה D):</strong> ${escHtml(inv.merkavaCode || "-")}</div>
+      <div><strong>סה"כ שירותי מידע ללקוח השנה:</strong> <span style="color:var(--color-success); font-weight:700;">${fmtCurrency(infoSum)}</span></div>
+      <div><strong>סה"כ אגרות העברת בעלות ללקוח השנה:</strong> <span style="color:var(--theme-primary); font-weight:700;">${fmtCurrency(ownSum)}</span></div>
+    </div>
+    <div style="font-size:16px; font-weight:700; margin-bottom:8px;">כל החשבוניות שהופקו ללקוח בקובץ ההכנסות השנתי (${fmtNum(clientInvs.length)} חשבוניות)</div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>מספר מסמך (G)</th>
+            <th>תאריך רישום (F)</th>
+            <th>תקנה תקציבית (R / U)</th>
+            <th>נושא חיוב משוער</th>
+            <th>סכום במטבע מסמך (L)</th>
+            <th>טקסט החשבונית (Q)</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+  openDrillModal(`פירוט חשבוניות ללקוח מתוך קובץ ההכנסות - ${inv.accountName} (${inv.merkavaCode})`, html);
+}
+
 function renderMissingChargesScreens() {
   const hasInvoices = missingInvoicesState.invoices.length > 0;
   const hasSourceData = hasAnyLoadedSystemData();
@@ -11249,18 +11822,20 @@ function renderMissingChargesScreens() {
   const repExport = document.getElementById("btnMissingReportExport");
 
   if (dataSection) dataSection.classList.toggle("visible", hasInvoices || hasSourceData);
-  if (repContent) repContent.classList.toggle("visible", hasBoth);
-  if (repEmpty) repEmpty.style.display = hasBoth ? "none" : "block";
+  if (repContent) repContent.classList.toggle("visible", hasInvoices);
+  if (repEmpty) repEmpty.style.display = hasInvoices ? "none" : "block";
   if (toolbar) toolbar.style.display = hasInvoices ? "flex" : "none";
   if (btnClear) btnClear.style.display = hasInvoices ? "inline-flex" : "none";
-  if (repExport) repExport.disabled = !hasBoth;
+  if (repExport) repExport.disabled = !hasInvoices;
 
   const subEl = document.getElementById("missingInvoicesDropZoneSubtitle");
   if (subEl) {
     if (hasInvoices) {
-      subEl.textContent = `קובץ הכנסות פעיל (${missingInvoicesState.fileNames.join(", ")}): סה"כ ${fmtNum(missingInvoicesState.invoices.length)} חשבוניות מרכבה שנטענו להשוואה.`;
+      const infoInvsCount = missingInvoicesState.invoices.filter(x => x.regulationCategory === "INFO_SERVICES").length;
+      const ownInvsCount = missingInvoicesState.invoices.filter(x => x.regulationCategory === "OWNERSHIP_TRANSFER").length;
+      subEl.textContent = `קובץ הכנסות פעיל (${missingInvoicesState.fileNames.join(", ")}): סה"כ ${fmtNum(missingInvoicesState.invoices.length)} חשבוניות מרכבה (שירותי מידע: ${fmtNum(infoInvsCount)} | אגרות העברת בעלות: ${fmtNum(ownInvsCount)}).`;
     } else {
-      subEl.textContent = "גרור לכאן את קובץ ההכנסות השנתי ממרכבה (למשל: 2026_11_23_-_הכנסות_שנה_נוכחית.xlsx), או לחץ לבחירת הקובץ מהמחשב.";
+      subEl.textContent = "גרור לכאן את קובץ ההכנסות השנתי ממרכבה (למשל: 2026_12_02_-_הכנסות_שנה_נוכחית.xlsx), או לחץ לבחירת הקובץ מהמחשב.";
     }
   }
 
@@ -11277,13 +11852,19 @@ function renderMissingChargesScreens() {
   const matchedOwnAmt = Number(matchedAll.filter(r => r.regulationCategory === "OWNERSHIP_TRANSFER").reduce((a, b) => a + b.expectedAmount, 0).toFixed(2));
   const matchRatePct = allReconciled.length > 0 ? Math.round((matchedAll.length / allReconciled.length) * 100) : 0;
 
+  // Revenue file totals separated by regulation
+  const rawInfoInvs = missingInvoicesState.invoices.filter(x => x.regulationCategory === "INFO_SERVICES");
+  const rawOwnInvs = missingInvoicesState.invoices.filter(x => x.regulationCategory === "OWNERSHIP_TRANSFER");
+  const rawInfoTotalAmt = Number(rawInfoInvs.reduce((a, b) => a + b.amount, 0).toFixed(2));
+  const rawOwnTotalAmt = Number(rawOwnInvs.reduce((a, b) => a + b.amount, 0).toFixed(2));
+
   if (navBadge) {
     if (!hasInvoices) {
       navBadge.textContent = "טען הכנסות";
       navBadge.className = "badge badge-info";
     } else if (!hasSourceData) {
       navBadge.textContent = `${fmtNum(missingInvoicesState.invoices.length)} חשב'`;
-      navBadge.className = "badge badge-info";
+      navBadge.className = "badge badge-success";
     } else if (missingAll.length > 0) {
       navBadge.textContent = `${fmtNum(missingAll.length)} חסרים`;
       navBadge.className = "badge badge-danger";
@@ -11293,40 +11874,77 @@ function renderMissingChargesScreens() {
     }
   }
 
-  const kpiHtml = `
-    <div class="kpi-card ${missingAll.length > 0 ? 'kpi-danger' : 'kpi-success'}">
-      <div class="kpi-label">
-        <span>חיובים חסרים - הפרדה לפי תקנות</span>
-        <span class="badge ${missingAll.length > 0 ? 'badge-danger' : 'badge-success'}">${fmtNum(missingAll.length)} רשומות</span>
+  let kpiHtml = "";
+  if (hasInvoices && !hasSourceData) {
+    const distinctClients = new Set(missingInvoicesState.invoices.map(x => x.normMerkava || x.accountName)).size;
+    kpiHtml = `
+      <div class="kpi-card kpi-success">
+        <div class="kpi-label">
+          <span>הכנסות שירותי מידע בקובץ (40-50-01-36)</span>
+          <span class="badge badge-info">${fmtNum(rawInfoInvs.length)} חשבוניות</span>
+        </div>
+        <div class="kpi-val">${fmtCurrency(rawInfoTotalAmt)}</div>
+        <div class="kpi-meta">
+          <span>חשבון נגדי: הכנסות ממתן שירותי מידע (תקנה 40-50-01-36)</span>
+        </div>
       </div>
-      <div class="kpi-val" style="font-size:20px;">שירותי מידע: ${fmtCurrency(missingInfoAmt)}</div>
-      <div class="kpi-meta" style="flex-direction:column; align-items:flex-start; gap:2px;">
-        <span style="font-weight:700; color:var(--text-primary);">אגרות העברת בעלות: ${fmtCurrency(missingOwnAmt)}</span>
-        <span>ללא חשבונית כלל: ${fmtNum(noInvoiceCount)} | קיימת חשבונית בסכום אחר: ${fmtNum(amountDiffCount)}</span>
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>הכנסות אגרות העברת בעלות בקובץ (00-24-03-01)</span>
+          <span class="badge badge-warning">${fmtNum(rawOwnInvs.length)} חשבוניות</span>
+        </div>
+        <div class="kpi-val">${fmtCurrency(rawOwnTotalAmt)}</div>
+        <div class="kpi-meta">
+          <span>חשבון נגדי: הכנסות מאגרות רישוי (תקנה נפרדת 00-24-03-01)</span>
+        </div>
       </div>
-    </div>
-    <div class="kpi-card kpi-success">
-      <div class="kpi-label">
-        <span>חיובים שנמצאה להם חשבונית תואמת</span>
-        <span class="badge badge-success">${fmtNum(matchedAll.length)} תקינים (${matchRatePct}%)</span>
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>סיכום קובץ ההכנסות שנקלט</span>
+          <span class="badge badge-success">${fmtNum(missingInvoicesState.invoices.length)} חשבוניות פעילות</span>
+        </div>
+        <div class="kpi-val">${fmtNum(distinctClients)} לקוחות</div>
+        <div class="kpi-meta">
+          <span>שורת הסיכום התחתונה בקובץ סוננה אוטומטית | טען קבצי מקור להשוואת חיובים חסרים</span>
+        </div>
       </div>
-      <div class="kpi-val" style="font-size:20px;">שירותי מידע: ${fmtCurrency(matchedInfoAmt)}</div>
-      <div class="kpi-meta" style="flex-direction:column; align-items:flex-start; gap:2px;">
-        <span style="font-weight:700; color:var(--text-primary);">אגרות העברת בעלות: ${fmtCurrency(matchedOwnAmt)}</span>
-        <span>לפי קוד מרכבה: ${fmtNum(matchedAll.length - matchedByNameCount)} | לפי שם חשבון (עמודה E): ${fmtNum(matchedByNameCount)}</span>
+    `;
+  } else {
+    kpiHtml = `
+      <div class="kpi-card ${missingAll.length > 0 ? 'kpi-danger' : 'kpi-success'}">
+        <div class="kpi-label">
+          <span>חיובים חסרים - הפרדה לפי תקנות</span>
+          <span class="badge ${missingAll.length > 0 ? 'badge-danger' : 'badge-success'}">${fmtNum(missingAll.length)} רשומות</span>
+        </div>
+        <div class="kpi-val" style="font-size:20px;">שירותי מידע: ${fmtCurrency(missingInfoAmt)}</div>
+        <div class="kpi-meta" style="flex-direction:column; align-items:flex-start; gap:2px;">
+          <span style="font-weight:700; color:var(--text-primary);">אגרות העברת בעלות: ${fmtCurrency(missingOwnAmt)}</span>
+          <span>ללא חשבונית כלל: ${fmtNum(noInvoiceCount)} | קיימת חשבונית בסכום אחר: ${fmtNum(amountDiffCount)}</span>
+        </div>
       </div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">
-        <span>נתוני קובץ ההכנסות וההשוואה</span>
-        <span class="badge badge-info">${hasInvoices ? `${fmtNum(missingInvoicesState.invoices.length)} חשבוניות` : 'טרם נטען קובץ הכנסות'}</span>
+      <div class="kpi-card kpi-success">
+        <div class="kpi-label">
+          <span>חיובים שנמצאה להם חשבונית תואמת</span>
+          <span class="badge badge-success">${fmtNum(matchedAll.length)} תקינים (${matchRatePct}%)</span>
+        </div>
+        <div class="kpi-val" style="font-size:20px;">שירותי מידע: ${fmtCurrency(matchedInfoAmt)}</div>
+        <div class="kpi-meta" style="flex-direction:column; align-items:flex-start; gap:2px;">
+          <span style="font-weight:700; color:var(--text-primary);">אגרות העברת בעלות: ${fmtCurrency(matchedOwnAmt)}</span>
+          <span>לפי קוד מרכבה: ${fmtNum(matchedAll.length - matchedByNameCount)} | לפי שם חשבון (עמודה E): ${fmtNum(matchedByNameCount)}</span>
+        </div>
       </div>
-      <div class="kpi-val">${fmtNum(allReconciled.length)} חיובים נבדקו</div>
-      <div class="kpi-meta">
-        <span>חודש פעילות נבדק מול תאריך רישום בחודש העוקב (M+1)</span>
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>נתוני קובץ ההכנסות וההשוואה</span>
+          <span class="badge badge-info">${hasInvoices ? `${fmtNum(missingInvoicesState.invoices.length)} חשבוניות` : 'טרם נטען קובץ הכנסות'}</span>
+        </div>
+        <div class="kpi-val">${fmtNum(allReconciled.length)} חיובים נבדקו</div>
+        <div class="kpi-meta">
+          <span>בקובץ ההכנסות: שירותי מידע ${fmtCurrency(rawInfoTotalAmt)} | העברת בעלות ${fmtCurrency(rawOwnTotalAmt)}</span>
+        </div>
       </div>
-    </div>
-  `;
+    `;
+  }
 
   const kpi1 = document.getElementById("missingKpiGrid");
   const kpi2 = document.getElementById("missingReportKpiGrid");
@@ -11337,159 +11955,264 @@ function renderMissingChargesScreens() {
   const f = missingInvoicesState.filters;
   const q = (f.search || "").trim().toLowerCase();
 
-  const displayedRows = allReconciled.filter(r => {
-    if (f.viewMode === "MISSING_ONLY" && !r.isMissing) return false;
-    if (f.viewMode === "NO_INVOICE" && r.status !== "NO_INVOICE") return false;
-    if (f.viewMode === "AMOUNT_DIFF" && r.status !== "AMOUNT_DIFF") return false;
-    if (f.viewMode === "MATCHED_ONLY" && r.status !== "MATCHED") return false;
-    if (q) {
-      const hay = `${r.clientName} ${r.discoveredAccountName} ${r.payerCode} ${r.merkavaCode} ${r.discoveredMerkava} ${r.domain} ${r.subTopic} ${r.expectedAmount}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-
   let tbHtml = "";
   if (!hasInvoices) {
     tbHtml = `
       <tr>
         <td colspan="9" style="text-align:center; padding:32px;">
           <div style="font-size:16px; font-weight:700; margin-bottom:8px;">טרם נטען קובץ ההכנסות השנתי (חשבוניות מרכבה)</div>
-          <div style="color:var(--text-secondary); margin-bottom:16px;">לחץ על הכפתור או גרור את קובץ ההכנסות (2026_11_23_-_הכנסות_שנה_נוכחית.xlsx) כדי להריץ את השוואת החיובים החסרים.</div>
+          <div style="color:var(--text-secondary); margin-bottom:16px;">לחץ על הכפתור או גרור את קובץ ההכנסות (כגון 2026_12_02_-_הכנסות_שנה_נוכחית.xlsx) כדי להציג את החשבוניות ולהריץ את השוואת החיובים החסרים.</div>
           <button class="btn btn-primary" onclick="openMissingInvoicesFileBrowser()">📂 בחר קובץ הכנסות / חשבוניות (.xlsx)</button>
         </td>
       </tr>
     `;
-  } else if (!hasSourceData) {
-    tbHtml = `
-      <tr>
-        <td colspan="9" style="text-align:center; padding:32px;">
-          <div style="font-size:16px; font-weight:700; margin-bottom:8px;">קובץ ההכנסות נטען בהצלחה (${fmtNum(missingInvoicesState.invoices.length)} חשבוניות), אך טרם נטענו קבצי מקור לחיוב</div>
-          <div style="color:var(--text-secondary); margin-bottom:16px;">טען קבצי חיוב (שירותי מידע או אגרות העברת בעלות) במסך "מקורות הנתונים".</div>
-          <button class="btn btn-primary" onclick="navigateScreen('screenDataSources', document.getElementById('navItemDataSources'))">📂 עבור למסך מקורות הנתונים</button>
-        </td>
-      </tr>
-    `;
-  } else if (displayedRows.length === 0) {
-    tbHtml = `
-      <tr>
-        <td colspan="9" style="text-align:center; padding:28px;">
-          <div style="font-weight:700; color:var(--text-secondary); margin-bottom:12px;">לא נמצאו רשומות התואמות לסינון הנוכחי</div>
-          <button class="btn btn-primary" onclick="resetMissingFilters()">הצג את כל החיובים החסרים (איפוס סינון)</button>
-        </td>
-      </tr>
-    `;
-  } else {
-    let sumInfoQty = 0, sumInfoAmt = 0, cntInfo = 0;
-    let sumOwnQty = 0, sumOwnAmt = 0, cntOwn = 0;
-    displayedRows.forEach((r, idx) => {
-      if (r.regulationCategory === "OWNERSHIP_TRANSFER") {
-        sumOwnQty += r.quantity;
-        sumOwnAmt += r.expectedAmount;
-        cntOwn++;
-      } else {
-        sumInfoQty += r.quantity;
-        sumInfoAmt += r.expectedAmount;
-        cntInfo++;
+  } else if (!hasSourceData || f.viewMode === "RAW_INVOICES") {
+    // Show the loaded invoices from the Revenue file directly!
+    const filteredInvs = missingInvoicesState.invoices.filter(inv => {
+      if (f.invoiceMonth && f.invoiceMonth !== "AUTO_NEXT" && f.invoiceMonth !== "ALL_INVOICES" && inv.regMonthKey !== f.invoiceMonth) return false;
+      if (f.domain && f.domain !== "ALL") {
+        if (f.domain === "CAT:INFO" && inv.regulationCategory !== "INFO_SERVICES") return false;
+        else if (f.domain === "CAT:OWNERSHIP" && inv.regulationCategory !== "OWNERSHIP_TRANSFER") return false;
+        else if (!f.domain.startsWith("CAT:") && inv.inferredDomain !== f.domain) return false;
       }
-
-      const isMissingMerkavaInSource = !r.merkavaCode || /^0+$/.test(r.merkavaCode) || r.merkavaCode === "-";
-      let merkavaCellHtml = "";
-      if (!isMissingMerkavaInSource) {
-        if (r.discoveredMerkava && r.discoveredMerkava !== r.merkavaCode) {
-          merkavaCellHtml = `
-            <span class="num">${escHtml(r.merkavaCode)}</span>
-            <div style="font-size:12px; color:var(--theme-primary); font-weight:700; margin-top:2px;">בעירייה: ${escHtml(r.discoveredMerkava)}</div>
-          `;
-        } else {
-          merkavaCellHtml = `<span class="num">${escHtml(r.merkavaCode)}</span>`;
-        }
-      } else if (r.discoveredMerkava) {
-        merkavaCellHtml = `
-          <span class="badge badge-warning" title="חסר בקובץ המקור - זוהה לפי שם חשבון בעמודה E">במקור: 00000000</span>
-          <div style="font-size:12px; color:var(--theme-primary); font-weight:700; margin-top:2px;">בחשבונית: ${escHtml(r.discoveredMerkava)}</div>
-        `;
-      } else {
-        merkavaCellHtml = `<span class="badge badge-warning">00000000 (ללא מרכבה)</span>`;
+      if (q) {
+        const hay = `${inv.accountName} ${inv.merkavaCode} ${inv.docNumber} ${inv.text} ${inv.inferredDomain} ${inv.budgetItem} ${inv.amount}`.toLowerCase();
+        if (!hay.includes(q)) return false;
       }
-
-      const accountSubHtml = r.discoveredAccountName && r.discoveredAccountName !== r.clientName
-        ? `<div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">שם חשבון (עמודה E): <strong>${escHtml(r.discoveredAccountName)}</strong></div>`
-        : "";
-
-      let statusHtml = "";
-      if (r.status === "NO_INVOICE") {
-        statusHtml = `
-          <span class="badge badge-danger">❌ חסרה חשבונית בחודש ${escHtml(r.targetInvMonthKey)}</span>
-          <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">לא נמצאה רשומה לקוד מרכבה או לשם החשבון בחודש הרישום</div>
-        `;
-      } else if (r.status === "AMOUNT_DIFF") {
-        const invListStr = r.clientInvoicesInMonth
-          .slice(0, 3)
-          .map(inv => `${fmtCurrency(inv.amount)} (${inv.text || inv.docNumber})`)
-          .join(" | ");
-        statusHtml = `
-          <span class="badge badge-warning">⚠️ לא נמצאה חשבונית בסכום ${fmtCurrency(r.expectedAmount)}</span>
-          <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">חשבוניות שהופקו ללקוח ב-${escHtml(r.targetInvMonthKey)}: <strong>${escHtml(invListStr)}</strong></div>
-        `;
-      } else {
-        const inv = r.matchedInvoice;
-        statusHtml = `
-          <span class="badge badge-success">✓ נמצאה חשבונית #${escHtml(inv.docNumber)} (${escHtml(inv.regDateDisplay)})</span>
-          <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">${escHtml(r.matchedIdentityMethod)} | סכום: <strong>${fmtCurrency(inv.amount)}</strong> | ${escHtml(inv.text)}</div>
-        `;
-      }
-
-      const catBadge = r.regulationCategory === "OWNERSHIP_TRANSFER"
-        ? `<span class="badge badge-warning" style="margin-right:4px;">תקנת העברת בעלות</span>`
-        : `<span class="badge badge-info" style="margin-right:4px;">שירותי מידע</span>`;
-
-      tbHtml += `
-        <tr class="clickable-row" onclick="openMissingChargeDrilldown('${escHtml(r.itemId)}')" title="לחיצה (קליק אחד) לפתיחת פירוט ההשוואה וכל החשבוניות של הלקוח">
-          <td class="num">${idx + 1}</td>
-          <td>
-            <span class="badge badge-muted">${escHtml(r.monthKey)}</span>
-            <span style="margin:0 4px;">←</span>
-            <span class="badge badge-info">${escHtml(r.targetInvMonthKey)}</span>
-          </td>
-          <td>
-            <div style="font-weight:700;">${escHtml(r.domain)} ${catBadge}</div>
-            <div style="font-size:12px; color:var(--text-secondary);">${escHtml(r.subTopic)}</div>
-          </td>
-          <td class="num">${escHtml(r.payerCode)}</td>
-          <td>${merkavaCellHtml}</td>
-          <td>
-            <span class="client-name-dbl" onclick="event.stopPropagation(); openMissingChargeDrilldown('${escHtml(r.itemId)}')">${escHtml(r.clientName)}</span>
-            ${accountSubHtml}
-          </td>
-          <td class="num" style="font-weight:700;">${fmtNum(r.quantity)}</td>
-          <td class="num" style="font-weight:700; color:${r.isMissing ? 'var(--color-danger)' : 'var(--color-success)'};">${fmtCurrency(r.expectedAmount)}</td>
-          <td>${statusHtml}</td>
-        </tr>
-      `;
+      return true;
     });
 
-    sumInfoAmt = Number(sumInfoAmt.toFixed(2));
-    sumOwnAmt = Number(sumOwnAmt.toFixed(2));
-    if (cntInfo > 0) {
-      tbHtml += `
-        <tr class="total-row">
-          <td colspan="6">סה"כ שירותי מידע בטבלה (${fmtNum(cntInfo)} רשומות חיוב - תקנת שירותי מידע)</td>
-          <td class="num">${fmtNum(sumInfoQty)}</td>
-          <td class="num">${fmtCurrency(sumInfoAmt)}</td>
-          <td>תקנת שירותי מידע</td>
-        </tr>
-      `;
+    const titleEl = document.getElementById("missingTableTitle");
+    if (titleEl) {
+      titleEl.textContent = !hasSourceData
+        ? `פירוט חשבוניות שנקלטו מקובץ ההכנסות (${fmtNum(filteredInvs.length)} חשבוניות) - טען קבצי מקור להצלבת חיובים חסרים`
+        : `תצוגת כלל החשבוניות בקובץ ההכנסות (${fmtNum(filteredInvs.length)} חשבוניות בהפרדה בין שירותי מידע לאגרות העברת בעלות)`;
     }
-    if (cntOwn > 0) {
-      tbHtml += `
-        <tr class="total-row">
-          <td colspan="6">סה"כ אגרות העברת בעלות בטבלה (${fmtNum(cntOwn)} רשומות חיוב - תקנה נפרדת)</td>
-          <td class="num">${fmtNum(sumOwnQty)}</td>
-          <td class="num">${fmtCurrency(sumOwnAmt)}</td>
-          <td>תקנת אגרות העברת בעלות</td>
+
+    if (filteredInvs.length === 0) {
+      tbHtml = `
+        <tr>
+          <td colspan="9" style="text-align:center; padding:28px;">
+            <div style="font-weight:700; color:var(--text-secondary); margin-bottom:12px;">לא נמצאו חשבוניות בקובץ ההכנסות התואמות לסינון הנוכחי</div>
+            <button class="btn btn-primary" onclick="resetMissingFilters()">איפוס סינון</button>
+          </td>
         </tr>
       `;
+    } else {
+      let sumInfoAmt = 0, cntInfo = 0, sumOwnAmt = 0, cntOwn = 0;
+      filteredInvs.forEach(inv => {
+        if (inv.regulationCategory === "OWNERSHIP_TRANSFER") {
+          sumOwnAmt += inv.amount;
+          cntOwn++;
+        } else {
+          sumInfoAmt += inv.amount;
+          cntInfo++;
+        }
+      });
+
+      const maxRender = 500;
+      const sliceInvs = filteredInvs.slice(0, maxRender);
+      sliceInvs.forEach((inv, idx) => {
+        const catBadge = inv.regulationCategory === "OWNERSHIP_TRANSFER"
+          ? `<span class="badge badge-warning">אגרות העברת בעלות (00-24-03-01)</span>`
+          : `<span class="badge badge-info">שירותי מידע (40-50-01-36)</span>`;
+
+        tbHtml += `
+          <tr class="clickable-row" onclick="openRawInvoiceDrilldown('${escHtml(inv.id)}')" title="לחץ לצפייה בכל החשבוניות של לקוח זה לאורך השנה">
+            <td class="num">${idx + 1}</td>
+            <td><span class="badge badge-info">${escHtml(inv.regDateDisplay)}</span> <span class="badge badge-muted">${escHtml(inv.regMonthKey)}</span></td>
+            <td>
+              <div style="font-weight:700;">${escHtml(inv.inferredDomain)}</div>
+              <div style="margin-top:2px;">${catBadge}</div>
+            </td>
+            <td class="num">${escHtml(inv.docNumber)}</td>
+            <td class="num" style="font-weight:700;">${escHtml(inv.merkavaCode || "-")}</td>
+            <td>
+              <span class="client-name-dbl" onclick="event.stopPropagation(); openRawInvoiceDrilldown('${escHtml(inv.id)}')">${escHtml(inv.accountName)}</span>
+              <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">חשבון נגדי: ${escHtml(inv.counterAccount || "-")} (${escHtml(inv.budgetItem || "-")})</div>
+            </td>
+            <td class="num">1 חשב'</td>
+            <td class="num" style="font-weight:700; color:var(--color-success);">${fmtCurrency(inv.amount)}</td>
+            <td>
+              <span class="badge badge-success">חשבונית #${escHtml(inv.docNumber)}</span>
+              <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;"><strong>טקסט:</strong> ${escHtml(inv.text || "-")}</div>
+            </td>
+          </tr>
+        `;
+      });
+
+      if (filteredInvs.length > maxRender) {
+        tbHtml += `
+          <tr>
+            <td colspan="9" style="text-align:center; padding:12px; background:var(--bg-muted); font-weight:700; color:var(--text-secondary);">
+              מוצגות ${fmtNum(maxRender)} החשבוניות הראשונות מתוך ${fmtNum(filteredInvs.length)} (הסיכומים למטה כוללים את כל ${fmtNum(filteredInvs.length)} החשבוניות). השתמש בסינון חודש או בחיפוש למיקוד.
+            </td>
+          </tr>
+        `;
+      }
+
+      sumInfoAmt = Number(sumInfoAmt.toFixed(2));
+      sumOwnAmt = Number(sumOwnAmt.toFixed(2));
+      if (cntInfo > 0) {
+        tbHtml += `
+          <tr class="total-row">
+            <td colspan="6">סה"כ חשבוניות שירותי מידע בסינון (${fmtNum(cntInfo)} חשבוניות - תקנה 40-50-01-36)</td>
+            <td class="num">${fmtNum(cntInfo)}</td>
+            <td class="num">${fmtCurrency(sumInfoAmt)}</td>
+            <td>תקנת שירותי מידע</td>
+          </tr>
+        `;
+      }
+      if (cntOwn > 0) {
+        tbHtml += `
+          <tr class="total-row">
+            <td colspan="6">סה"כ חשבוניות אגרות העברת בעלות בסינון (${fmtNum(cntOwn)} חשבוניות - תקנה נפרדת 00-24-03-01)</td>
+            <td class="num">${fmtNum(cntOwn)}</td>
+            <td class="num">${fmtCurrency(sumOwnAmt)}</td>
+            <td>תקנת אגרות העברת בעלות</td>
+          </tr>
+        `;
+      }
+    }
+  } else {
+    const titleEl = document.getElementById("missingTableTitle");
+    if (titleEl) {
+      titleEl.textContent = "רשימת הלקוחות ותחומי החיוב שלא נמצאה להם רשומה מקבילה בקובץ החשבוניות";
+    }
+
+    const displayedRows = allReconciled.filter(r => {
+      if (f.viewMode === "MISSING_ONLY" && !r.isMissing) return false;
+      if (f.viewMode === "NO_INVOICE" && r.status !== "NO_INVOICE") return false;
+      if (f.viewMode === "AMOUNT_DIFF" && r.status !== "AMOUNT_DIFF") return false;
+      if (f.viewMode === "MATCHED_ONLY" && r.status !== "MATCHED") return false;
+      if (q) {
+        const hay = `${r.clientName} ${r.discoveredAccountName} ${r.payerCode} ${r.merkavaCode} ${r.discoveredMerkava} ${r.domain} ${r.subTopic} ${r.expectedAmount}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (displayedRows.length === 0) {
+      tbHtml = `
+        <tr>
+          <td colspan="9" style="text-align:center; padding:28px;">
+            <div style="font-weight:700; color:var(--text-secondary); margin-bottom:12px;">לא נמצאו רשומות התואמות לסינון הנוכחי</div>
+            <button class="btn btn-primary" onclick="resetMissingFilters()">הצג את כל החיובים החסרים (איפוס סינון)</button>
+          </td>
+        </tr>
+      `;
+    } else {
+      let sumInfoQty = 0, sumInfoAmt = 0, cntInfo = 0;
+      let sumOwnQty = 0, sumOwnAmt = 0, cntOwn = 0;
+      displayedRows.forEach((r, idx) => {
+        if (r.regulationCategory === "OWNERSHIP_TRANSFER") {
+          sumOwnQty += r.quantity;
+          sumOwnAmt += r.expectedAmount;
+          cntOwn++;
+        } else {
+          sumInfoQty += r.quantity;
+          sumInfoAmt += r.expectedAmount;
+          cntInfo++;
+        }
+
+        const isMissingMerkavaInSource = !r.merkavaCode || /^0+$/.test(r.merkavaCode) || r.merkavaCode === "-";
+        let merkavaCellHtml = "";
+        if (!isMissingMerkavaInSource) {
+          if (r.discoveredMerkava && r.discoveredMerkava !== r.merkavaCode) {
+            merkavaCellHtml = `
+              <span class="num">${escHtml(r.merkavaCode)}</span>
+              <div style="font-size:12px; color:var(--theme-primary); font-weight:700; margin-top:2px;">בעירייה: ${escHtml(r.discoveredMerkava)}</div>
+            `;
+          } else {
+            merkavaCellHtml = `<span class="num">${escHtml(r.merkavaCode)}</span>`;
+          }
+        } else if (r.discoveredMerkava) {
+          merkavaCellHtml = `
+            <span class="badge badge-warning" title="חסר בקובץ המקור - זוהה לפי שם חשבון בעמודה E">במקור: 00000000</span>
+            <div style="font-size:12px; color:var(--theme-primary); font-weight:700; margin-top:2px;">בחשבונית: ${escHtml(r.discoveredMerkava)}</div>
+          `;
+        } else {
+          merkavaCellHtml = `<span class="badge badge-warning">00000000 (ללא מרכבה)</span>`;
+        }
+
+        const accountSubHtml = r.discoveredAccountName && r.discoveredAccountName !== r.clientName
+          ? `<div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">שם חשבון (עמודה E): <strong>${escHtml(r.discoveredAccountName)}</strong></div>`
+          : "";
+
+        let statusHtml = "";
+        if (r.status === "NO_INVOICE") {
+          statusHtml = `
+            <span class="badge badge-danger">❌ חסרה חשבונית בחודש ${escHtml(r.targetInvMonthKey)}</span>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">לא נמצאה רשומה לקוד מרכבה או לשם החשבון בחודש הרישום</div>
+          `;
+        } else if (r.status === "AMOUNT_DIFF") {
+          const invListStr = r.clientInvoicesInMonth
+            .slice(0, 3)
+            .map(inv => `${fmtCurrency(inv.amount)} (${inv.text || inv.docNumber})`)
+            .join(" | ");
+          statusHtml = `
+            <span class="badge badge-warning">⚠️ לא נמצאה חשבונית בסכום ${fmtCurrency(r.expectedAmount)}</span>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">חשבוניות שהופקו ללקוח ב-${escHtml(r.targetInvMonthKey)}: <strong>${escHtml(invListStr)}</strong></div>
+          `;
+        } else {
+          const inv = r.matchedInvoice;
+          statusHtml = `
+            <span class="badge badge-success">✓ נמצאה חשבונית #${escHtml(inv.docNumber)} (${escHtml(inv.regDateDisplay)})</span>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">${escHtml(r.matchedIdentityMethod)} | סכום: <strong>${fmtCurrency(inv.amount)}</strong> | ${escHtml(inv.text)}</div>
+          `;
+        }
+
+        const catBadge = r.regulationCategory === "OWNERSHIP_TRANSFER"
+          ? `<span class="badge badge-warning" style="margin-right:4px;">תקנת העברת בעלות</span>`
+          : `<span class="badge badge-info" style="margin-right:4px;">שירותי מידע</span>`;
+
+        tbHtml += `
+          <tr class="clickable-row" onclick="openMissingChargeDrilldown('${escHtml(r.itemId)}')" title="לחיצה (קליק אחד) לפתיחת פירוט ההשוואה וכל החשבוניות של הלקוח">
+            <td class="num">${idx + 1}</td>
+            <td>
+              <span class="badge badge-muted">${escHtml(r.monthKey)}</span>
+              <span style="margin:0 4px;">←</span>
+              <span class="badge badge-info">${escHtml(r.targetInvMonthKey)}</span>
+            </td>
+            <td>
+              <div style="font-weight:700;">${escHtml(r.domain)} ${catBadge}</div>
+              <div style="font-size:12px; color:var(--text-secondary);">${escHtml(r.subTopic)}</div>
+            </td>
+            <td class="num">${escHtml(r.payerCode)}</td>
+            <td>${merkavaCellHtml}</td>
+            <td>
+              <span class="client-name-dbl" onclick="event.stopPropagation(); openMissingChargeDrilldown('${escHtml(r.itemId)}')">${escHtml(r.clientName)}</span>
+              ${accountSubHtml}
+            </td>
+            <td class="num" style="font-weight:700;">${fmtNum(r.quantity)}</td>
+            <td class="num" style="font-weight:700; color:${r.isMissing ? 'var(--color-danger)' : 'var(--color-success)'};">${fmtCurrency(r.expectedAmount)}</td>
+            <td>${statusHtml}</td>
+          </tr>
+        `;
+      });
+
+      sumInfoAmt = Number(sumInfoAmt.toFixed(2));
+      sumOwnAmt = Number(sumOwnAmt.toFixed(2));
+      if (cntInfo > 0) {
+        tbHtml += `
+          <tr class="total-row">
+            <td colspan="6">סה"כ שירותי מידע בטבלה (${fmtNum(cntInfo)} רשומות חיוב - תקנת שירותי מידע)</td>
+            <td class="num">${fmtNum(sumInfoQty)}</td>
+            <td class="num">${fmtCurrency(sumInfoAmt)}</td>
+            <td>תקנת שירותי מידע</td>
+          </tr>
+        `;
+      }
+      if (cntOwn > 0) {
+        tbHtml += `
+          <tr class="total-row">
+            <td colspan="6">סה"כ אגרות העברת בעלות בטבלה (${fmtNum(cntOwn)} רשומות חיוב - תקנה נפרדת)</td>
+            <td class="num">${fmtNum(sumOwnQty)}</td>
+            <td class="num">${fmtCurrency(sumOwnAmt)}</td>
+            <td>תקנת אגרות העברת בעלות</td>
+          </tr>
+        `;
+      }
     }
   }
 
@@ -11612,6 +12335,50 @@ function openMissingChargeDrilldown(itemId) {
 
 function exportMissingChargesToExcel() {
   const allReconciled = runMissingChargesReconciliation();
+  if (allReconciled.length === 0 && missingInvoicesState.invoices.length > 0) {
+    let sumInfo = 0, sumOwn = 0;
+    const invRows = missingInvoicesState.invoices.map(inv => {
+      if (inv.regulationCategory === "OWNERSHIP_TRANSFER") sumOwn += inv.amount;
+      else sumInfo += inv.amount;
+      return [
+        { v: inv.regDateDisplay, t: "s" },
+        { v: inv.regMonthKey, t: "s" },
+        { v: inv.regulationLabel || "שירותי מידע", t: "s" },
+        { v: inv.inferredDomain || "שירותי מידע", t: "s" },
+        { v: inv.docNumber, t: "s" },
+        { v: inv.merkavaCode, t: "s" },
+        { v: inv.accountName, t: "s", bold: true },
+        { v: inv.counterAccount || "-", t: "s" },
+        { v: inv.budgetItem || "-", t: "s" },
+        { v: inv.amount, t: "c", bold: true },
+        { v: inv.text || "-", t: "s" }
+      ];
+    });
+    sumInfo = Number(sumInfo.toFixed(2));
+    sumOwn = Number(sumOwn.toFixed(2));
+    invRows.push([
+      { v: "סה\"כ חשבוניות שירותי מידע (תקנה 40-50-01-36)", t: "s", bold: true },
+      { v: "", t: "s", bold: true }, { v: "שירותי מידע", t: "s", bold: true }, { v: "", t: "s", bold: true },
+      { v: "", t: "s", bold: true }, { v: "", t: "s", bold: true }, { v: "", t: "s", bold: true },
+      { v: "", t: "s", bold: true }, { v: "40-50-01-36", t: "s", bold: true }, { v: sumInfo, t: "c", bold: true }, { v: "", t: "s", bold: true }
+    ]);
+    invRows.push([
+      { v: "סה\"כ חשבוניות אגרות העברת בעלות (תקנה נפרדת 00-24-03-01)", t: "s", bold: true },
+      { v: "", t: "s", bold: true }, { v: "אגרות העברת בעלות", t: "s", bold: true }, { v: "", t: "s", bold: true },
+      { v: "", t: "s", bold: true }, { v: "", t: "s", bold: true }, { v: "", t: "s", bold: true },
+      { v: "", t: "s", bold: true }, { v: "00-24-03-01", t: "s", bold: true }, { v: sumOwn, t: "c", bold: true }, { v: "", t: "s", bold: true }
+    ]);
+    downloadNativeXlsx("דוח_חשבוניות_מקובץ_ההכנסות_הפרדת_תקנות.xlsx", [
+      {
+        name: "כלל החשבוניות מקובץ ההכנסות",
+        headers: ["תאריך רישום", "חודש רישום", "תקנה תקציבית", "נושא חיוב משוער", "מספר מסמך", "קוד לקוח במרכבה", "שם חשבון", "שם חשבון נגדי", "פריט תקציבי", "סכום חשבונית (₪)", "טקסט החשבונית"],
+        rows: invRows,
+        colWidths: [14, 14, 22, 22, 16, 16, 32, 24, 16, 20, 42]
+      }
+    ]);
+    updateStatusBanner(`יוצא בהצלחה דוח חשבוניות מקובץ ההכנסות (שירותי מידע: ${fmtCurrency(sumInfo)} | אגרות העברת בעלות: ${fmtCurrency(sumOwn)}).`, "success");
+    return;
+  }
   if (allReconciled.length === 0) {
     updateStatusBanner("אין נתוני השוואת חיובים חסרים לייצוא. נא לטעון קובץ הכנסות וקבצי מקור תחילה.", "warning");
     return;
