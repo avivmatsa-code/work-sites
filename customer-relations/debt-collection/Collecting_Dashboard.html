@@ -588,12 +588,21 @@
         .ui-dialog__body { padding: var(--space-5); }
         #shortcuts-dialog .ui-dialog { width:min(740px,100%); display:flex; flex-direction:column; overflow:hidden; }
         #shortcuts-dialog .ui-dialog__body { overflow-y:auto; display:grid; gap:14px; }
-        .shortcut-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-        .shortcut-card { display:flex; align-items:center; gap:12px; padding:12px; min-height:64px; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); color:var(--color-text); font:inherit; font-weight:700; line-height:1.4; text-decoration:none; }
-        .shortcut-card i { width:38px; height:38px; flex:none; display:grid; place-items:center; border-radius:var(--radius-md); background:var(--color-surface-subtle); color:var(--color-primary,currentColor); }
-        .shortcut-card:hover, .shortcut-card:focus-visible { background:var(--color-surface-subtle); border-color:currentColor; }
-        .shortcut-card:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
-        .shortcut-path-help { display:grid; gap:8px; padding-block-start:12px; border-block-start:1px solid var(--color-border); }
+        #shortcuts-dialog .ui-dialog__header { background:var(--brand-active); color:white; border-block-end:4px solid var(--brand-border); }
+        #shortcuts-title { display:flex; gap:var(--space-3); align-items:center; color:inherit; }
+        #shortcuts-dialog .dialog-close { color:inherit; }
+        #shortcuts-dialog .dialog-close:is(:hover,:focus-visible) { background:var(--brand-primary); outline:2px solid white; }
+        .shortcut-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:1fr; gap:var(--space-3); }
+        .shortcut-card { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-3); min-height:70px; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); color:var(--brand-active); font-family:var(--font-family-base); font-weight:700; line-height:1.4; text-decoration:none; }
+        .shortcut-card i { width:38px; height:38px; flex:none; display:grid; place-items:center; border-radius:var(--radius-md); background:var(--brand-subtle); color:var(--brand-primary); }
+        .shortcut-card:is(:hover,:focus-visible), .shortcut-token:focus-within { background:var(--brand-subtle); border-color:var(--brand-border); color:var(--brand-primary); }
+        .shortcut-card:focus-visible, .shortcut-token :focus-visible { outline:2px solid var(--focus-color); outline-offset:2px; }
+        .shortcut-token { position:relative; }
+        .shortcut-token a { color:inherit; text-decoration:none; }
+        .shortcut-token a::after { content:""; position:absolute; inset:0; border-radius:var(--radius-md); }
+        .shortcut-token button { display:block; position:relative; padding:2px 0; border:none; background:transparent; color:var(--brand-primary); font:inherit; font-size:var(--font-size-sm); text-decoration:underline; cursor:pointer; }
+        #shortcut-copy-status { color:var(--color-text-muted); }
+        #shortcut-copy-status:empty, #token-shortcut-path[hidden] { display:none; }
         @media(max-width:580px) { .shortcut-grid { grid-template-columns:minmax(0,1fr); } }
         .ui-dialog__footer {
             display: flex;
@@ -2053,7 +2062,7 @@
     <div id="shortcuts-dialog" class="ui-dialog-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" onclick="closeDialogFromBackdrop(event,'shortcuts-dialog')">
         <section class="ui-dialog">
             <div class="ui-dialog__header">
-                <h2 id="shortcuts-title">קיצורי דרך</h2>
+                <h2 id="shortcuts-title"><i class="fa-solid fa-link" aria-hidden="true"></i>קיצורי דרך</h2>
                 <button class="dialog-close" type="button" aria-label="סגירת קיצורי דרך" onclick="closeUiDialog('shortcuts-dialog')"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="ui-dialog__body">
@@ -2062,16 +2071,17 @@
                     <a class="shortcut-card" href="https://avivmatsa-code.github.io/work-sites/Pre_Charge_App/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i><span>תכנון ובקרת חיובים ללקוחות</span></a>
                     <a class="shortcut-card" href="https://mot.lightning.force.com/lightning/page/home" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-address-book" aria-hidden="true"></i><span>ניהול קשרי לקוחות – CRM</span></a>
                     <a class="shortcut-card" href="https://itsm-is.mot.gov.il/helix/index.html#/com.bmc.dsm.itsm-applications" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-headset" aria-hidden="true"></i><span>ניהול פניות – ITSM</span></a>
-                    <a class="shortcut-card" href="file:///S:/Token_Allocation_Application/Token_Application" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-key" aria-hidden="true"></i><span>ניהול בקשות לטוקנים</span></a>
+                    <div class="shortcut-card shortcut-token">
+                        <i class="fa-solid fa-key" aria-hidden="true"></i>
+                        <div><a href="file:///S:/Token_Allocation_Application/Token_Application" target="_blank" rel="noopener noreferrer">ניהול בקשות לטוקנים</a>
+                            <button type="button" onclick="copyTokenShortcut()">העתקת נתיב הרשת</button></div>
+                    </div>
                     <a class="shortcut-card" href="https://cheetah.digital.gov.il/CHEETA/Dashboard" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-right-left" aria-hidden="true"></i><span>מערכת צ'יטה להעברת מידע בין גופים ממשלתיים</span></a>
                     <a class="shortcut-card" href="https://mot.monday.com/boards/9480215728" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>ניהול הוועדות להעברת מידע – Monday</span></a>
                     <a class="shortcut-card" href="https://bi-cgns-p.mot.dom/ibmcognos/bi/?perspective=content&amp;tab=favorites&amp;folder=favorites" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>דוחות IBM Cognos Analytics</span></a>
                 </div>
-                <div class="shortcut-path-help">
-                <p>מערכת הטוקנים נמצאת ברשת המשרדית. אם הקישור לא נפתח, העתיקו את הנתיב והדביקו בשורת הכתובת בסייר הקבצים.</p>
-                <input id="token-shortcut-path" aria-label="נתיב מערכת הטוקנים" dir="ltr" readonly value="S:\Token_Allocation_Application\Token_Application" style="width:100%;font:inherit">
-                <div><button type="button" class="button-secondary" onclick="copyTokenShortcut()">העתקת הנתיב</button> <span id="shortcut-copy-status" role="status"></span></div>
-                </div>
+                <span id="shortcut-copy-status" role="status"></span>
+                <input id="token-shortcut-path" aria-label="נתיב מערכת הטוקנים" dir="ltr" hidden readonly value="S:\Token_Allocation_Application\Token_Application">
             </div>
         </section>
     </div>
@@ -2087,7 +2097,7 @@
                     <div><strong>ניהול הכנסות וגבייה</strong><div class="control-label" style="margin-top:4px;">משרד התחבורה והבטיחות בדרכים</div></div>
                 </div>
                 <div class="about-copy">
-                    <p><strong>גרסת מערכת: 1.8.35 · 3 בדצמבר 2026</strong> · BETA</p>
+                    <p><strong>גרסת מערכת: 1.8.36 · 3 בדצמבר 2026</strong> · BETA</p>
                     <p>מערכת זו נמצאת בגרסת בטא. ייתכנו טעויות, תקלות או תוצאות לא מדויקות. מומלץ לבדוק מידע מהותי לפני הסתמכות עליו.</p>
                     <p>המערכת תוכננה ופותחה על ידי אביב מצא, בסיוע כלי בינה מלאכותית.</p>
                     <p>© 2026 אביב מצא</p>
@@ -2216,7 +2226,7 @@
                 <i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>דוחות הוראת קבע</span>
             </button>
             <div class="suite-sidebar__section-label">כלים</div>
-            <button id="nav-shortcuts" class="suite-nav__item" type="button" aria-haspopup="dialog" aria-controls="shortcuts-dialog" onclick="document.getElementById('shortcut-copy-status').textContent='';openUiDialog('shortcuts-dialog');closeSuiteMenu()">
+            <button id="nav-shortcuts" class="suite-nav__item" type="button" aria-haspopup="dialog" aria-controls="shortcuts-dialog" onclick="document.getElementById('shortcut-copy-status').textContent='';document.getElementById('token-shortcut-path').hidden=true;openUiDialog('shortcuts-dialog');closeSuiteMenu()">
                 <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i><span>קיצורי דרך</span>
             </button>
             <button id="nav-invoice-search" class="suite-nav__item" type="button" onclick="navigateToScreen('invoice-search')" disabled>
@@ -10238,8 +10248,8 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
 
         async function copyTokenShortcut() {
             const field=document.getElementById('token-shortcut-path'), status=document.getElementById('shortcut-copy-status');
-            try { await navigator.clipboard.writeText(field.value); status.textContent='הנתיב הועתק.'; }
-            catch { field.focus(); field.select(); status.textContent='הנתיב סומן. להעתקה לחצו Ctrl+C.'; }
+            try { await navigator.clipboard.writeText(field.value); field.hidden=true; status.textContent='הנתיב הועתק. אפשר להדביק אותו בסייר הקבצים.'; }
+            catch { field.hidden=false; field.focus(); field.select(); status.textContent='הנתיב סומן. להעתקה לחצו Ctrl+C.'; }
         }
 
         function openUiDialog(id) {
