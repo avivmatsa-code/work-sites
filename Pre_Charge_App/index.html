@@ -8505,7 +8505,7 @@ function openOwnershipFileBrowser(replaceAll) {
   }
 }
 
-function parseOwnershipPeriodToken(rawStr, fileName) {
+function parseOwnershipPeriodToken(rawStr, fileName, sheetRows) {
   const candidates = [String(rawStr || "").trim(), String(fileName || "").trim()];
   for (const s of candidates) {
     // Matches t10-2026, t8-2026, 10-2026, 10/2026, 08.2026
@@ -8526,6 +8526,49 @@ function parseOwnershipPeriodToken(rawStr, fileName) {
       }
     }
   }
+
+  // Fallback when cell A2 contains a placeholder like "tttt" and filename has no date:
+  // Extract the report generation date from the footer row at the bottom of the sheet (e.g. A106 = 46362 -> 06/12/2026).
+  // The report is generated at the start of the following month (M+1), so the activity month is M-1.
+  if (Array.isArray(sheetRows) && sheetRows.length > 0) {
+    for (let i = sheetRows.length - 1; i >= Math.max(0, sheetRows.length - 6); i--) {
+      const r = sheetRows[i]?.cols || sheetRows[i] || {};
+      const aVal = String(r.A || "").trim();
+      if (!aVal) continue;
+
+      let repYear = 0;
+      let repMonth = 0;
+      if (/^\d{5}(\.\d+)?$/.test(aVal)) {
+        const serial = Math.floor(parseFloat(aVal));
+        if (serial > 40000 && serial < 60000) {
+          const dt = new Date(Math.round((serial - 25569) * 86400 * 1000));
+          repYear = dt.getUTCFullYear();
+          repMonth = dt.getUTCMonth() + 1;
+        }
+      } else {
+        const mDate = aVal.match(/^(\d{1,2})[/-](\d{1,2})[/-](20\d{2})$/);
+        if (mDate) {
+          repMonth = parseInt(mDate[2], 10);
+          repYear = parseInt(mDate[3], 10);
+        }
+      }
+
+      if (repYear >= 2020 && repMonth >= 1 && repMonth <= 12) {
+        let actYear = repYear;
+        let actMonth = repMonth - 1;
+        if (actMonth < 1) {
+          actMonth = 12;
+          actYear -= 1;
+        }
+        return {
+          year: String(actYear),
+          month: String(actMonth).padStart(2, "0"),
+          monthKey: `${actYear}-${String(actMonth).padStart(2, "0")}`
+        };
+      }
+    }
+  }
+
   return { year: "2026", month: "10", monthKey: "2026-10" };
 }
 
@@ -8564,7 +8607,7 @@ function parseOwnershipSheetRows(sheetRows, fileName) {
   for (let i = 0; i < Math.min(sheetRows.length, 10); i++) {
     const r = sheetRows[i]?.cols || sheetRows[i] || {};
     const aVal = String(r.A || "").trim();
-    if (!periodStr && /^t?\d{1,2}\s*[-/.]\s*20\d{2}$/i.test(aVal)) {
+    if (!periodStr && /(\d{1,2}\s*[-/.]\s*20\d{2}|20\d{2}\s*[-/.]\s*\d{1,2})/i.test(aVal)) {
       periodStr = aVal;
     }
     const vals = Object.entries(r);
@@ -8585,7 +8628,10 @@ function parseOwnershipSheetRows(sheetRows, fileName) {
     }
   }
 
-  const { year, month, monthKey } = parseOwnershipPeriodToken(periodStr, fileName);
+  const { year, month, monthKey } = parseOwnershipPeriodToken(periodStr, fileName, sheetRows);
+  const effectiveFileName = fileName.includes(monthKey) || fileName.includes(`${month}-${year}`) || fileName.includes(`${month}.${year}`)
+    ? fileName
+    : `${fileName} (${month}/${year})`;
   const startIdx = headerRowIdx >= 0 ? headerRowIdx + 1 : 0;
 
   let curCompanyNum = "";
@@ -8646,7 +8692,7 @@ function parseOwnershipSheetRows(sheetRows, fileName) {
 
     rowSeq++;
     parsed.push({
-      rowId: `${fileName}_OWN_${rowSeq}`,
+      rowId: `${effectiveFileName}_OWN_${rowSeq}`,
       rowSeq,
       companySeq: companySeq || rowSeq,
       year,
@@ -8659,7 +8705,7 @@ function parseOwnershipSheetRows(sheetRows, fileName) {
       feeRate,
       transfersCount,
       amount,
-      fileName
+      fileName: effectiveFileName
     });
   }
 
@@ -8686,8 +8732,9 @@ async function handleOwnershipFilesUpload(fileList, replaceExisting) {
       const parsed = parseOwnershipSheetRows(sheetRows, file.name);
       if (parsed.length > 0) {
         const monthsInFile = new Set(parsed.map(r => r.monthKey));
-        ownershipState.rows = ownershipState.rows.filter(r => !(r.fileName === file.name || monthsInFile.has(r.monthKey)));
-        if (!ownershipState.fileNames.includes(file.name)) ownershipState.fileNames.push(file.name);
+        const effName = parsed[0].fileName || file.name;
+        ownershipState.rows = ownershipState.rows.filter(r => !monthsInFile.has(r.monthKey));
+        if (!ownershipState.fileNames.includes(effName)) ownershipState.fileNames.push(effName);
         ownershipState.rows.push(...parsed);
         addedRows += parsed.length;
 
@@ -8695,7 +8742,7 @@ async function handleOwnershipFilesUpload(fileList, replaceExisting) {
         const totAmt = Number(parsed.reduce((a, b) => a + b.amount, 0).toFixed(2));
         const periodsStr = Array.from(monthsInFile).map(mk => formatMonthLabelHeb(mk)).join(", ");
         recordLoadedFileLog({
-          fileName: file.name,
+          fileName: effName,
           fileType: "Excel (.xlsx)",
           domain: "אגרות העברת בעלות מציי רכב",
           periods: periodsStr,
@@ -9163,7 +9210,7 @@ function openCentralFileBrowser() {
 }
 
 function recordLoadedFileLog(entry) {
-  loadedFilesLog = loadedFilesLog.filter(x => !(x.fileName === entry.fileName && x.domain === entry.domain));
+  loadedFilesLog = loadedFilesLog.filter(x => !(x.fileName === entry.fileName && x.domain === entry.domain && x.periods === entry.periods));
   loadedFilesLog.unshift({
     time: new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
     ...entry
@@ -9204,8 +9251,9 @@ async function handleCentralFilesUpload(fileList) {
           const parsedOwn = parseOwnershipSheetRows(sheetRows, file.name);
           if (parsedOwn.length > 0) {
             const monthsInFile = new Set(parsedOwn.map(r => r.monthKey));
-            ownershipState.rows = ownershipState.rows.filter(r => !(r.fileName === file.name || monthsInFile.has(r.monthKey)));
-            if (!ownershipState.fileNames.includes(file.name)) ownershipState.fileNames.push(file.name);
+            const effName = parsedOwn[0].fileName || file.name;
+            ownershipState.rows = ownershipState.rows.filter(r => !monthsInFile.has(r.monthKey));
+            if (!ownershipState.fileNames.includes(effName)) ownershipState.fileNames.push(effName);
             ownershipState.rows.push(...parsedOwn);
             populateOwnershipFilters(true);
             renderOwnershipScreens();
@@ -9214,7 +9262,7 @@ async function handleCentralFilesUpload(fileList) {
             const totAmt = Number(parsedOwn.reduce((a, b) => a + b.amount, 0).toFixed(2));
             const periodsStr = Array.from(monthsInFile).map(mk => formatMonthLabelHeb(mk)).join(", ");
             recordLoadedFileLog({
-              fileName: file.name,
+              fileName: effName,
               fileType: "Excel (.xlsx)",
               domain: "אגרות העברת בעלות (תקנה נפרדת)",
               periods: periodsStr,
