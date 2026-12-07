@@ -2097,7 +2097,7 @@
                     <div><strong>ניהול הכנסות וגבייה</strong><div class="control-label" style="margin-top:4px;">משרד התחבורה והבטיחות בדרכים</div></div>
                 </div>
                 <div class="about-copy">
-                    <p><strong>גרסת מערכת: 1.8.36 · 3 בדצמבר 2026</strong> · BETA</p>
+                    <p><strong>גרסת מערכת: 1.8.37 · 7 בדצמבר 2026</strong> · BETA</p>
                     <p>מערכת זו נמצאת בגרסת בטא. ייתכנו טעויות, תקלות או תוצאות לא מדויקות. מומלץ לבדוק מידע מהותי לפני הסתמכות עליו.</p>
                     <p>המערכת תוכננה ופותחה על ידי אביב מצא, בסיוע כלי בינה מלאכותית.</p>
                     <p>© 2026 אביב מצא</p>
@@ -4249,10 +4249,10 @@
             const billed = revenues.reduce((sum,row) => sum + (Number(row.amount) || 0), 0);
             const overdue = debts.filter(row => row.isOverdue).reduce((sum,row) => sum + (Number(row.amount) || 0), 0);
             const future = debts.filter(row => !row.isOverdue).reduce((sum,row) => sum + (Number(row.amount) || 0), 0);
-            const currentOpen = debts.filter(row => isValidDate(row.dueDate) && row.dueDate.getFullYear() === CURRENT_YEAR).reduce((sum,row) => sum + (Number(row.amount) || 0), 0);
+            const currentYearCollected = summarizeIssuedCollections(revenues, debts).totalCollected;
             const transition = historicalRevenueDb.length ? getYearTransitionRows(row => adminActivityMatches(row, activity) && adminSectorMatches(row, sector)).reduce((sum,row) => sum + row.amount, 0) : 0;
             const historicalCollected = historicalRevenueDb.length ? getEligibleHistoricalRows().filter(row => adminActivityMatches(row, activity) && adminSectorMatches(row, sector)).reduce((sum,row) => sum + row.amount, 0) : null;
-            return { year:CURRENT_YEAR, activity, sector, clients:new Set([...debts,...revenues].map(row => row.code)).size, billed, currentYearCollected:Math.max(0,billed-currentOpen), previousDecemberCollected:transition, ongoingCollected:Math.max(0,billed-currentOpen)+transition, historicalCollected, overdueDebt:overdue, futurePayments:future, upcomingDirectDebit:sumUpcomingDirectDebit(debts), upcomingDirectDebitDate:formatLocalIsoDate(getUpcomingDirectDebitDate()), openInvoices:debts.length, pendingDirectDebitInvoices:debts.filter(row => row.isPendingDirectDebit).length, loadedSources:{ debts:Boolean(db.length), revenues:Boolean(revenueDb.length), historical:Boolean(historicalRevenueDb.length), queries:Boolean(queryOnlineDb.length && queryBatchDb.length), unmatchedTransfers:Boolean(unmatchedTransfersDb.length) } };
+            return { year:CURRENT_YEAR, activity, sector, clients:new Set([...debts,...revenues].map(row => row.code)).size, billed, currentYearCollected, previousDecemberCollected:transition, ongoingCollected:currentYearCollected+transition, historicalCollected, overdueDebt:overdue, futurePayments:future, upcomingDirectDebit:sumUpcomingDirectDebit(debts), upcomingDirectDebitDate:formatLocalIsoDate(getUpcomingDirectDebitDate()), openInvoices:debts.length, pendingDirectDebitInvoices:debts.filter(row => row.isPendingDirectDebit).length, loadedSources:{ debts:Boolean(db.length), revenues:Boolean(revenueDb.length), historical:Boolean(historicalRevenueDb.length), queries:Boolean(queryOnlineDb.length && queryBatchDb.length), unmatchedTransfers:Boolean(unmatchedTransfersDb.length) } };
         }
 
         function adminClientOverview(args = {}) {
@@ -4263,13 +4263,13 @@
             const debts = getEffectiveOpenInvoiceRows().filter(row => row.name === name && adminActivityMatches(row, activity));
             const revenues = revenueDb.filter(row => row.name === name && getRevenueYear(row) === CURRENT_YEAR && adminActivityMatches(row, activity));
             const billed = revenues.reduce((sum,row) => sum + (Number(row.amount) || 0), 0);
-            const currentOpen = debts.filter(row => isValidDate(row.dueDate) && row.dueDate.getFullYear() === CURRENT_YEAR).reduce((sum,row) => sum + row.amount, 0);
+            const currentYearCollected = summarizeIssuedCollections(revenues, debts).totalCollected;
             const transition = historicalRevenueDb.length ? getYearTransitionRows(row => row.name === name && adminActivityMatches(row, activity)).reduce((sum,row) => sum + row.amount, 0) : 0;
             const historicalCollected = historicalRevenueDb.length ? getEligibleHistoricalRows().filter(row => row.name === name && adminActivityMatches(row, activity)).reduce((sum,row) => sum + row.amount, 0) : null;
             const overdueRows = debts.filter(row => row.isOverdue);
             const futureRows = debts.filter(row => !row.isOverdue);
             const queryRows = getAllQueryData().filter(row => row.clientId === normalizeClientCodeValue(getClientCode(name)));
-            return { ok:true, name, clientCode:getClientCode(name), payerCodes:getPayerCodes(name), sector:getCustomerSector(name), directDebit:hasDirectDebit(name), year:CURRENT_YEAR, billed, currentYearCollected:Math.max(0,billed-currentOpen), previousDecemberCollected:transition, ongoingCollected:Math.max(0,billed-currentOpen)+transition, historicalCollected, overdueDebt:overdueRows.reduce((sum,row)=>sum+row.amount,0), futurePayments:futureRows.reduce((sum,row)=>sum+row.amount,0), upcomingDirectDebit:sumUpcomingDirectDebit(debts), upcomingDirectDebitDate:formatLocalIsoDate(getUpcomingDirectDebitDate()), overdueInvoices:overdueRows.length, futureInvoices:futureRows.length, oldestDueDate:formatLocalIsoDate(overdueRows.filter(row=>isValidDate(row.dueDate)).sort((a,b)=>a.dueDate-b.dueDate)[0]?.dueDate), unmatchedTransfers:getUnmatchedTransfersForClient(name).length, queryConsumption:queryRows.length ? queryRows.reduce((sum,row)=>sum+row.amount,0) : null };
+            return { ok:true, name, clientCode:getClientCode(name), payerCodes:getPayerCodes(name), sector:getCustomerSector(name), directDebit:hasDirectDebit(name), year:CURRENT_YEAR, billed, currentYearCollected, previousDecemberCollected:transition, ongoingCollected:currentYearCollected+transition, historicalCollected, overdueDebt:overdueRows.reduce((sum,row)=>sum+row.amount,0), futurePayments:futureRows.reduce((sum,row)=>sum+row.amount,0), upcomingDirectDebit:sumUpcomingDirectDebit(debts), upcomingDirectDebitDate:formatLocalIsoDate(getUpcomingDirectDebitDate()), overdueInvoices:overdueRows.length, futureInvoices:futureRows.length, oldestDueDate:formatLocalIsoDate(overdueRows.filter(row=>isValidDate(row.dueDate)).sort((a,b)=>a.dueDate-b.dueDate)[0]?.dueDate), unmatchedTransfers:getUnmatchedTransfersForClient(name).length, queryConsumption:queryRows.length ? queryRows.reduce((sum,row)=>sum+row.amount,0) : null };
         }
 
         function adminFindClients(args = {}) {
@@ -4608,6 +4608,32 @@
             return Number.isInteger(row.reportMonth) && row.reportMonth >= 0 && row.reportMonth <= 11
                 ? row.reportMonth
                 : null;
+        }
+
+        // Attribute the open balance to the issued invoice's reporting month.
+        // Due dates still determine aging and forecasts, not whether cash was collected.
+        function summarizeIssuedCollections(issuedRows, openRows, year = CURRENT_YEAR) {
+            const monthlyBilled = Array(12).fill(0), monthlyOpen = Array(12).fill(0);
+            const issuedByKey = new Map(), issuedOpenRows = [], operationalOpenRows = [];
+            for (const row of issuedRows) {
+                const month = getRevenueMonth(row);
+                if (getRevenueYear(row) !== year || month === null) continue;
+                monthlyBilled[month] += row.amount;
+                for (const key of getInvoiceIdentityKeys(row)) issuedByKey.set(key, month);
+            }
+            for (const row of openRows) {
+                const key = getInvoiceIdentityKeys(row).find(key => issuedByKey.has(key));
+                if (key !== undefined) {
+                    monthlyOpen[issuedByKey.get(key)] += row.amount;
+                    issuedOpenRows.push(row);
+                }
+                // Keep obligations due this year visible even without this year's revenue source.
+                if (key !== undefined || (isValidDate(row.dueDate) && row.dueDate.getFullYear() === year))
+                    operationalOpenRows.push(row);
+            }
+            const monthlyCollected = monthlyBilled.map((amount, month) => Math.max(0, amount - monthlyOpen[month]));
+            return { monthlyBilled, monthlyOpen, monthlyCollected, issuedOpenRows, operationalOpenRows,
+                totalCollected: monthlyCollected.reduce((sum, value) => sum + value, 0) };
         }
 
         function syncReportYearLabels() {
@@ -5126,12 +5152,12 @@
         function renderDashboard() {
             const dashRevenues = revenueDb.filter(r => getRevenueYear(r) === CURRENT_YEAR && isDashboardMatch(r));
             const effectiveOpenRows = getEffectiveOpenInvoiceRows();
-            const dashDebts = effectiveOpenRows.filter(r => r.dueDate.getFullYear() === CURRENT_YEAR && isDashboardMatch(r));
+            const cohort = summarizeIssuedCollections(dashRevenues, effectiveOpenRows.filter(isDashboardMatch));
+            const dashDebts = cohort.operationalOpenRows;
             const dashPastDebts = effectiveOpenRows.filter(r => isValidDate(r.dueDate) && r.dueDate.getFullYear() < CURRENT_YEAR && isDashboardMatch(r));
 
             const totalBilled = dashRevenues.reduce((acc, r) => acc + r.amount, 0);
-            const totalDebt = dashDebts.reduce((acc, r) => acc + r.amount, 0);
-            const totalCollected = Math.max(0, totalBilled - totalDebt);
+            const { totalCollected, monthlyBilled, monthlyCollected } = cohort;
             const collectionComposition = getCollectionComposition(totalCollected, isDashboardMatch);
             const transitionCollected = collectionComposition.transitionCollected;
             const currentCollectionTotal = collectionComposition.ongoingCollected;
@@ -5150,17 +5176,6 @@
                 pastOpen: dashPastDebts.reduce((sum, row) => sum + row.amount, 0)
             });
 
-            const monthlyBilled = Array(12).fill(0);
-            const monthlyUnpaid = Array(12).fill(0);
-
-            dashRevenues.forEach(r => monthlyBilled[getRevenueMonth(r)] += r.amount);
-            
-            dashDebts.forEach(d => {
-                const m = (d.regDate && !isNaN(d.regDate.getTime())) ? d.regDate.getMonth() : d.dueDate.getMonth();
-                monthlyUnpaid[m] += d.amount;
-            });
-
-            const monthlyCollected = monthlyBilled.map((b, idx) => Math.max(0, b - monthlyUnpaid[idx]));
 
             let tableHTML = "";
             let sumBilled = 0, sumCollected = 0;
@@ -5236,7 +5251,7 @@
                 if (!activeClientsData[r.name]) activeClientsData[r.name] = { billed: 0, unpaid: 0 };
                 activeClientsData[r.name].billed += r.amount;
             });
-            dashDebts.forEach(d => {
+            cohort.issuedOpenRows.forEach(d => {
                 if (activeClientsData[d.name]) {
                     activeClientsData[d.name].unpaid += d.amount;
                 }
@@ -5374,29 +5389,21 @@
 
                 const rRows = revenueDb.filter(r => getRevenueYear(r) === CURRENT_YEAR && isDashboardMatch(r));
                 const effectiveOpenRows = getEffectiveOpenInvoiceRows();
-                const dRows = effectiveOpenRows.filter(r => r.dueDate.getFullYear() === CURRENT_YEAR && isDashboardMatch(r));
+                const cohort = summarizeIssuedCollections(rRows, effectiveOpenRows.filter(isDashboardMatch));
+                const dRows = cohort.operationalOpenRows;
                 const pastRows = effectiveOpenRows.filter(r => isValidDate(r.dueDate) && r.dueDate.getFullYear() < CURRENT_YEAR && isDashboardMatch(r));
                 const pastOpenDebt = pastRows.reduce((sum, row) => sum + row.amount, 0);
 
                 const totalBilled = rRows.reduce((acc, r) => acc + r.amount, 0);
-                const totalDebt = dRows.reduce((acc, r) => acc + r.amount, 0);
                 const debtOverdue = dRows.filter(r => r.isOverdue).reduce((acc, r) => acc + r.amount, 0);
                 const debtFuture = dRows.filter(r => !r.isOverdue).reduce((acc, r) => acc + r.amount, 0);
                 const nextDirectDebit = sumUpcomingDirectDebit(effectiveOpenRows.filter(isDashboardMatch));
-                const totalCollected = Math.max(0, totalBilled - totalDebt);
+                const { totalCollected, monthlyBilled, monthlyCollected } = cohort;
                 const collectionComposition = getCollectionComposition(totalCollected, isDashboardMatch);
                 const transitionCollected = collectionComposition.transitionCollected;
                 const currentCollectionTotal = collectionComposition.ongoingCollected;
                 const collectionRate = totalBilled > 0 ? (totalCollected / totalBilled * 100).toFixed(1) : "0.0";
 
-                const monthlyBilled = Array(12).fill(0);
-                const monthlyUnpaid = Array(12).fill(0);
-                rRows.forEach(r => monthlyBilled[getRevenueMonth(r)] += r.amount);
-                dRows.forEach(d => {
-                    const m = (d.regDate && !isNaN(d.regDate.getTime())) ? d.regDate.getMonth() : d.dueDate.getMonth();
-                    monthlyUnpaid[m] += d.amount;
-                });
-                const monthlyCollected = monthlyBilled.map((b, i) => Math.max(0, b - monthlyUnpaid[i]));
 
                 dashStageA = dashStageA_orig;
                 dashStageB = dashStageB_orig;
@@ -5469,14 +5476,15 @@
             const currentYearBilled = currentYearRevenues.reduce((acc, r) => acc + r.amount, 0);
 
             const effectiveOpenRows = getEffectiveOpenInvoiceRows();
-            const currentYearDebts = effectiveOpenRows.filter(r => r.dueDate.getFullYear() === CURRENT_YEAR && isTypeMatch(r));
+            const cohort = summarizeIssuedCollections(currentYearRevenues, effectiveOpenRows.filter(isTypeMatch));
+            const currentYearDebts = cohort.operationalOpenRows;
             const pastYearsDebts = effectiveOpenRows.filter(r => r.dueDate.getFullYear() < CURRENT_YEAR && isTypeMatch(r));
 
             const currentYearOverdue = currentYearDebts.filter(r => r.isOverdue).reduce((acc, r) => acc + r.amount, 0);
             const currentYearFuture = currentYearDebts.filter(r => !r.isOverdue).reduce((acc, r) => acc + r.amount, 0);
             const pastYearsOverdue = pastYearsDebts.filter(r => r.isOverdue).reduce((acc, r) => acc + r.amount, 0);
 
-            const currentYearCollected = Math.max(0, currentYearBilled - (currentYearOverdue + currentYearFuture));
+            const currentYearCollected = cohort.totalCollected;
             const collectionComposition = getCollectionComposition(currentYearCollected, isTypeMatch);
 
             renderCurrentYearMetricsComponent('kpi-container', 'kpi', {
@@ -5899,6 +5907,7 @@
 
                 let html = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">`;
                 
+                const sectorOpenRows = getEffectiveOpenInvoiceRows().filter(isTypeMatch);
                 sectors.forEach(s => {
                     // חישוב לקוחות ייחודיים בקבוצה
                     const uniqueClients = new Set([
@@ -5911,14 +5920,15 @@
                     const secRevenues = revenueDb.filter(r => r.sector === s.id && getRevenueYear(r) === CURRENT_YEAR && isTypeMatch(r));
                     const secRevenueSum = secRevenues.reduce((acc, r) => acc + r.amount, 0);
 
-                    const secCurrentDebts = db.filter(r => r.sector === s.id && r.dueDate.getFullYear() === CURRENT_YEAR && isTypeMatch(r));
+                    const cohort = summarizeIssuedCollections(secRevenues, sectorOpenRows.filter(r => r.sector === s.id));
+                    const secCurrentDebts = cohort.operationalOpenRows;
                     const secPastDebts = db.filter(r => r.sector === s.id && r.dueDate.getFullYear() < CURRENT_YEAR && isTypeMatch(r));
 
                     const secCurrentOverdue = secCurrentDebts.filter(r => r.isOverdue).reduce((acc, r) => acc + r.amount, 0);
                     const secCurrentFuture = secCurrentDebts.filter(r => !r.isOverdue).reduce((acc, r) => acc + r.amount, 0);
                     const secPastOverdue = secPastDebts.filter(r => r.isOverdue).reduce((acc, r) => acc + r.amount, 0);
 
-                    const secCollected = Math.max(0, secRevenueSum - (secCurrentOverdue + secCurrentFuture));
+                    const secCollected = cohort.totalCollected;
 
                     html += `
                         <div onclick="selectSector('${s.id}')" class="bg-white border border-slate-200 p-5 rounded-3xl hover:shadow-xl hover:border-blue-400 cursor-pointer transition-all flex flex-col justify-between h-full min-h-[320px]">
@@ -6164,12 +6174,11 @@ function getClientProfileMetrics(orgName) {
             const overdueRows = clientRows.filter(row => row.isOverdue);
             const futureRows = clientRows.filter(row => !row.isOverdue);
             const currentYearChargesRows = revenueDb.filter(row => row.name === orgName && getRevenueYear(row) === CURRENT_YEAR && isTypeMatch(row));
-            const currentYearOpenRows = clientRows.filter(row => isValidDate(row.dueDate) && row.dueDate.getFullYear() === CURRENT_YEAR);
+            const collectionCohort = summarizeIssuedCollections(currentYearChargesRows, clientRows);
             const pastOpenRows = clientRows.filter(row => isValidDate(row.dueDate) && row.dueDate.getFullYear() < CURRENT_YEAR);
             const currentYearCharges = currentYearChargesRows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
-            const currentYearOpen = currentYearOpenRows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
             const pastOpenDebt = pastOpenRows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
-            const currentYearCollected = Math.max(0, currentYearCharges - currentYearOpen);
+            const currentYearCollected = collectionCohort.totalCollected;
             const collectionComposition = getCollectionComposition(currentYearCollected, row => row.name === orgName && isTypeMatch(row));
             const overdueDebt = overdueRows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
             const futurePayments = futureRows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
@@ -6184,7 +6193,7 @@ function getClientProfileMetrics(orgName) {
                 overdueRows,
                 futureRows,
                 currentYearChargesRows,
-                currentYearOpenRows,
+                collectionCohort,
                 pastOpenRows,
                 currentYearCharges,
                 currentYearCollected,
@@ -6395,17 +6404,7 @@ function getClientProfileMetrics(orgName) {
 
         function renderClientInsightCharts(orgName) {
             const metrics = getClientProfileMetrics(orgName);
-            const monthlyBilled = Array(12).fill(0);
-            const monthlyUnpaid = Array(12).fill(0);
-            metrics.currentYearChargesRows.forEach(row => {
-                const month = getRevenueMonth(row);
-                if (month !== null) monthlyBilled[month] += Number(row.amount) || 0;
-            });
-            metrics.currentYearOpenRows.forEach(row => {
-                const sourceDate = isValidDate(row.regDate) ? row.regDate : row.dueDate;
-                if (isValidDate(sourceDate)) monthlyUnpaid[sourceDate.getMonth()] += Number(row.amount) || 0;
-            });
-            const monthlyCollected = monthlyBilled.map((amount, index) => Math.max(0, amount - monthlyUnpaid[index]));
+            const { monthlyBilled, monthlyCollected } = metrics.collectionCohort;
             const monthlyCanvas = document.getElementById('client-monthly-insight-chart');
             if (monthlyCanvas) {
                 clientMonthlyChart = new Chart(monthlyCanvas.getContext('2d'), {
@@ -7384,26 +7383,15 @@ function getClientProfileMetrics(orgName) {
                 const currentYearInvoices = revenueDb.filter(r => r.name === path.orgName && getRevenueYear(r) === CURRENT_YEAR && isTypeMatch(r));
                 currentYearInvoices.sort((a, b) => a.dueDate - b.dueDate);
                 const currentTotal = currentYearInvoices.reduce((acc, r) => acc + r.amount, 0);
-                const currentYearOpen = db.filter(r => r.name === path.orgName && isTypeMatch(r) && isValidDate(r.dueDate) && r.dueDate.getFullYear() === CURRENT_YEAR).reduce((sum, row) => sum + row.amount, 0);
-                const clientCollectionComposition = getCollectionComposition(Math.max(0, currentTotal - currentYearOpen), row => row.name === path.orgName && isTypeMatch(row));
+                const clientCohort = summarizeIssuedCollections(currentYearInvoices, getEffectiveOpenInvoiceRows().filter(r => r.name === path.orgName && isTypeMatch(r)));
+                const clientCollectionComposition = getCollectionComposition(clientCohort.totalCollected, row => row.name === path.orgName && isTypeMatch(row));
 
                 const pastYearsDebts = db.filter(r => r.name === path.orgName && r.dueDate.getFullYear() < CURRENT_YEAR && isTypeMatch(r));
                 pastYearsDebts.sort((a,b) => a.dueDate - b.dueDate);
                 const pastTotal = pastYearsDebts.reduce((acc, r) => acc + r.amount, 0);
                 const hasPastDebtSummary = pastTotal !== 0 || (clientCollectionComposition.hasHistoricalSource && clientCollectionComposition.historicalCollected !== 0);
 
-                const monthlyPaid = Array(12).fill(0);
-                const monthlyUnpaid = Array(12).fill(0);
-                
-                currentYearInvoices.forEach(r => {
-                    const m = getRevenueMonth(r);
-                    const isUnpaid = db.some(d => d.doc === r.doc && d.name === path.orgName);
-                    if (isUnpaid) {
-                        monthlyUnpaid[m] += r.amount;
-                    } else {
-                        monthlyPaid[m] += r.amount;
-                    }
-                });
+                const { monthlyCollected: monthlyPaid, monthlyOpen: monthlyUnpaid } = clientCohort;
 
                 const monthlyTotals = Array(12).fill(0).map((_, i) => monthlyPaid[i] + monthlyUnpaid[i]);
                 const maxVal = Math.max(...monthlyTotals, 1);
@@ -8296,11 +8284,8 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 getRevenueYear(row) === CURRENT_YEAR && !row.isFee
             );
             const effectiveOpenRows = getEffectiveOpenInvoiceRows();
-            const currentDebts = effectiveOpenRows.filter(row =>
-                isValidDate(row.dueDate)
-                && row.dueDate.getFullYear() === CURRENT_YEAR
-                && !row.isFee
-            );
+            const cohort = summarizeIssuedCollections(revenues, effectiveOpenRows.filter(row => !row.isFee));
+            const currentDebts = cohort.operationalOpenRows;
 
             const totalBilled = revenues.reduce((sum, row) => sum + row.amount, 0);
             const totalDebt = currentDebts.reduce((sum, row) => sum + row.amount, 0);
@@ -8311,26 +8296,11 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 .filter(row => !row.isOverdue)
                 .reduce((sum, row) => sum + row.amount, 0);
             const nextDirectDebit = sumUpcomingDirectDebit(effectiveOpenRows.filter(row => !row.isFee));
-            const totalCollected = Math.max(0, totalBilled - totalDebt);
+            const { totalCollected, monthlyBilled, monthlyCollected } = cohort;
             const collectionRate = totalBilled > 0 ? totalCollected / totalBilled * 100 : 0;
             const transitionCollected = sumYearTransitionCollections(row => !row.isFee);
 
-            const monthlyBilled = Array(12).fill(0);
-            const monthlyUnpaid = Array(12).fill(0);
-            revenues.forEach(row => {
-                const month = getRevenueMonth(row);
-                if (Number.isInteger(month)) monthlyBilled[month] += row.amount;
-            });
-            currentDebts.forEach(row => {
-                const month = isValidDate(row.regDate) ? row.regDate.getMonth() : row.dueDate.getMonth();
-                monthlyUnpaid[month] += row.amount;
-            });
-            const monthlyCollected = monthlyBilled.map((amount, month) =>
-                Math.max(0, amount - monthlyUnpaid[month])
-            );
-
-            const issuedKeys = buildInvoiceIdentitySet(revenues);
-            const issuedOpen = effectiveOpenRows.filter(row=>!row.isFee && invoiceExistsInIdentitySet(row,issuedKeys));
+            const issuedOpen = cohort.issuedOpenRows;
             const sectorRows = sectors.map(sector => {
                 const sectorRevenues = revenues.filter(row => row.sector === sector);
                 const sectorDebts = issuedOpen.filter(row => row.sector === sector);
@@ -8651,31 +8621,18 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
         function getFeesManagementReportData() {
             const revenues = revenueDb.filter(row => getRevenueYear(row) === CURRENT_YEAR && row.isFee);
             const effectiveOpenRows = getEffectiveOpenInvoiceRows();
-            const currentDebts = effectiveOpenRows.filter(row =>
-                row.isFee && isValidDate(row.dueDate) && row.dueDate.getFullYear() === CURRENT_YEAR
-            );
             const allOpenDebts = effectiveOpenRows.filter(row => row.isFee);
+            const cohort = summarizeIssuedCollections(revenues, allOpenDebts);
+            const currentDebts = cohort.operationalOpenRows;
 
             const totalBilled = revenues.reduce((sum, row) => sum + row.amount, 0);
-            const totalDebt = currentDebts.reduce((sum, row) => sum + row.amount, 0);
             const totalOverdue = currentDebts.filter(row => row.isOverdue).reduce((sum, row) => sum + row.amount, 0);
             const totalFuture = currentDebts.filter(row => !row.isOverdue).reduce((sum, row) => sum + row.amount, 0);
             const nextDirectDebit = sumUpcomingDirectDebit(effectiveOpenRows.filter(row => row.isFee));
-            const totalCollected = Math.max(0, totalBilled - totalDebt);
+            const { totalCollected, monthlyBilled, monthlyCollected } = cohort;
             const collectionRate = totalBilled > 0 ? totalCollected / totalBilled * 100 : 0;
             const transitionCollected = sumYearTransitionCollections(row => row.isFee);
 
-            const monthlyBilled = Array(12).fill(0);
-            const monthlyUnpaid = Array(12).fill(0);
-            revenues.forEach(row => {
-                const month = getRevenueMonth(row);
-                if (Number.isInteger(month)) monthlyBilled[month] += row.amount;
-            });
-            currentDebts.forEach(row => {
-                const month = isValidDate(row.regDate) ? row.regDate.getMonth() : row.dueDate.getMonth();
-                monthlyUnpaid[month] += row.amount;
-            });
-            const monthlyCollected = monthlyBilled.map((amount, month) => Math.max(0, amount - monthlyUnpaid[month]));
 
             const pastDebts = allOpenDebts.filter(row =>
                 isValidDate(row.dueDate) && row.dueDate.getFullYear() < CURRENT_YEAR
