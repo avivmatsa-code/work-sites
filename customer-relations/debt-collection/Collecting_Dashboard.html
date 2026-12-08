@@ -1657,6 +1657,7 @@
             font-size: 12px;
             font-weight: 700;
         }
+        #client-return[hidden]{display:none}
         .client-profile-back-button:hover { border-color: var(--brand-primary); background: var(--brand-subtle); color: var(--brand-primary); }
         .client-profile-print-button {
             min-height: 36px;
@@ -2098,7 +2099,7 @@
                     <div><strong>ניהול הכנסות וגבייה</strong><div class="control-label" style="margin-top:4px;">משרד התחבורה והבטיחות בדרכים</div></div>
                 </div>
                 <div class="about-copy">
-                    <p><strong>גרסת מערכת: 1.8.40 · 8 בדצמבר 2026</strong> · BETA</p>
+                    <p><strong>גרסת מערכת: 1.8.41 · 8 בדצמבר 2026</strong> · BETA</p>
                     <p>מערכת זו נמצאת בגרסת בטא. ייתכנו טעויות, תקלות או תוצאות לא מדויקות. מומלץ לבדוק מידע מהותי לפני הסתמכות עליו.</p>
                     <p>המערכת תוכננה ופותחה על ידי אביב מצא, בסיוע כלי בינה מלאכותית.</p>
                     <p>© 2026 אביב מצא</p>
@@ -3178,6 +3179,7 @@
         </header>
         <section class="workspace-toolbar no-print" aria-label="כלי עבודה וטעינת נתונים">
             <div class="workspace-toolbar__inner">
+                <button type="button" id="client-return" class="client-profile-back-button" style="align-self:center" hidden onclick="returnFromClient()"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span></span></button>
                 <div class="workspace-control">
                     <span class="control-label">תחום פעילות</span>
                     <div class="segmented-control" role="group" aria-label="סינון לפי סוג פעילות">
@@ -3777,7 +3779,7 @@
             if (!win) { alert('פתיחת חלון הדוח נחסמה.'); return; }
             win.document.write(`<html dir="rtl" lang="he"><head><title>${escapeHtml(title)}</title>${getClientDocumentPrintStyles()}<style>
                 body,table,th,td,h1,h2,p{font-family:Arial,Helvetica,sans-serif!important}.report-heading{border-bottom:2px solid #0b67b5;padding-bottom:10px;margin-bottom:14px}.report-heading h1{font-size:20px;color:#0b3c5d;margin:0 0 5px}.report-heading p{margin:0;color:#64748b}.report-summary{display:flex;gap:12px;margin:14px 0}.report-summary>div{flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:10px}.report-summary strong{display:block;font-size:18px;margin-top:4px;color:#0b67b5}.print-content table{width:100%;border-collapse:collapse}.print-content th{background:#eaf3fb;color:#0b3c5d}.print-content th,.print-content td{border:1px solid #d5dee7;vertical-align:middle;text-align:right}.print-content td:last-child,.print-content th:last-child{text-align:left}.cycle-summary-table{width:100%;margin:14px 0 18px;border-collapse:collapse}.cycle-summary-table th,.cycle-summary-table td{padding:8px 10px;border:1px solid #d5dee7;text-align:right;vertical-align:middle}.cycle-summary-table th{background:#eaf3fb;color:#0b3c5d;font-weight:700}.cycle-summary-table tbody tr:last-child td{background:#eef3f7;font-weight:700}.cycle-frame{margin:14px 0 18px;border:1px solid #cbd9e4;border-radius:8px;overflow:hidden;break-inside:avoid}.cycle-frame__header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;background:#f3f8fc;border-bottom:1px solid #dce6ed}.cycle-frame__header h2{margin:0;color:#0b4f7f;font-family:Arial,Helvetica,sans-serif!important;font-size:11pt;font-weight:700;line-height:1.35}.cycle-frame__header span{color:#526476;font-size:8.5pt;font-weight:700}
-                @page{size:A4 landscape;margin:0}
+                @page{size:A4 landscape}
             </style></head><body>${getClientDocumentPageStart(title)}
                 <section class="report-heading"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></section>
                 ${reportSummary}
@@ -3840,6 +3842,7 @@
             if(screen==='direct-debit'){directDebitActivityFilter=a;for(const k of Object.keys(sharedActivities)){const el=document.getElementById('direct-debit-filter-'+k);el?.classList.toggle('active-filter',k===a);el?.setAttribute('aria-pressed',String(k===a))}}
         }
         function navigateToScreen(screen) {
+            clientListPosition=null;
             if (debtorFinderDetailActive && !debtorFinderDetailOpening) {
                 restoreDebtorFinderDetailContext();
             }
@@ -5762,7 +5765,7 @@
                     <title>${reportTitle}</title>
                     ${getClientDocumentPrintStyles()}
                     <style>
-                        @page { size: A4 landscape; margin: 0; }
+                        @page { size: A4 landscape; }
                         .finder-report-meta { display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 16px; }
                         .finder-report-meta > div { border:1px solid var(--print-border);border-radius:7px;padding:9px 11px;background:var(--print-surface); }
                         .finder-report-meta span { display:block;color:var(--print-muted);font-size:8.5pt;font-weight:700; }
@@ -5865,6 +5868,9 @@
 
         function renderView() {
             closeClientActionMenus();
+            const clientReturn=document.getElementById('client-return');
+            clientReturn.hidden=currentLevel!==2 || !(db.length || revenueDb.length);
+            clientReturn.lastElementChild.textContent=(debtorFinderDetailOpening || debtorFinderDetailActive) ? 'חזרה לרשימת החייבים' : 'חזרה לרשימת הלקוחות';
             const view = document.getElementById('drilldown-viewport');
             const title = document.getElementById('view-title');
             const back = document.getElementById('btn-back');
@@ -6111,7 +6117,7 @@
                 updateAnalytics(sectorData);
             }
             else if (currentLevel === 2) {
-                back.classList.remove('hidden'); sortTools.classList.add('hidden'); pctToggle.classList.add('hidden'); moraleToggle.classList.add('hidden'); btnExportClients.classList.add('hidden'); listFilterContainer.classList.add('hidden');
+                back.classList.add('hidden'); sortTools.classList.add('hidden'); pctToggle.classList.add('hidden'); moraleToggle.classList.add('hidden'); btnExportClients.classList.add('hidden'); listFilterContainer.classList.add('hidden');
                 clientInvoiceActions.classList.remove('hidden');
                 clientInvoiceActions.classList.add('flex');
                 title.innerHTML = `${path.orgName} ${clientCodeBadge(path.orgName)} ${payerCodeBadge(path.orgName)} ${directDebitBadge(path.orgName)} ${unmatchedTransferBadge(path.orgName)}`;
@@ -6223,9 +6229,6 @@ function getClientProfileMetrics(orgName) {
             const metrics = getClientProfileMetrics(orgName);
             const activityLabel = incomeFilter === 'info' ? 'שירותי מידע' : (incomeFilter === 'fees' ? 'אגרות העברת בעלות' : 'כל תחומי הפעילות');
             const payerLabel = metrics.payerCodes.join(', ');
-            const fromDebtorFinder = debtorFinderDetailActive || debtorFinderDetailOpening;
-            const backAction = fromDebtorFinder ? 'closeDebtorFinderClient()' : 'navigateBack()';
-            const backLabel = fromDebtorFinder ? 'חזרה לתוצאות האיתור' : 'חזרה';
             return `<section class="client-profile-section" aria-labelledby="client-profile-title">
                 <div class="client-profile-heading">
                     <div class="client-profile-title">
@@ -6234,7 +6237,6 @@ function getClientProfileMetrics(orgName) {
                     </div>
                     <div class="client-profile-heading__side">
                         <div class="client-profile-heading__actions no-print">
-                            <button type="button" class="client-profile-back-button" onclick="${backAction}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>${backLabel}</button>
                             <button type="button" class="client-profile-print-button" onclick="printCurrentClientProfile()"><i class="fa-solid fa-print" aria-hidden="true"></i>הדפס כרטיס לקוח</button>
                         </div>
                         <div class="client-profile-badges">
@@ -6307,7 +6309,7 @@ function getClientProfileMetrics(orgName) {
                     .client-insights-section__header{display:flex;gap:8px;padding-bottom:9px;border-bottom:1px solid var(--print-border)}.client-insights-section__header h3{margin:0;color:var(--print-brand);font-size:15px}.client-insights-section__header p{margin:2px 0 0;color:var(--print-muted);font-size:8px}
                     .client-insights-charts,.client-insights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.client-insight-card{padding:10px;border:1px solid var(--print-border);border-radius:8px;break-inside:avoid}.client-insight-card h4{margin:0 0 7px;color:var(--print-text);font-size:10px}.client-print-chart{display:block;width:100%;height:150px;object-fit:contain}.client-insight-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.client-insight-metric,.client-ranking-item{padding:6px;background:var(--print-surface);border-radius:5px}.client-insight-metric span,.client-ranking-item span{display:block;color:var(--print-muted);font-size:7.5px}.client-insight-metric strong,.client-ranking-item strong{display:block;margin-top:2px;font-size:9px}.client-ranking-list{display:grid;gap:5px}.client-ranking-badge{display:inline-block;margin-top:6px;color:var(--print-danger);font-size:8px;font-weight:700}.client-insight-note{margin:6px 0 0;color:var(--print-muted);font-size:7px}
                     .collection-card-breakdown{display:grid;gap:2px;margin-top:4px;color:var(--print-muted);font-size:7px}.collection-card-breakdown span{display:flex;justify-content:space-between;gap:5px}.collection-card-breakdown b{color:var(--print-text);font-size:7px}.past-debt-section{margin-top:18px;padding-top:12px;border-top:1px solid var(--print-border)}.past-debt-section__title{margin:0 0 9px;color:var(--print-brand);font-size:15px;font-weight:800}.past-debt-summary{display:grid;grid-template-columns:repeat(2,1fr);overflow:hidden;border:1px solid var(--print-border);border-radius:7px;margin-top:0}.past-debt-card{display:grid;grid-template-columns:minmax(80px,.8fr) auto minmax(120px,1.4fr);align-items:center;gap:6px;padding:8px}.past-debt-card+.past-debt-card{border-inline-start:1px solid var(--print-border)}.past-debt-card span,.past-debt-card small{display:block;color:var(--print-muted);font-size:7.5px}.past-debt-card strong{display:block;margin:3px 0;font-size:12px}.past-debt-card--open strong{color:var(--print-danger)}.past-debt-card--collected strong{color:var(--print-success)}
-                    @page{size:A4 portrait;margin:0}
+                    @page{size:A4 portrait}
                 </style></head><body>
                 ${getClientDocumentPageStart(title)}
                 <h1 class="document-title">${escapeHtml(title)}</h1>
@@ -6512,7 +6514,17 @@ function getClientProfileMetrics(orgName) {
         });
 
         function selectSector(id) { path.sector = id; currentLevel = 1; renderView(); }
-        function selectOrg(name) { path.orgName = name; currentLevel = 2; clientInvoiceSort = { key: 'document', direction: 'asc' }; renderView(); }
+        let clientListPosition=null;
+        function returnFromClient(){
+            if(debtorFinderDetailActive){closeDebtorFinderClient();return;}
+            const saved=clientListPosition;clientListPosition=null;
+            navigateBack();
+            requestAnimationFrame(()=>{
+                document.getElementById('drilldown-viewport').scrollTop=saved?.table||0;
+                window.scrollTo({top:saved?.page||0,behavior:'instant'});
+            });
+        }
+        function selectOrg(name) { clientListPosition=currentLevel===1 ? {page:window.scrollY,table:document.getElementById('drilldown-viewport').scrollTop} : null; path.orgName = name; currentLevel = 2; clientInvoiceSort = { key: 'document', direction: 'asc' }; renderView(); }
         function navigateBack() { if(currentLevel > 0) { currentLevel--; renderView(); } }
 
         function updateAnalytics(data) {
@@ -7003,7 +7015,12 @@ function getClientProfileMetrics(orgName) {
                     a { color: var(--print-brand); }
                     @page {
                         size: A4 portrait;
-                        margin: 0;
+                        margin: 0 0 8mm;
+                        @bottom-center {
+                            content: "עמוד " counter(page) " מתוך " counter(pages) " עמודים";
+                            direction: rtl; text-align: center; vertical-align: middle;
+                            font: 9pt Arial, sans-serif; color: #52677a;
+                        }
                     }
                     @media print {
                         html, body { width: auto; min-height: 0; }
@@ -7016,7 +7033,7 @@ function getClientProfileMetrics(orgName) {
                         }
                         .print-page-shell > thead > tr > td { padding: 10mm 17mm 0; }
                         .print-page-shell > tbody > tr > td { padding: 4mm 17mm !important; }
-                        .print-page-shell > tfoot > tr > td { padding: 0 17mm 8mm; }
+                        .print-page-shell > tfoot > tr > td { padding: 0 17mm; }
                         .print-header {
                             height: 20mm;
                             min-height: 0;
@@ -7145,7 +7162,7 @@ function getClientProfileMetrics(orgName) {
             host.style.cssText = 'position:fixed;right:-20000px;top:0;width:1123px;background:#fff;z-index:-1;';
             const title = reportTitle;
             host.innerHTML = `${getClientDocumentPrintStyles()}<style>
-                .debt-download-pdf-page{width:1123px;min-height:794px;padding:28px 42px;background:#fff;direction:rtl;color:#1f2933;font-family:Arial,Helvetica,sans-serif!important}
+                .debt-download-pdf-page{display:flex;flex-direction:column;width:1123px;min-height:794px;padding:28px 42px;background:#fff;direction:rtl;color:#1f2933;font-family:Arial,Helvetica,sans-serif!important}
                 .debt-download-pdf-page .print-header{min-height:62px}.debt-download-pdf-page .print-footer{margin-top:22px}
                 .debt-download-pdf-page .document-title{margin:13px 0 3px;font-size:19px}.debt-download-pdf-page .report-client{margin:0 0 11px;text-align:center;color:#52677a;font-size:13px;font-weight:700}
                 .debt-download-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 13px}
@@ -7161,6 +7178,7 @@ function getClientProfileMetrics(orgName) {
                     ${chunk.map(row => `<tr><td><bdi dir="ltr">${escapeHtml(row.documentNumber)}</bdi></td><td>${escapeHtml(row.clientName)}</td><td>${escapeHtml(row.description)}</td><td style="text-align:center"><span class="download-status-text">${row.resolvedCount === 0 ? 'חסר' : (row.resolvedCount > 1 ? 'כפול' : 'נמצא')}</span></td><td style="text-align:center">${row.resolvedCount}</td><td>${row.fileNames.length ? row.fileNames.map(escapeHtml).join('<br>') : 'לא צורף קובץ'}</td></tr>`).join('')}
                     </tbody></table>
                     ${getClientDocumentPageEnd()}
+                    <div dir="rtl" style="margin-top:auto;padding-top:8px;text-align:center;color:#52677a;font:12px Arial,sans-serif">עמוד ${pageIndex+1} מתוך ${chunks.length} עמודים</div>
                 </section>`).join('');
             document.body.appendChild(host);
             try {
@@ -8568,9 +8586,10 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 return '<figure class="review-frame"><figcaption>'+caption+'</figcaption>'+plot+chartStripLegend(config)+'</figure>';
             });
             const sub='<h3>סיכום לפי יום</h3>';
-            if(configs)return [head+'<div class="forecast-grid">'+plots.join('')+'</div>'+sub+forecastDaysTable(days,false,days)];
             const cards=[['סכום צפוי לגבייה','₪'+mrMoney(model.total)],['חשבוניות צפויות לתשלום',new Set(model.rows.map(r=>r.id)).size],['לקוחות הצפויים לשלם',new Set(model.rows.map(r=>r.cells[2])).size]];
-            const figures='<div class="forecast-print">'+overviewPlotsWithCards(plots,cards)+'</div>';
+            const layout=overviewPlotsWithCards(plots,cards);
+            if(configs)return [head+layout+sub+forecastDaysTable(days,false,days)];
+            const figures='<div class="forecast-print">'+layout+'</div>';
             // Fixed A4 shells: continue long tables, with the grand total only at their end.
             const pages=[];for(let pos=0;pos<days.length;){
                 const first=pos===0, slice=days.slice(pos,pos+(first?21:40));pos+=slice.length;
@@ -8616,11 +8635,11 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 <html dir="rtl" lang="he"><head><title>${title}</title>${getClientDocumentPrintStyles()}
                     <style>
                         html,body{width:210mm;margin:0!important;padding:0!important}
-                        .fees-print-page{width:210mm;height:296mm;overflow:hidden;break-after:page;page-break-after:always}.fees-print-page+.fees-print-page{break-before:page;page-break-before:always}.fees-print-page__layout{height:100%;padding:10mm 17mm 8mm;display:flex;flex-direction:column;overflow:hidden}.fees-print-page__content{flex:1;min-height:0;padding-top:5mm}.fees-print-page .print-header,.fees-print-page .print-footer{flex:0 0 auto}.fees-print-page .print-footer{margin-top:auto}
+                        .fees-print-page{width:210mm;height:288mm;overflow:hidden;break-after:page;page-break-after:always}.fees-print-page+.fees-print-page{break-before:page;page-break-before:always}.fees-print-page__layout{height:100%;padding:10mm 17mm 0;display:flex;flex-direction:column;overflow:hidden}.fees-print-page__content{flex:1;min-height:0;padding-top:5mm}.fees-print-page .print-header,.fees-print-page .print-footer{flex:0 0 auto}.fees-print-page .print-footer{margin-top:auto}
                         .fees-print-page--last{break-after:auto;page-break-after:auto}
                         .fees-page-title,.fees-analysis-title{color:#0B3C5D;font-size:20px;margin:0 0 18px;padding-bottom:8px;border-bottom:2px solid #d6e0e8}.fees-analysis-unit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:16px;align-items:stretch}.fees-analysis-frame{height:100%;min-height:92mm;border:1px solid var(--print-border);border-radius:8px;background:#fff;padding:10px;overflow:hidden;display:flex;flex-direction:column}.fees-analysis-unit .report-section{margin:0;height:100%;display:flex;flex-direction:column}.fees-analysis-table-frame .report-section table{margin-top:0}.fees-analysis-chart-frame{align-items:center;justify-content:center}.fees-analysis-chart{display:block;width:100%;height:100%;min-height:0;object-fit:contain}.fees-count-note{font-size:9.5px;color:#607080;margin:6px 0 0}.kpi-note{display:block;color:#607080;font-size:8.5px;margin-top:3px}.fees-print-page table{font-size:8pt}.fees-print-page th,.fees-print-page td{padding:1.7mm 1.8mm}.fees-page-title+.report-section{margin-top:0}
                         .review-block{margin:14px 0;break-inside:avoid}.review-block h2,.fees-print-page__content>h2{font-size:17px;color:#0b4165;margin:0 0 10px;padding-bottom:5px;border-bottom:1px solid #c8d7e2}.review-grid,.progress-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}.review-frame{min-width:0;border:1px solid #cbd5df;border-radius:7px;padding:8px;margin:0}.review-picture{display:grid;place-items:center}.review-frame img{display:block;width:100%;height:auto;max-height:67mm;object-fit:contain}.review-frame table{margin:0;width:100%;font-size:10px}.print-content .review-frame td,.print-content .review-frame th{padding:4px}.review-frame figcaption,.review-frame small{display:block;margin-bottom:6px}.progress-top{grid-template-columns:2fr 1fr;margin:16px 0}.progress-cards{display:grid;gap:6px}.progress-cards strong{display:block;font-size:19px;color:#0b476a}.sector-status{padding:10px 2px;border-bottom:1px solid #dbe5ed}.sector-status header{display:flex;justify-content:space-between}.sector-track{display:flex;height:13px;border-radius:4px;overflow:hidden;margin:5px 0}.fees-print-page .past-debt-section{margin:8px 0 12px}.fees-print-page .past-debt-summary{display:flex;gap:8px;margin:0}.fees-print-page .past-debt-card{flex:1;padding:7px 9px}.fees-print-page .past-debt-card span,.fees-print-page .past-debt-card strong,.fees-print-page .past-debt-card small{display:block}.fees-print-page .past-debt-section__title{font-size:14px;color:#0b4165;margin:0 0 5px}.review-sector .review-grid{grid-template-columns:1.35fr 1fr}
-                        @page{size:A4 portrait;margin:0}
+                        @page{size:A4 portrait}
                         .forecast-print .progress-top{margin:6px 0;gap:8px}.forecast-print .review-grid{gap:8px}.forecast-print .review-frame{padding:4px}.forecast-print .review-frame img{max-height:36mm}.forecast-print .review-frame figcaption{font-size:10px;margin:0}.forecast-print .progress-cards{gap:4px}.forecast-print .kpi-card{padding:4px 8px}.forecast-print .kpi-card span{font-size:11px}.forecast-print .kpi-card strong{font-size:16px}.mr-strip-key{display:block;font:9px/1.3 Arial;color:#40576b}.fees-print-page .forecast-days{width:100%;border-collapse:collapse;margin:3px 0}.fees-print-page .forecast-days td,.fees-print-page .forecast-days th{padding:2px 5px;text-align:right;font-size:10px}.forecast-days .day-total{background:#edf3f7;font-weight:bold}
                     </style>
                 </head><body>${reportPages}<script>window.addEventListener('load',function(){window.focus();setTimeout(function(){window.print()},500)});<\/script></body></html>`);
@@ -9579,7 +9598,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
             const win = window.open('', '_blank');
             if (!win) { alert('פתיחת חלון ההדפסה נחסמה.'); return; }
             const title = 'דוח העברות שטרם הותאמו';
-            win.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${title}</title>${getClientDocumentPrintStyles()}<style>@page{size:A4 landscape;margin:0}body,.document-page,.unmatched-print-table,.unmatched-print-table *{font-family:Arial,Helvetica,sans-serif!important;font-style:normal;letter-spacing:normal;font-synthesis:none}.unmatched-print-note{margin:0 0 9px;color:var(--print-muted);font-size:8pt}.unmatched-print-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.unmatched-print-summary div{padding:8px 10px;border:1px solid #cad8e3;border-radius:7px;background:#f5f9fc}.unmatched-print-summary span{display:block;color:#64788b;font-size:7.5pt;font-weight:700}.unmatched-print-summary strong{display:block;margin-top:2px;color:#153f62;font-size:13pt}.unmatched-print-table{font-size:7.8pt;border-collapse:collapse}.unmatched-print-table th,.unmatched-print-table td{padding:4px 6px;border-color:#d6e0e8}.unmatched-print-table th{background:#edf3f7;color:#425d73;font-weight:700}.unmatched-print-table thead{display:table-header-group}.unmatched-print-table tfoot{display:table-row-group!important}.client-summary-row{background:#e6f1f9;font-weight:700;break-after:avoid;page-break-after:avoid;box-shadow:inset -3px 0 #0b67b5}.print-client-name{font-size:8.4pt;font-weight:700;color:#083f6d}.print-count-badge{display:inline-block;min-width:18px;padding:1px 5px;border:1px solid #b6ccdc;border-radius:10px;background:#fff;color:#075a9e}.transfer-detail-row:nth-child(even) td{background:#fbfcfd}.transfer-detail-row td{color:#34495e}.transfer-detail-row td:nth-child(2){padding-inline-start:16px;color:#174f7b;font-weight:700}</style></head><body>
+            win.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${title}</title>${getClientDocumentPrintStyles()}<style>@page{size:A4 landscape}body,.document-page,.unmatched-print-table,.unmatched-print-table *{font-family:Arial,Helvetica,sans-serif!important;font-style:normal;letter-spacing:normal;font-synthesis:none}.unmatched-print-note{margin:0 0 9px;color:var(--print-muted);font-size:8pt}.unmatched-print-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.unmatched-print-summary div{padding:8px 10px;border:1px solid #cad8e3;border-radius:7px;background:#f5f9fc}.unmatched-print-summary span{display:block;color:#64788b;font-size:7.5pt;font-weight:700}.unmatched-print-summary strong{display:block;margin-top:2px;color:#153f62;font-size:13pt}.unmatched-print-table{font-size:7.8pt;border-collapse:collapse}.unmatched-print-table th,.unmatched-print-table td{padding:4px 6px;border-color:#d6e0e8}.unmatched-print-table th{background:#edf3f7;color:#425d73;font-weight:700}.unmatched-print-table thead{display:table-header-group}.unmatched-print-table tfoot{display:table-row-group!important}.client-summary-row{background:#e6f1f9;font-weight:700;break-after:avoid;page-break-after:avoid;box-shadow:inset -3px 0 #0b67b5}.print-client-name{font-size:8.4pt;font-weight:700;color:#083f6d}.print-count-badge{display:inline-block;min-width:18px;padding:1px 5px;border:1px solid #b6ccdc;border-radius:10px;background:#fff;color:#075a9e}.transfer-detail-row:nth-child(even) td{background:#fbfcfd}.transfer-detail-row td{color:#34495e}.transfer-detail-row td:nth-child(2){padding-inline-start:16px;color:#174f7b;font-weight:700}</style></head><body>
                 ${getClientDocumentPageStart(title)}<h1 class="document-title">${title}</h1><p class="unmatched-print-note">סינון: ${escapeHtml(filterLabel)}. הסכומים מוצגים לאחר היפוך הסימן בקובץ המקור. דוח זה אינפורמטיבי ואינו משפיע על מדדי המערכת.</p>
                 <div class="unmatched-print-summary"><div><span>לקוחות בדוח</span><strong>${clients.length.toLocaleString('he-IL')}</strong></div><div><span>מספר העברות</span><strong>${totalCount.toLocaleString('he-IL')}</strong></div><div><span>סכום העברות נטו</span><strong>${formatCurrency(totalAmount)}</strong></div></div>
                 <table class="unmatched-print-table"><thead><tr><th>קוד מרכבה</th><th>לקוח / מספר העברה</th><th>מספר העברות</th><th>תאריך תשלום</th><th>פרטי העברה</th><th>סכום</th></tr></thead><tbody>${tableRows}</tbody><tfoot><tr style="font-weight:700;background:#e9eef3"><td colspan="2">סה״כ</td><td style="text-align:center">${totalCount.toLocaleString('he-IL')}</td><td colspan="2"></td><td style="direction:ltr;text-align:right">${formatCurrency(totalAmount)}</td></tr></tfoot></table>${getClientDocumentPageEnd()}
@@ -9883,7 +9902,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 const cards=Array.from(mrEl('summary').children,card=>'<div class="kpi-card"><div class="kpi-title">'+escapeHtml(card.firstElementChild.textContent)+'</div><div class="kpi-value">'+escapeHtml(card.lastElementChild.textContent)+'</div></div>').join('');
                 const plots=mr.charts.length?'<div class="mr-print-plots">'+mr.charts.map(mrPrintPlot).join('')+'</div>':'';
                 const detail=graphsOnly?'':currentScreen==='forecast'&&mr.dayView?'<h3>סיכום לפי יום</h3>'+forecastDaysTable(sortedForecastDays(m.rows),false,groupReportDays(m.rows)):'<h3>פירוט חשבוניות'+(mr.focus?' לעמודה '+mrLabel(mr.focus):'')+'</h3>'+mrTable(m.details,true)+mrDetailTotal(m.details);
-                const css='<style>@page{size:A4 landscape;margin:0}.mr-print-plots{display:flex;gap:8px;break-inside:avoid}.mr-print-plots figure{flex:1;min-width:0;margin:0;border:1px solid var(--print-border);border-radius:6px;padding:8px}.mr-print-plots figcaption{font-size:11px;font-weight:700}.mr-print-plots img{display:block;width:100%;height:auto}.print-content .unmatched-report-table th,.print-content .unmatched-report-table td{padding:4px 6px}.mr-total{display:flex;gap:16px;align-items:center;padding:8px 12px;background:#eef3f7;border-top:2px solid #bdcddc;color:#183b57;break-inside:avoid}.mr-total b{margin-inline-start:auto}.mr-dd{white-space:nowrap;color:#165479;border:1px solid #aacae1;border-radius:4px;padding:1px 4px}</style>';
+                const css='<style>@page{size:A4 landscape}.mr-print-plots{display:flex;gap:8px;break-inside:avoid}.mr-print-plots figure{flex:1;min-width:0;margin:0;border:1px solid var(--print-border);border-radius:6px;padding:8px}.mr-print-plots figcaption{font-size:11px;font-weight:700}.mr-print-plots img{display:block;width:100%;height:auto}.print-content .unmatched-report-table th,.print-content .unmatched-report-table td{padding:4px 6px}.mr-total{display:flex;gap:16px;align-items:center;padding:8px 12px;background:#eef3f7;border-top:2px solid #bdcddc;color:#183b57;break-inside:avoid}.mr-total b{margin-inline-start:auto}.mr-dd{white-space:nowrap;color:#165479;border:1px solid #aacae1;border-radius:4px;padding:1px 4px}</style>';
                 w.document.write('<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>'+title+'</title>'+getClientDocumentPrintStyles()+css+'</head><body>'+getClientDocumentPageStart(title)+'<h2 class="document-title">'+title+'</h2><p>'+filters+'</p><div class="kpis">'+cards+'</div>'+plots+detail+getClientDocumentPageEnd()+'</body></html>');w.document.close();
                 await Promise.all(Array.from(w.document.querySelectorAll('.mr-print-plots img'),im=>im.decode()));
                 await w.document.fonts.ready;
@@ -10355,10 +10374,10 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                     ${getClientDocumentPrintStyles()}
                     <style>
                         .print-query-subject{text-align:center;color:#0B3C5D;margin:8px 0 20px}.print-query-subject span{font-size:14px;color:#607080}
-                        .print-query-page{width:210mm;height:297mm;padding:10mm 17mm 8mm;display:flex;flex-direction:column;overflow:hidden;break-after:page;page-break-after:always}.print-query-page:last-child{break-after:auto;page-break-after:auto}.print-query-page__content{flex:1;min-height:0;padding-top:5mm}.print-query-page .print-header,.print-query-page .print-footer{flex:0 0 auto}.print-query-page .print-footer{margin-top:auto}
+                        .print-query-page{width:210mm;height:289mm;padding:10mm 17mm 0;display:flex;flex-direction:column;overflow:hidden;break-after:page;page-break-after:always}.print-query-page:last-child{break-after:auto;page-break-after:auto}.print-query-page__content{flex:1;min-height:0;padding-top:5mm}.print-query-page .print-header,.print-query-page .print-footer{flex:0 0 auto}.print-query-page .print-footer{margin-top:auto}
                         .print-query-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}.print-query-kpis>div{border:1px solid #d5dee6;border-radius:8px;padding:12px}.print-query-kpis span{display:block;color:#607080;font-size:11px}.print-query-kpis strong{display:block;color:#0B3C5D;font-size:22px;margin-top:5px}
                         .query-panel,.query-year-block{border:1px solid #d5dee6;border-radius:8px;padding:12px;margin:0 0 14px;break-inside:avoid;page-break-inside:avoid}.query-panel h3,.query-year-block h3{color:#0B3C5D;margin:0 0 10px}.query-year-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.query-year-kpi{border:1px solid #d5dee6;border-radius:7px;padding:8px}.query-year-kpi span{display:block;color:#607080;font-size:9px;font-weight:bold}.query-year-kpi strong{display:block;color:#0B3C5D;font-size:18px;margin-top:3px}.query-grid{display:block}.query-table-wrap{width:100%}.query-table{width:100%;border-collapse:collapse;font-size:10px}.query-table th,.query-table td{border-bottom:1px solid #e8edf1;padding:5px 7px;text-align:right}.query-table th{background:#f5f7f9}.query-table tfoot td{font-weight:bold;background:#edf6fb}.query-peak-row td{background:#fff7e6}.query-chart{width:100%;min-height:190px;display:block;margin-top:12px}.query-chart img{display:block;width:100%!important;height:auto!important;max-height:215px!important;object-fit:contain}
-                        @page{size:A4 portrait;margin:0}
+                        @page{size:A4 portrait}
                         @media print{
                             .query-panel,.query-year-block{margin:0;break-inside:avoid;page-break-inside:avoid}
                         }
