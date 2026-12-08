@@ -2098,7 +2098,7 @@
                     <div><strong>ניהול הכנסות וגבייה</strong><div class="control-label" style="margin-top:4px;">משרד התחבורה והבטיחות בדרכים</div></div>
                 </div>
                 <div class="about-copy">
-                    <p><strong>גרסת מערכת: 1.8.39 · 8 בדצמבר 2026</strong> · BETA</p>
+                    <p><strong>גרסת מערכת: 1.8.40 · 8 בדצמבר 2026</strong> · BETA</p>
                     <p>מערכת זו נמצאת בגרסת בטא. ייתכנו טעויות, תקלות או תוצאות לא מדויקות. מומלץ לבדוק מידע מהותי לפני הסתמכות עליו.</p>
                     <p>המערכת תוכננה ופותחה על ידי אביב מצא, בסיוע כלי בינה מלאכותית.</p>
                     <p>© 2026 אביב מצא</p>
@@ -8544,7 +8544,10 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 try{return '<figure class="review-frame"><figcaption>'+titles[i]+'</figcaption><img src="'+chart.toBase64Image()+'" alt="'+titles[i]+'">'+chartStripLegend(config)+'</figure>'}finally{chart.destroy()}
             });
             const cards=[['סכום שהותאם','₪'+mrMoney(m.total)],['סה״כ חשבוניות שהותאמו',new Set(m.rows.map(r=>r.id)).size],['סה״כ לקוחות ששילמו',new Set(m.rows.map(r=>r.cells[2])).size]];
-            return heading+'<div class="progress-top">'+plots[0]+'<div class="progress-cards">'+cards.map(([l,v])=>'<div class="kpi-card"><span>'+l+'</span><strong>'+v+'</strong></div>').join('')+'</div></div><div class="review-grid">'+plots.slice(1).join('')+'</div>';
+            return heading+overviewPlotsWithCards(plots,cards);
+        }
+        function overviewPlotsWithCards(plots,cards){
+            return '<div class="progress-top">'+plots[0]+'<div class="progress-cards">'+cards.map(([l,v])=>'<div class="kpi-card"><span>'+l+'</span><strong>'+v+'</strong></div>').join('')+'</div></div><div class="review-grid">'+plots.slice(1).join('')+'</div>';
         }
         function reviewForecast(activity,now=new Date(),configs=null){
             const from=formatLocalIsoDate(now), source=openInvoiceDateRows('forecast',now).rows.filter(r=>r.activity===activity);
@@ -8557,15 +8560,17 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 const caption=dateReportText.forecast.charts[i];let plot;
                 if(configs){configs.push(config);plot='<div class="overview-canvas"><canvas aria-label="'+caption+'"></canvas></div>'}
                 else{
-                    const canvas=document.createElement('canvas');canvas.width=i?440:860;canvas.height=i?175:190;
+                    const canvas=document.createElement('canvas');canvas.width=i?440:550;canvas.height=i?175:220;
                     Object.assign(config.options,{responsive:false,animation:false,devicePixelRatio:2,events:[]});
                     const chart=new Chart(canvas,config);
                     try{plot='<img src="'+chart.toBase64Image()+'" alt="'+caption+'">'}finally{chart.destroy()}
                 }
                 return '<figure class="review-frame"><figcaption>'+caption+'</figcaption>'+plot+chartStripLegend(config)+'</figure>';
-            }).join('');
-            const figures='<div class="forecast-grid">'+plots+'</div>', sub='<h3>סיכום לפי יום</h3>';
-            if(configs)return [head+figures+sub+forecastDaysTable(days,false,days)];
+            });
+            const sub='<h3>סיכום לפי יום</h3>';
+            if(configs)return [head+'<div class="forecast-grid">'+plots.join('')+'</div>'+sub+forecastDaysTable(days,false,days)];
+            const cards=[['סכום צפוי לגבייה','₪'+mrMoney(model.total)],['חשבוניות צפויות לתשלום',new Set(model.rows.map(r=>r.id)).size],['לקוחות הצפויים לשלם',new Set(model.rows.map(r=>r.cells[2])).size]];
+            const figures='<div class="forecast-print">'+overviewPlotsWithCards(plots,cards)+'</div>';
             // Fixed A4 shells: continue long tables, with the grand total only at their end.
             const pages=[];for(let pos=0;pos<days.length;){
                 const first=pos===0, slice=days.slice(pos,pos+(first?21:40));pos+=slice.length;
@@ -8616,7 +8621,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                         .fees-page-title,.fees-analysis-title{color:#0B3C5D;font-size:20px;margin:0 0 18px;padding-bottom:8px;border-bottom:2px solid #d6e0e8}.fees-analysis-unit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:16px;align-items:stretch}.fees-analysis-frame{height:100%;min-height:92mm;border:1px solid var(--print-border);border-radius:8px;background:#fff;padding:10px;overflow:hidden;display:flex;flex-direction:column}.fees-analysis-unit .report-section{margin:0;height:100%;display:flex;flex-direction:column}.fees-analysis-table-frame .report-section table{margin-top:0}.fees-analysis-chart-frame{align-items:center;justify-content:center}.fees-analysis-chart{display:block;width:100%;height:100%;min-height:0;object-fit:contain}.fees-count-note{font-size:9.5px;color:#607080;margin:6px 0 0}.kpi-note{display:block;color:#607080;font-size:8.5px;margin-top:3px}.fees-print-page table{font-size:8pt}.fees-print-page th,.fees-print-page td{padding:1.7mm 1.8mm}.fees-page-title+.report-section{margin-top:0}
                         .review-block{margin:14px 0;break-inside:avoid}.review-block h2,.fees-print-page__content>h2{font-size:17px;color:#0b4165;margin:0 0 10px;padding-bottom:5px;border-bottom:1px solid #c8d7e2}.review-grid,.progress-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}.review-frame{min-width:0;border:1px solid #cbd5df;border-radius:7px;padding:8px;margin:0}.review-picture{display:grid;place-items:center}.review-frame img{display:block;width:100%;height:auto;max-height:67mm;object-fit:contain}.review-frame table{margin:0;width:100%;font-size:10px}.print-content .review-frame td,.print-content .review-frame th{padding:4px}.review-frame figcaption,.review-frame small{display:block;margin-bottom:6px}.progress-top{grid-template-columns:2fr 1fr;margin:16px 0}.progress-cards{display:grid;gap:6px}.progress-cards strong{display:block;font-size:19px;color:#0b476a}.sector-status{padding:10px 2px;border-bottom:1px solid #dbe5ed}.sector-status header{display:flex;justify-content:space-between}.sector-track{display:flex;height:13px;border-radius:4px;overflow:hidden;margin:5px 0}.fees-print-page .past-debt-section{margin:8px 0 12px}.fees-print-page .past-debt-summary{display:flex;gap:8px;margin:0}.fees-print-page .past-debt-card{flex:1;padding:7px 9px}.fees-print-page .past-debt-card span,.fees-print-page .past-debt-card strong,.fees-print-page .past-debt-card small{display:block}.fees-print-page .past-debt-section__title{font-size:14px;color:#0b4165;margin:0 0 5px}.review-sector .review-grid{grid-template-columns:1.35fr 1fr}
                         @page{size:A4 portrait;margin:0}
-                        .forecast-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.forecast-grid figure:first-child{grid-column:1/-1}.forecast-grid .review-frame{padding:4px}.forecast-grid img{width:100%;max-height:34mm;object-fit:contain}.forecast-grid figcaption{font-size:10px;margin:0}.mr-strip-key{display:block;font:9px/1.3 Arial;color:#40576b}.fees-print-page .forecast-days{width:100%;border-collapse:collapse;margin:3px 0}.fees-print-page .forecast-days td,.fees-print-page .forecast-days th{padding:2px 5px;text-align:right;font-size:10px}.forecast-days .day-total{background:#edf3f7;font-weight:bold}
+                        .forecast-print .progress-top{margin:6px 0;gap:8px}.forecast-print .review-grid{gap:8px}.forecast-print .review-frame{padding:4px}.forecast-print .review-frame img{max-height:36mm}.forecast-print .review-frame figcaption{font-size:10px;margin:0}.forecast-print .progress-cards{gap:4px}.forecast-print .kpi-card{padding:4px 8px}.forecast-print .kpi-card span{font-size:11px}.forecast-print .kpi-card strong{font-size:16px}.mr-strip-key{display:block;font:9px/1.3 Arial;color:#40576b}.fees-print-page .forecast-days{width:100%;border-collapse:collapse;margin:3px 0}.fees-print-page .forecast-days td,.fees-print-page .forecast-days th{padding:2px 5px;text-align:right;font-size:10px}.forecast-days .day-total{background:#edf3f7;font-weight:bold}
                     </style>
                 </head><body>${reportPages}<script>window.addEventListener('load',function(){window.focus();setTimeout(function(){window.print()},500)});<\/script></body></html>`);
             win.document.close();
@@ -9806,8 +9811,10 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 },
                 afterDraw(chart){
                     const {ctx,chartArea,scales}=chart,y=chartArea.bottom+7;
-                    ctx.save();ctx.fillStyle=kind==='arrears'?'#903d35':'#185575';
+                    const bars=chart.getDatasetMeta(0).data;
+                    ctx.save();
                     points.forEach((d,i)=>{if(!d)return;const x=scales.x.getPixelForValue(i);
+                        ctx.fillStyle=bars[i].options.backgroundColor;
                         ctx.beginPath();if(d.hasDD){ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath()}else ctx.arc(x,y,3,0,2*Math.PI);ctx.fill()});
                     const d=chart.$hoverReportDay;
                     if(d){const lines=[mrLabel(d.date),'סכום: ₪'+mrMoney(d.amount),'חשבוניות: '+d.count,'מתוכן בהוראת קבע: ₪'+mrMoney(d.dd)];
@@ -9818,7 +9825,12 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 }};
         }
         function dayStripOf(config){return config.plugins?.find(p=>p.id==='reportDayStrip')}
-        function chartStripLegend(config){const strip=dayStripOf(config);return strip?'<small class="mr-strip-key">'+strip.name+' · ● ללא הוראת קבע · ◆ כולל הוראת קבע</small>':''}
+        function chartStripLegend(config){
+            const strip=dayStripOf(config);if(!strip)return '';
+            const fills=config.data.datasets[0].backgroundColor, color=Array.isArray(fills)?fills[0]:fills;
+            const mark=s=>'<span style="color:'+color+'">'+s+'</span>';
+            return '<small class="mr-strip-key">'+strip.name+' · '+mark('●')+' ללא הוראת קבע · '+mark('◆')+' כולל הוראת קבע</small>';
+        }
 
         function getChartDisplayTitle(chart) {
             const canvas = chart.canvas;
