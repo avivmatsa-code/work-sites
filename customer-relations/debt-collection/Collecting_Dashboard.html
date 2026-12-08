@@ -2097,7 +2097,7 @@
                     <div><strong>ניהול הכנסות וגבייה</strong><div class="control-label" style="margin-top:4px;">משרד התחבורה והבטיחות בדרכים</div></div>
                 </div>
                 <div class="about-copy">
-                    <p><strong>גרסת מערכת: 1.8.37 · 7 בדצמבר 2026</strong> · BETA</p>
+                    <p><strong>גרסת מערכת: 1.8.38 · 8 בדצמבר 2026</strong> · BETA</p>
                     <p>מערכת זו נמצאת בגרסת בטא. ייתכנו טעויות, תקלות או תוצאות לא מדויקות. מומלץ לבדוק מידע מהותי לפני הסתמכות עליו.</p>
                     <p>המערכת תוכננה ופותחה על ידי אביב מצא, בסיוע כלי בינה מלאכותית.</p>
                     <p>© 2026 אביב מצא</p>
@@ -2202,6 +2202,9 @@
             <button id="nav-debtor-finder" class="suite-nav__item" type="button" onclick="navigateToScreen('debtor-finder')" disabled>
                 <i class="fa-solid fa-user-clock" aria-hidden="true"></i><span>איתור חייבים לטיפול</span>
             </button>
+            <button id="nav-invoice-search" class="suite-nav__item" type="button" onclick="navigateToScreen('invoice-search')" disabled>
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>איתור חשבונית</span>
+            </button>
             <button id="nav-historical" class="suite-nav__item" type="button" onclick="navigateToScreen('historical')" disabled>
                 <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>חובות עבר שנגבו השנה</span>
             </button>
@@ -2219,6 +2222,8 @@
                 <i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>דוח מאוחד הכנסות וגבייה בשנה הנוכחית</span>
             </button>
             <button id="nav-matched" disabled class="suite-nav__item" type="button" onclick="navigateToScreen('matched')"><i class="fa-solid fa-calendar-check"></i><span>גבייה לפי תאריך התאמה</span></button>
+            <button id="nav-forecast" disabled class="suite-nav__item" type="button" onclick="navigateToScreen('forecast')"><i class="fa-solid fa-calendar-days"></i><span>צפי גבייה לפי תאריך</span></button>
+            <button id="nav-arrears" disabled class="suite-nav__item" type="button" onclick="navigateToScreen('arrears')"><i class="fa-solid fa-clock-rotate-left"></i><span>ניתוח חוב לפי תאריך</span></button>
             <button id="nav-unmatched-transfers" class="suite-nav__item" type="button" onclick="navigateToScreen('unmatched-transfers')" disabled>
                 <i class="fa-solid fa-money-bill-transfer" aria-hidden="true"></i><span>דוח העברות שטרם הותאמו</span>
             </button>
@@ -2228,9 +2233,6 @@
             <div class="suite-sidebar__section-label">כלים</div>
             <button id="nav-shortcuts" class="suite-nav__item" type="button" aria-haspopup="dialog" aria-controls="shortcuts-dialog" onclick="document.getElementById('shortcut-copy-status').textContent='';document.getElementById('token-shortcut-path').hidden=true;openUiDialog('shortcuts-dialog');closeSuiteMenu()">
                 <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i><span>קיצורי דרך</span>
-            </button>
-            <button id="nav-invoice-search" class="suite-nav__item" type="button" onclick="navigateToScreen('invoice-search')" disabled>
-                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>איתור חשבונית</span>
             </button>
             <button id="nav-admin" class="suite-nav__item" type="button" onclick="navigateToScreen('admin')">
                 <i class="fa-solid fa-comments" aria-hidden="true"></i><span>אדמין</span>
@@ -3815,6 +3817,7 @@
             'fees-management': 'fees-management-container',
             'direct-debit': 'direct-debit-container',
             matched: 'matched-container',
+            forecast: 'matched-container', arrears: 'matched-container',
             'unmatched-transfers': 'unmatched-transfers-container'
         };
 
@@ -3844,6 +3847,7 @@
             if (screen === 'queries' && !queriesReady) screen = 'sources';
             if (screen === 'unmatched-transfers' && unmatchedTransfersDb.length === 0) screen = 'sources';
             if (screen === 'invoice-search' && !(db.length || revenueDb.length || historicalRevenueDb.length || unmatchedTransfersDb.length)) screen = 'sources';
+            if ((screen==='forecast' || screen==='arrears') && !db.length) screen='sources';
             if(screen==='matched'&&!historicalRevenueDb.length)screen='sources';
             if (!SUITE_SCREENS[screen]) screen = 'sources';
 
@@ -3884,7 +3888,7 @@
                 renderFeesManagementReport();
             } else if (screen === 'direct-debit') {
                 renderDirectDebitReports();
-            } else if (screen === 'matched') {
+            } else if (['matched','forecast','arrears'].includes(screen)) {
                 showMatched();
             } else if (screen === 'unmatched-transfers') {
                 renderUnmatchedTransfersReport();
@@ -8518,8 +8522,8 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
             }).join('')+'</section>';
         }
         function reviewProgress(activity,now=new Date(),screenPlots=null){
-            const to=formatLocalIsoDate(now),from=to.slice(0,4)+'-01-01',month=now.getMonth();
-            const unit=month===0?'יום':month<3?'שבוע':'חודש';
+            const to=formatLocalIsoDate(now),from=to.slice(0,4)+'-01-01';
+            const unit=defaultProgressUnit(now);
             const m=mrModel({rows:mr.rows,activity,sector:'הכל',from,to,unit,sort:0,dir:1});
             const heading='<h2>התקדמות הגבייה לפי תאריך</h2><p>'+mrLabel(from)+' – '+mrLabel(to)+' · '+activity+' · עמודות לפי '+unit+'</p>';
             if(!m.rows.length)return heading+'<p>'+(!mr.rows?'לא נטען מקור חשבוניות שהותאמו.':'אין נתוני התאמות בחתך הדוח לתקופה זו.')+'</p>';
@@ -9121,6 +9125,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                         const code = String(r['לקוח']);
                         const name = String(r['שם חשבון'] || 'לקוח').trim();
                         const dueDate = parseExcelDate(r['מועד פרעון נטו'] || r['תאריך תשלום']);
+                        const missingDueDate = !String(r['מועד פרעון נטו'] || r['תאריך תשלום'] || '').trim();
                         const regDate = parseExcelDate(r['תאריך רישום'] || r['תאריך מסמך'] || r['תאריך תנועה'] || r['תאריך הזנה'] || r['תאריך ערך']);
                         const desc = r['טקסט'] || r['תיאור'] || r['תיאור השירות'] || '';
                         const counterAccount = String(r['שם חשבון נגדי'] || '').trim();
@@ -9130,7 +9135,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                             code, name,
                             doc: r['מספר מסמך'] || '-',
                             billingDocument: getBillingDocumentValue(r),
-                            dueDate,
+                            dueDate, missingDueDate,
                             regDate,
                             amount: parseFloat(String(r['סכום במטבע מסמך'] || 0).replace(/,/g, '')),
                             desc,
@@ -9550,6 +9555,47 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
         // Matching-date reporting is independent of legacy payment-date fallbacks.
         const mr = {rows:null, invalid:0, min:'', from:'', to:'', one:false, activity:'שירותי מידע', sector:'הכל', client:'', clientCode:'', unit:'יום', focus:'', sort:0, dir:-1, page:0, charts:[]};
         const mrCols=['תאריך התאמה','שם לקוח','קוד מרכבה','מספר מסמך חשבונאי','מסמך לחיוב','תאריך הפקה','תיאור','סכום (₪)'];
+        const dateReportText = {
+            matched:{title:'גבייה לפי תאריך התאמה',amount:'סכום שהותאם',charts:['סכום שהותאם בתקופה (₪)','סכום גבייה מצטברת (₪)','סה"כ חשבוניות שהותאמו במצטבר']},
+            forecast:{title:'צפי גבייה לפי תאריך',amount:'סכום צפוי לגבייה',charts:['צפי גבייה יומי (₪)','צפי גבייה מצטבר (₪)','חשבוניות צפויות במצטבר']},
+            arrears:{title:'ניתוח חוב לפי תאריך',amount:'יתרת חוב בפיגור',charts:['סכום החוב בתקופה (₪)','חוב מצטבר (₪)','חשבוניות בפיגור במצטבר']}
+        };
+        const dateReportStates = {matched:mr, forecast:{...mr,charts:[]}, arrears:{...mr,charts:[]}};
+        const activeDateReport = () => dateReportStates[currentScreen] || mr;
+        const reportCopy = () => dateReportText[currentScreen] || dateReportText.matched;
+        function defaultProgressUnit(date){ return date.getMonth()===0?'יום':date.getMonth()<3?'שבוע':'חודש'; }
+        function openInvoiceDateRows(kind, reference=new Date(), source=getEffectiveOpenInvoiceRows(reference)){
+            const today=formatLocalIsoDate(reference), rows=[]; let invalid=0;
+            for(const r of source){
+                const due=mrDate(r.dueDate);
+                const effective=r.isDirectDebit?mrDate(getDirectDebitCollectionDate(r.dueDate)):due;
+                if(!due||!effective||r.missingDueDate||!Number.isFinite(r.amount)){invalid++;continue}
+                if((effective<today)!==(kind==='arrears'))continue;
+                const code=String(r.code ?? ''), cells=[effective,r.name,code,r.doc||'',r.billingDocument||'',mrDate(r.regDate),r.desc||'',Math.round(r.amount*100),due];
+                rows.push({cells,id:getInvoiceIdentityKeys(r)[0]||'row:'+rows.length,directDebit:r.isDirectDebit,sector:r.sector,activity:r.isFee?sharedActivities.fees:sharedActivities.info});
+            }
+            return {rows,invalid};
+        }
+        function prepareOpenDateReport(kind,reference=new Date()){
+            const state=dateReportStates[kind], today=formatLocalIsoDate(reference);
+            const {rows,invalid}=openInvoiceDateRows(kind,reference);
+            const dates=rows.map(r=>r.cells[0]).sort(), min=dates[0]||'', max=dates.at(-1)||'';
+            const reset=!state.customRange || state.today!==today || state.from<min || state.to>max;
+            Object.assign(state,{rows,invalid,min,max,today,focus:'',page:0,directory:new Map(rows.map(r=>[r.cells[2],r.cells[1]]))});
+            if(!state.directory.has(state.clientCode))state.client=state.clientCode='';
+            if(kind==='forecast'){Object.assign(state,{from:today,to:max,one:false,unit:'יום',sort:state.ready?state.sort:0,dir:state.ready?state.dir:1});}
+            else if(reset){
+                const start=today.slice(0,4)+'-01-01';
+                Object.assign(state,{from:min>start?min:start,to:max,one:false,customRange:false,noYearRows:!!max&&max<start});
+                if(!state.customUnit || state.defaultYear!==today.slice(0,4))state.unit=defaultProgressUnit(reference);
+                state.defaultYear=today.slice(0,4);
+            }
+            state.ready=true;
+        }
+        function mrAllArrearsDates(){const s=dateReportStates.arrears;Object.assign(s,{from:s.min,to:s.max,noYearRows:false,customRange:true,one:false,focus:'',page:0});mrFilters();mrRender()}
+        function mrPage(delta){const s=activeDateReport();s.page+=delta;mrDetail(mrModel())}
+        function mrClearFocus(){const s=activeDateReport();s.focus='';s.page=0;mrRender()}
+
         const mrEl=id=>document.getElementById('mr-'+id);
         const mrIso=d=>d.toISOString().slice(0,10);
         const mrDay=s=>new Date(s+'T00:00:00Z');
@@ -9582,7 +9628,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
             mr.one=false;mr.unit='יום';mr.client=mr.clientCode='';mr.directory=new Map(mr.rows.map(r=>[r.cells[2],r.cells[1]]));
         }
         function mrBucket(s,unit=mr.unit){if(unit==='חודש')return s.slice(0,7)+'-01';if(unit==='שבוע'){const d=mrDay(s);d.setUTCDate(d.getUTCDate()-d.getUTCDay());return mrIso(d)}return s}
-        function mrModel(state=mr){
+        function mrModel(state=activeDateReport()){
             const rows=(state.rows||[]).filter(({cells:c,activity,sector})=>c[0]>=state.from&&c[0]<=state.to&&(state.activity==='הכל'||activity===state.activity)&&(state.sector==='הכל'||sector===state.sector)&&(!state.clientCode||c[2]===state.clientCode));
             const daily=new Map(), buckets=new Map();let total=0;
             for(let d=mrDay(state.from);mrIso(d)<=state.to;d.setUTCDate(d.getUTCDate()+1)){const day=mrIso(d);daily.set(day,0);buckets.set(mrBucket(day,state.unit),0)}
@@ -9592,14 +9638,17 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
             return {rows,total,details,daily,buckets};
         }
         function mrFilters(){
+            const mr=activeDateReport(), forecast=currentScreen==='forecast', arrears=currentScreen==='arrears';
             const wrap=mrEl('controls');
             const select=(key,label,opts,active)=>'<label class="workspace-control control-label">'+label+'<select data-key="'+key+'">'+opts.map(v=>'<option '+(v===active?'selected':'')+'>'+escapeHtml(v)+'</option>').join('')+'</select></label>';
             const groups=[['activity','תחום פעילות',['שירותי מידע','אגרות העברת בעלות','הכל']],['sector','סקטור',['הכל','משרדי ממשלה','רשויות וחברות ממשלתיות','רשויות מקומיות','לקוחות פרטיים']]];
             mrEl('primary').innerHTML=groups.map(([key,label,opts])=>'<div class="workspace-control"><span class="control-label">'+label+'</span><div class="segmented-control" role="group" aria-label="'+label+'">'+opts.map(v=>'<button type="button" data-key="'+key+'" data-value="'+v+'" aria-pressed="'+(mr[key]===v)+'" class="'+(mr[key]===v?'active-filter':'')+'">'+(key==='sector'&&v==='הכל'?'כל הסקטורים':v)+'</button>').join('')+'</div></div>').join('');
-            mrEl('primary').onclick=ev=>{const btn=ev.target.closest('button');if(btn){mr[btn.dataset.key]=btn.dataset.value;mr.page=0;mr.focus='';mrFilters();mrRender()}};
-            mrEl('unit').value=mr.unit;mrEl('unit').onchange=ev=>{mr.unit=ev.target.value;mr.focus='';mr.page=0;mrRender()};
-            const dateField=k=>'<div class="workspace-control"><label class="control-label" for="mr-date-'+k+'">'+(k==='to'?'עד תאריך':mr.one?'תאריך':'מתאריך')+'</label><div class="mr-date-box"><input id="mr-date-'+k+'" type="text" dir="ltr" placeholder="dd/mm/yyyy" maxlength="10" data-key="'+k+'" value="'+(mr[k]?mrLabel(mr[k]):'')+'"><label class="mr-calendar" title="בחירה מלוח שנה"><i class="fa-solid fa-calendar-days"></i><input aria-label="בחירה מלוח שנה" type="date" data-key="'+k+'" min="'+(k==='to'?mr.from:mr.min)+'" '+(k==='from'&&!mr.one?'max="'+mr.to+'"':'')+' value="'+mr[k]+'"></label></div></div>';
-            wrap.innerHTML=select('mode','תקופה',['טווח תאריכים','יום בודד'],mr.one?'יום בודד':'טווח תאריכים')+['from',...(mr.one?[]:['to'])].map(dateField).join('')+'<div class="workspace-control" style="position:relative"><label class="control-label" for="mr-client">איתור לקוח</label><div style="display:flex;gap:4px"><input id="mr-client" type="search" autocomplete="off" placeholder="הקלד שם לקוח או מספר במרכבה"><button type="button" class="button-secondary" id="mr-clear">ניקוי</button></div><div class="query-suggestions hidden" id="mr-suggest"></div></div>';
+            mrEl('primary').onclick=ev=>{const btn=ev.target.closest('button');if(btn){dateReportStates.matched[btn.dataset.key]=mr[btn.dataset.key]=btn.dataset.value;mr.page=0;mr.focus='';mrFilters();mrRender()}};
+            mrEl('unit').parentElement.hidden=forecast;
+            mrEl('unit').value=mr.unit;mrEl('unit').onchange=ev=>{if(forecast)return;mr.unit=ev.target.value;mr.customUnit=true;mr.focus='';mr.page=0;mrRender()};
+            const dateField=k=>'<div class="workspace-control"><label class="control-label" for="mr-date-'+k+'">'+(k==='to'?'עד תאריך':mr.one?'תאריך':'מתאריך')+'</label><div class="mr-date-box"><input id="mr-date-'+k+'" type="text" dir="ltr" placeholder="dd/mm/yyyy" maxlength="10" data-key="'+k+'" value="'+(mr[k]?mrLabel(mr[k]):'')+'"><label class="mr-calendar" title="בחירה מלוח שנה"><i class="fa-solid fa-calendar-days"></i><input aria-label="בחירה מלוח שנה" type="date" data-key="'+k+'" min="'+(k==='to'?mr.from:mr.min)+'" '+((k==='from'&&!mr.one?mr.to:mr.max)?'max="'+(k==='from'&&!mr.one?mr.to:mr.max)+'"':'')+' value="'+mr[k]+'"></label></div></div>';
+            const dateControls=forecast?'<div class="workspace-control"><span class="control-label">תקופת הצפי</span><strong>'+(mr.max?mrLabel(mr.from)+' – '+mrLabel(mr.to):'אין חשבוניות צפויות')+'</strong></div>':arrears&&mr.noYearRows?'<button type="button" class="button-secondary" onclick="mrAllArrearsDates()">הצג את תקופת החוב הזמינה</button>':select('mode','תקופה',['טווח תאריכים','יום בודד'],mr.one?'יום בודד':'טווח תאריכים')+['from',...(mr.one?[]:['to'])].map(dateField).join('');
+            wrap.innerHTML=dateControls+'<div class="workspace-control" style="position:relative"><label class="control-label" for="mr-client">איתור לקוח</label><div style="display:flex;gap:4px"><input id="mr-client" type="search" autocomplete="off" placeholder="הקלד שם לקוח או מספר במרכבה"><button type="button" class="button-secondary" id="mr-clear">ניקוי</button></div><div class="query-suggestions hidden" id="mr-suggest"></div></div>';
             const input=mrEl('client'),list=mrEl('suggest');input.value=mr.client;
             const choose=code=>{mr.clientCode=code;mr.client=code?mr.directory.get(code)+' · '+code:'';input.value=mr.client;list.classList.add('hidden');mr.page=0;mr.focus='';mrRender()};
             mrEl('clear').onclick=()=>{choose('');input.focus()};
@@ -9610,40 +9659,61 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
             wrap.querySelectorAll('select,input,button').forEach(el=>el.disabled=!mr.min);
             wrap.querySelectorAll('input[type=date]').forEach(el=>el.onclick=()=>{try{el.showPicker?.()}catch{}});
             wrap.onchange=e=>{const k=e.target.dataset.key,v=(k==='from'||k==='to')?mrDate(e.target.value):e.target.value;if(!k)return;
-              if(k==='from'||k==='to'){if(!mrDate(v)||v<mr.min||(!mr.one&&(k==='to'?v<mr.from:v>mr.to))){mrFilters();alert('יש לבחור תאריכים בסדר עולה, החל מ־'+mrLabel(mr.min));return}mr[k]=v;if(mr.one)mr.to=v}
+              if(k==='from'||k==='to'){if(!mrDate(v)||v<mr.min||(mr.max&&v>mr.max)||(!mr.one&&(k==='to'?v<mr.from:v>mr.to))){mrFilters();alert('יש לבחור תאריכים בסדר עולה, החל מ־'+mrLabel(mr.min)+(mr.max?' ועד '+mrLabel(mr.max):''));return}mr[k]=v;if(mr.one)mr.to=v}
               else if(k==='mode'){mr.one=v==='יום בודד';if(mr.one)mr.from=mr.to}else mr[k]=v;
+              if(arrears)mr.customRange=true;
               mr.focus='';mr.page=0;mrFilters();mrRender()};
         }
+        let reportMidnightTimer;
         function showMatched(){
-            const host=document.getElementById('matched-container');if(!host.querySelector('header')){const h=document.querySelector('#unmatched-transfers-container header').cloneNode(true);h.querySelector('h1').textContent='גבייה לפי תאריך התאמה';host.prepend(h)}
+            const key=currentScreen, host=document.getElementById('matched-container');
+            if(!host.querySelector('header'))host.prepend(document.querySelector('#unmatched-transfers-container header').cloneNode(true));
+            host.querySelector('h1').textContent=reportCopy().title;
+            host.querySelectorAll('#mr-plots figcaption').forEach((el,i)=>el.textContent=reportCopy().charts[i]);
+            for(const state of Object.values(dateReportStates)){state.charts.forEach(c=>c.destroy());state.charts=[]}
+            clearTimeout(reportMidnightTimer);
+            if(key==='forecast'||key==='arrears'){
+                prepareOpenDateReport(key);
+                const state=activeDateReport();state.activity=mr.activity;state.sector=mr.sector;
+                const now=new Date(),next=new Date(now);next.setHours(24,0,0,0);
+                reportMidnightTimer=setTimeout(()=>{if(currentScreen===key)showMatched()},next-now+100);
+            }
             mrFilters();mrRender();
         }
         function mrTable(rows,print=false){
-            return '<table class="unmatched-report-table"><thead><tr>'+mrCols.map((l,i)=>'<th>'+(print?l:'<button onclick="mrSort('+i+')">'+l+(mr.sort===i?(mr.dir===1?' ▲':' ▼'):'')+'</button>')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(({cells,directDebit})=>'<tr>'+cells.map((v,i)=>'<td>'+(i===7?mrMoney(v):i===0||i===5?mrLabel(v):escapeHtml(String(v)))+(i===3&&directDebit?' <small class="mr-dd">הוראת קבע</small>':'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+            const mr=activeDateReport(), open=currentScreen==='forecast'||currentScreen==='arrears';
+            const cols=open?[currentScreen==='forecast'?'מועד גבייה צפוי':'מועד לשיוך החוב',...mrCols.slice(1),'מועד פירעון מקורי']:mrCols;
+            const order=open?[0,8,1,2,3,4,5,6,7]:[0,1,2,3,4,5,6,7];
+            return '<table class="unmatched-report-table"><thead><tr>'+order.map(i=>'<th>'+(print?cols[i]:'<button onclick="mrSort('+i+')">'+cols[i]+(mr.sort===i?(mr.dir===1?' ▲':' ▼'):'')+'</button>')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(({cells,directDebit})=>'<tr>'+order.map(i=>'<td>'+(i===7?mrMoney(cells[i]):[0,5,8].includes(i)?mrLabel(cells[i]):escapeHtml(String(cells[i])))+(i===3&&directDebit?' <small class="mr-dd">הוראת קבע</small>':'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
         }
-        function mrSort(i){mr.dir=mr.sort===i?-mr.dir:1;mr.sort=i;mr.page=0;mrDetail(mrModel())}
+        function mrSort(i){const mr=activeDateReport();mr.dir=mr.sort===i?-mr.dir:1;mr.sort=i;mr.page=0;mrDetail(mrModel())}
         function mrDetailTotal(details){return '<div class="mr-total"><strong>סה״כ לפירוט</strong><span>'+details.length.toLocaleString('he-IL')+' שורות</span><b>₪'+mrMoney(details.reduce((s,r)=>s+r.cells[7],0))+'</b></div>'}
         function mrDetail({details}){
+            const mr=activeDateReport();
             const pages=Math.max(1,Math.ceil(details.length/100));mr.page=Math.min(pages-1,Math.max(0,mr.page));
-            mrEl('detail').innerHTML='<div style="background:#eef5fb;border:1px solid #cadbea;border-radius:6px;padding:12px;margin:10px 0"><strong>מסנני הפירוט: </strong>'+[mrLabel(mr.from)+(mr.from===mr.to?'':' – '+mrLabel(mr.to)),'תחום פעילות: '+mr.activity,'סקטור: '+mr.sector,'לקוח: '+(mr.client||'הכול')].map(escapeHtml).join(' · ')+'<br><strong>מציג '+(details.length?mr.page*100+1:0)+'–'+Math.min(details.length,(mr.page+1)*100)+' מתוך '+details.length.toLocaleString('he-IL')+' שורות</strong> (עד 100 בעמוד)</div>'+(mr.focus?'פירוט לעמודה: '+mrLabel(mr.focus)+' <button class="button-secondary button-secondary--brand" onclick="mr.focus=\'\';mr.page=0;mrRender()">חזרה לכל התקופה</button>':'')+'<div style="overflow:auto">'+mrTable(details.slice(mr.page*100,mr.page*100+100))+'</div>'+mrDetailTotal(details)+(pages===1?'':'<nav class="mr-pager">'+(mr.page>0?'<button class="button-secondary" onclick="mr.page--;mrDetail(mrModel())">הקודם</button>':'')+'<span>עמוד '+(mr.page+1)+' מתוך '+pages+'</span>'+(mr.page+1<pages?'<button class="button-secondary" onclick="mr.page++;mrDetail(mrModel())">הבא</button>':'')+'</nav>');
+            mrEl('detail').innerHTML='<div style="background:#eef5fb;border:1px solid #cadbea;border-radius:6px;padding:12px;margin:10px 0"><strong>מסנני הפירוט: </strong>'+[mrLabel(mr.from)+(mr.from===mr.to?'':' – '+mrLabel(mr.to)),'תחום פעילות: '+mr.activity,'סקטור: '+mr.sector,'לקוח: '+(mr.client||'הכול')].map(escapeHtml).join(' · ')+'<br><strong>מציג '+(details.length?mr.page*100+1:0)+'–'+Math.min(details.length,(mr.page+1)*100)+' מתוך '+details.length.toLocaleString('he-IL')+' שורות</strong> (עד 100 בעמוד)</div>'+(mr.focus?'פירוט לעמודה: '+mrLabel(mr.focus)+' <button class="button-secondary button-secondary--brand" onclick="mrClearFocus()">חזרה לכל התקופה</button>':'')+'<div style="overflow:auto">'+mrTable(details.slice(mr.page*100,mr.page*100+100))+'</div>'+mrDetailTotal(details)+(pages===1?'':'<nav class="mr-pager">'+(mr.page>0?'<button class="button-secondary" onclick="mrPage(-1)">הקודם</button>':'')+'<span>עמוד '+(mr.page+1)+' מתוך '+pages+'</span>'+(mr.page+1<pages?'<button class="button-secondary" onclick="mrPage(1)">הבא</button>':'')+'</nav>');
         }
         function mrRender(){
+            const mr=activeDateReport(), open=currentScreen==='forecast'||currentScreen==='arrears', debt=currentScreen==='arrears';
             mr.charts.forEach(c=>c.destroy());mr.charts=[];mrEl('summary').innerHTML='';mrEl('detail').innerHTML='';mrEl('print').disabled=!mr.min;
-            const single=mr.one||mr.from===mr.to;mrEl('plots').style.display=mr.min&&!single?'grid':'none';mrEl('graphs').style.display=mr.min&&!single?'':'none';
-            const warning=mr.invalid?'לא נכללו '+mr.invalid+' שורות מקור ללא תאריך התאמה, מזהה או סכום תקינים. ':'';
-            mrEl('note').textContent=(mr.rows===null?'יש לטעון קובץ חשבוניות שהותאמו.':!mr.min?'אין רשומות התאמה תקינות בקובץ. ':'')+warning;if(!mr.min)return;
+            const single=currentScreen!=='forecast'&&(mr.one||mr.from===mr.to);mrEl('plots').style.display=mr.min&&!mr.noYearRows&&!single?'grid':'none';mrEl('graphs').style.display=mr.min&&!mr.noYearRows&&!single?'':'none';
+            const warning=mr.invalid?'לא נכללו '+mr.invalid+' שורות מקור ללא נתונים תקינים. ':'';
+            const description=open?(debt?'חובות פתוחים נכון ל־':'צפי לגבייה נכון ל־')+mrLabel(mr.today)+'. חשבוניות בהוראת קבע משויכות לתאריך הפעימה. ':'';
+            mrEl('note').textContent=description+(!mr.min?(open?(debt?'אין חובות בפיגור.':'אין חשבוניות פתוחות לתשלום מהיום ואילך.'):'אין רשומות התאמה תקינות בקובץ. '):'')+warning;
+            if(mr.noYearRows){mrEl('print').disabled=true;mrEl('note').textContent=description+'אין חובות מהשנה הנוכחית. ניתן לבחור להציג חובות משנים קודמות.';return}
+            if(!mr.min)return;
             const model=mrModel(),{rows,total,buckets,daily}=model;
-            mrEl('note').textContent=warning+(rows.length?(single?'':'לחיצה על עמודה תציג את החשבוניות המרכיבות אותה.'):'לא נמצאו התאמות בחתך שנבחר.');
-            mrEl('summary').innerHTML=[['סכום שהותאם','₪'+mrMoney(total)],['חשבוניות',new Set(rows.map(r=>r.id)).size],['לקוחות',new Set(rows.map(r=>r.cells[2])).size]].map(([l,v])=>'<div class="unmatched-report-summary__card"><span>'+l+'</span><strong>'+v+'</strong></div>').join('');
+            mrEl('note').textContent=description+warning+(rows.length?(single?'':'לחיצה על עמודה תציג את החשבוניות המרכיבות אותה.'):'לא נמצאו חשבוניות בחתך שנבחר.');
+            mrEl('summary').innerHTML=[[reportCopy().amount,'₪'+mrMoney(total)],['חשבוניות',new Set(rows.map(r=>r.id)).size],['לקוחות',new Set(rows.map(r=>r.cells[2])).size]].map(([l,v])=>'<div class="unmatched-report-summary__card"><span>'+l+'</span><strong>'+v+'</strong></div>').join('');
             mrDetail(model);if(single)return;
-            for(const [id,config] of matchedChartConfigs(model,mr.focus,key=>{mr.focus=key;mr.page=0;mrRender()}))mr.charts.push(new Chart(mrEl(id),config));
+            for(const [id,config] of matchedChartConfigs(model,mr.focus,key=>{mr.focus=key;mr.page=0;mrRender()},debt))mr.charts.push(new Chart(mrEl(id),config));
         }
-        function matchedChartConfigs({rows,buckets,daily},focus='',select=null){
+        function matchedChartConfigs({rows,buckets,daily},focus='',select=null,debt=false){
             const configs=[];
             const counts=new Map([...daily.keys()].map(k=>[k,0])),seen=new Set();for(const r of rows){if(!seen.has(r.id)){seen.add(r.id);counts.set(r.cells[0],counts.get(r.cells[0])+1)}}
             for(const [id,series] of [['bar',buckets],['line',daily],['count',counts]]){
               const keys=[...series.keys()], bar=id==='bar';let running=0;
-              configs.push([id,{type:bar?'bar':'line',data:{labels:keys.map(mrLabel),datasets:[{label:bar?'סכום בתקופה':id==='count'?'חשבוניות במצטבר':'סכום מצטבר',data:[...series.values()].map(v=>(bar?v:running+=v)/(id==='count'?1:100)),fill:!bar,pointRadius:keys.length===1?3:0,borderColor:bar?keys.map(k=>k===focus?'#00402f':'#06855c'):id==='count'?'#0966a4':'#046347',borderWidth:bar?keys.map(k=>k===focus?3:1):2,backgroundColor:bar?keys.map(k=>k===focus?'#00543c':'#119669'):id==='count'?'rgba(9,102,164,.18)':'rgba(6,140,94,.16)'}]},options:{animation:false,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8}},y:{beginAtZero:true}},onClick:(_,items)=>{if(bar&&items.length)select?.(keys[items[0].index])}}}]);
+              configs.push([id,{type:bar?'bar':'line',data:{labels:keys.map(mrLabel),datasets:[{label:bar?'סכום בתקופה':id==='count'?'חשבוניות במצטבר':'סכום מצטבר',data:[...series.values()].map(v=>(bar?v:running+=v)/(id==='count'?1:100)),fill:!bar,pointRadius:keys.length===1?3:0,borderColor:bar?keys.map(k=>k===focus?(debt?'#722a26':'#00402f'):(debt?'#ae3d36':'#06855c')):id==='count'?'#0966a4':debt?'#9b372f':'#046347',borderWidth:bar?keys.map(k=>k===focus?3:1):2,backgroundColor:bar?keys.map(k=>k===focus?(debt?'#8e332e':'#00543c'):(debt?'#cd584c':'#119669')):id==='count'?'rgba(9,102,164,.18)':debt?'rgba(180,65,52,.16)':'rgba(6,140,94,.16)'}]},options:{animation:false,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8}},y:{beginAtZero:true}},onClick:(_,items)=>{if(bar&&items.length)select?.(keys[items[0].index])}}}]);
             }
             return configs;
         }
@@ -9687,11 +9757,12 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
             } finally {plot.destroy()}
         }
         async function mrPrint(graphsOnly=false){
-            if(!mr.min||(graphsOnly&&!mr.charts.length))return;
+            const mr=activeDateReport();
+            if(!mr.min||mr.noYearRows||(graphsOnly&&!mr.charts.length))return;
             const m=mrModel();if(!graphsOnly&&m.details.length>=1000&&!confirm('הדוח כולל '+m.details.length+' שורות. להמשיך להדפסה?'))return;
             const w=window.open('','_blank');if(!w)return;
             try {
-                const title='גבייה לפי תאריך התאמה',filters=[mr.from===mr.to?mrLabel(mr.to):mrLabel(mr.from)+' – '+mrLabel(mr.to),mr.activity,mr.sector,mr.client||'כל הלקוחות',...(mr.charts.length?['עמודות לפי '+mr.unit]:[])].map(escapeHtml).join(' · ');
+                const title=reportCopy().title,filters=[...(mr.today?['נכון ל־'+mrLabel(mr.today),'הוראת קבע לפי מועד הפעימה']:[]),mr.from===mr.to?mrLabel(mr.to):mrLabel(mr.from)+' – '+mrLabel(mr.to),mr.activity,mr.sector,mr.client||'כל הלקוחות',...(mr.charts.length?['עמודות לפי '+mr.unit]:[])].map(escapeHtml).join(' · ');
                 const cards=Array.from(mrEl('summary').children,card=>'<div class="kpi-card"><div class="kpi-title">'+escapeHtml(card.firstElementChild.textContent)+'</div><div class="kpi-value">'+escapeHtml(card.lastElementChild.textContent)+'</div></div>').join('');
                 const plots=mr.charts.length?'<div class="mr-print-plots">'+mr.charts.map(mrPrintPlot).join('')+'</div>':'';
                 const detail=graphsOnly?'':'<h3>פירוט חשבוניות'+(mr.focus?' לעמודה '+mrLabel(mr.focus):'')+'</h3>'+mrTable(m.details,true)+mrDetailTotal(m.details);
@@ -10840,6 +10911,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                     ? 'נדרש לטעון תחילה את שני מקורות החובה'
                     : 'נדרש לטעון קובץ חשבוניות שהותאמו בשנת העבודה');
             setAccess('nav-matched', historicalRevenueDb.length > 0, historicalRevenueDb.length ? 'גבייה לפי תאריך התאמה' : 'יש לטעון חשבוניות שהותאמו');
+            for (const key of ['forecast','arrears']) setAccess('nav-'+key, db.length>0, db.length ? dateReportText[key].title : 'יש לטעון קובץ חובות');
             setAccess('nav-historical', historicalReady, historicalAccessTitle);
             setAccess('nav-queries', queriesReady, queriesReady
                 ? 'פתיחת צריכת שאילתות מידע'
