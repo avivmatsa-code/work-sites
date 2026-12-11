@@ -1657,7 +1657,10 @@
             font-size: 12px;
             font-weight: 700;
         }
-        #client-return[hidden]{display:none}
+        .finder-direct-tools{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:0 0 14px}
+        .finder-direct-tools label{display:grid;gap:5px;width:min(100%,320px)}
+        .finder-direct-tools input{text-align:start}
+        .finder-direct-tools [hidden]{display:none!important}
         .client-profile-back-button:hover { border-color: var(--brand-primary); background: var(--brand-subtle); color: var(--brand-primary); }
         .client-profile-print-button {
             min-height: 36px;
@@ -2099,7 +2102,7 @@
                     <div><strong>ניהול הכנסות וגבייה</strong><div class="control-label" style="margin-top:4px;">משרד התחבורה והבטיחות בדרכים</div></div>
                 </div>
                 <div class="about-copy">
-                    <p><strong>גרסת מערכת: 1.8.41 · 8 בדצמבר 2026</strong> · BETA</p>
+                    <p><strong>גרסת מערכת: 1.8.42 · 11 בדצמבר 2026</strong> · BETA</p>
                     <p>מערכת זו נמצאת בגרסת בטא. ייתכנו טעויות, תקלות או תוצאות לא מדויקות. מומלץ לבדוק מידע מהותי לפני הסתמכות עליו.</p>
                     <p>המערכת תוכננה ופותחה על ידי אביב מצא, בסיוע כלי בינה מלאכותית.</p>
                     <p>© 2026 אביב מצא</p>
@@ -3079,12 +3082,20 @@
         </section>
 
         <main class="debtor-finder-screen-main flex-grow no-print">
+            <div class="finder-direct-tools">
+                <label class="control-label" for="finder-direct-name">איתור ישיר לפי לקוח
+                    <input class="debtor-finder-input" type="search" list="finder-direct-options" id="finder-direct-name" autocomplete="off" placeholder="שם הלקוח או חלק ממנו" oninput="finderSuggest(this)" onchange="finderChoose(this)" onkeydown="if(event.key==='Enter') finderConfirm(this)">
+                </label>
+                <datalist id="finder-direct-options"></datalist>
+                <button id="finder-direct-exit" type="button" class="button-secondary" hidden onclick="leaveFinderDirect()">חזרה לתוצאות האיתור</button>
+                <span class="control-label" id="finder-search-hint" role="status"></span>
+            </div>
             <section class="historical-panel debtor-finder-criteria-panel" aria-labelledby="debtor-finder-criteria-title">
                 <div class="historical-panel__header">
                     <i class="fa-solid fa-filter text-blue-700" aria-hidden="true"></i>
                     <div>
                         <h2 id="debtor-finder-criteria-title">תנאי האיתור</h2>
-                        <p class="control-label" style="margin-top:4px">האיתור כולל חשבוניות פתוחות שמועד פירעונן עבר בלבד. שני התנאים חלים יחד.</p>
+                        <p id="finder-mode-note" class="control-label" style="margin-top:4px">האיתור כולל חשבוניות בפיגור בלבד. שני התנאים חלים יחד.</p>
                     </div>
                 </div>
                 <div class="historical-panel__body">
@@ -3179,7 +3190,6 @@
         </header>
         <section class="workspace-toolbar no-print" aria-label="כלי עבודה וטעינת נתונים">
             <div class="workspace-toolbar__inner">
-                <button type="button" id="client-return" class="client-profile-back-button" style="align-self:center" hidden onclick="returnFromClient()"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span></span></button>
                 <div class="workspace-control">
                     <span class="control-label">תחום פעילות</span>
                     <div class="segmented-control" role="group" aria-label="סינון לפי סוג פעילות">
@@ -4703,6 +4713,7 @@
         }
 
         function getClientCode(orgName) {
+            if (inFinderDirectProfile() && orgName===finderDirect.name) return finderDirect.code;
             const clientRow = db.find(row => row.name === orgName)
                 || revenueDb.find(row => row.name === orgName);
             return clientRow ? String(clientRow.code || '').trim() : '';
@@ -4741,6 +4752,7 @@
         const MONTH_NAMES = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 
         function setIncomeFilter(f) {
+            if(inFinderDirectProfile()) return;
             incomeFilter = f;mr.activity=sharedActivities[f];
             syncIncomeFilterButtons();
             if (debtorFinderDetailActive) {
@@ -5510,6 +5522,7 @@
         }
 
         function isTypeMatch(row) {
+            if(inFinderDirectProfile() && row.name===finderDirect.name && finderDirect.code && String(row.code||'').trim()!==finderDirect.code)return false;
             if (incomeFilter === 'all') return true;
             return incomeFilter === 'fees' ? row.isFee : !row.isFee;
         }
@@ -5551,10 +5564,66 @@
             return debtorFinderActivity === 'fees' ? row.isFee : !row.isFee;
         }
 
-        function buildDebtorFinderRows(sector = 'all', fromYear = null, toYear = null) {
+        let finderDirect=null, finderListScroll=null;
+        function inFinderDirectProfile(){return !!finderDirect && (debtorFinderDetailActive||debtorFinderDetailOpening)}
+        let finderDirectoryCache={};
+        function finderDirectory(){
+            const sources=[db,revenueDb,historicalRevenueDb];
+            if(!sources.every((s,i)=>s===finderDirectoryCache.sources?.[i])){
+                const byId=new Map();
+                for(const src of sources) for(const row of src){
+                    const name=String(row.name||'').trim(), code=String(row.code||'').trim();
+                    if(!name || byId.has(code||name)) continue;
+                    byId.set(code||name,{name,code,sector:row.sector,label:code?name+' — '+code:name,isDirectDebit:!!row.isDirectDebit});
+                }
+                finderDirectoryCache={sources,byId,entries:[...byId.values()].sort((a,b)=>a.name.localeCompare(b.name,'he'))};
+            }
+            return finderDirectoryCache;
+        }
+        function finderChoose(input){
+            const client=finderDirectory().entries.find(c=>c.label===input.value);
+            if(!client)return false;
+            document.getElementById('finder-search-hint').textContent='';
+            if(client===finderDirect)return true;
+            if(!finderDirect){
+                const wrap=document.querySelector('.debtor-finder-table-wrap');
+                finderListScroll={page:window.scrollY,table:wrap.scrollTop,left:wrap.scrollLeft};
+            }
+            finderDirect=client;
+            renderDebtorFinder();
+            return true;
+        }
+        function finderSuggest(input){
+            if(!input.value && finderDirect){leaveFinderDirect();return;}
+            if(finderChoose(input))return;
+            const q=normalizeInvoiceSearchText(input.value), options=document.getElementById('finder-direct-options');
+            options.replaceChildren();
+            const matches=q?finderDirectory().entries.filter(c=>normalizeInvoiceSearchText(c.label).includes(q)).slice(0,40):[];
+            document.getElementById('finder-search-hint').textContent=!q?'':matches.length?'בחרו לקוח מהרשימה':'לא נמצא לקוח בשם זה';
+            for(const c of matches){
+                const opt=document.createElement('option');opt.value=c.label;options.append(opt);
+            }
+        }
+        function finderConfirm(input){
+            if(finderChoose(input))return;
+            const options=document.getElementById('finder-direct-options').options;
+            if(options.length===1){input.value=options[0].value;finderChoose(input)}
+        }
+        function leaveFinderDirect(){
+            const saved=finderListScroll,wrap=document.querySelector('.debtor-finder-table-wrap');
+            finderDirect=null;finderListScroll=null;
+            const input=document.getElementById('finder-direct-name');input.value='';
+            document.getElementById('finder-search-hint').textContent='';
+            document.getElementById('finder-direct-options').replaceChildren();renderDebtorFinder();
+            input.focus({preventScroll:true});
+            requestAnimationFrame(()=>{wrap.scrollTop=saved?.table||0;wrap.scrollLeft=saved?.left||0;window.scrollTo({top:saved?.page||0,behavior:'instant'})});
+        }
+        function buildDebtorFinderRows(sector = 'all', fromYear = null, toYear = null, direct=null) {
             const clients = new Map();
             db.filter(row => {
-                if (!row.isOverdue || !isDebtorFinderTypeMatch(row) || (sector !== 'all' && row.sector !== sector)) return false;
+                if (!row.isOverdue) return false;
+                if(direct)return (String(row.code||'').trim() || String(row.name||'').trim())===(direct.code||direct.name);
+                if (!isDebtorFinderTypeMatch(row) || (sector !== 'all' && row.sector !== sector)) return false;
                 const year = isValidDate(row.dueDate) ? row.dueDate.getFullYear() : null;
                 if (year === null) return fromYear === null && toYear === null;
                 return (fromYear === null || year >= fromYear) && (toYear === null || year <= toYear);
@@ -5675,7 +5744,13 @@
             updateDebtorFinderFilterUI();
             updateDebtorFinderSortHeaders();
 
-            if (!hasCriteria) {
+            if(finderDirect)finderDirect=finderDirectory().byId.get(finderDirect.code||finderDirect.name)||null;
+            const direct=!!finderDirect;
+            document.getElementById('finder-mode-note').textContent=direct?'איתור ישיר פעיל. תנאי האיתור שמורים ויחזרו לפעול בחזרה לרשימה.':'האיתור כולל חשבוניות בפיגור בלבד. שני התנאים חלים יחד.';
+            document.getElementById('finder-direct-exit').hidden=!direct;
+            document.querySelectorAll('#debtor-finder-container .workspace-toolbar button,.debtor-finder-controls input,.debtor-finder-controls select,.debtor-finder-controls .button-secondary,[data-debtor-sort-key] button').forEach(el=>el.disabled=direct);
+            document.getElementById('debtor-finder-results-title').textContent=direct?'איתור ישיר לפי לקוח':'לקוחות העומדים בתנאים';
+            if (!direct && !hasCriteria) {
                 debtorFinderRows = [];
                 clientCount.textContent = '0';
                 totalAmountElement.textContent = formatCurrency(0);
@@ -5684,8 +5759,8 @@
                 return;
             }
 
-            const allRows = buildDebtorFinderRows(criteria.sector, criteria.fromYear, criteria.toYear);
-            debtorFinderRows = allRows.filter(row => {
+            const allRows = direct?buildDebtorFinderRows('all',null,null,finderDirect):buildDebtorFinderRows(criteria.sector, criteria.fromYear, criteria.toYear);
+            debtorFinderRows = direct?[allRows[0]||{...finderDirect,invoiceCount:0,amount:0,oldestDueDate:null,maxOverdueDays:null}]:allRows.filter(row => {
                 return row.invoiceCount >= criteria.minInvoices && row.amount >= criteria.minAmount;
             });
             sortDebtorFinderRows(debtorFinderRows);
@@ -5700,6 +5775,7 @@
             totalAmountElement.textContent = formatCurrency(totalAmount);
             context.textContent = `${activityLabel}, ${sectorLabel}, ${yearRangeLabel}. הרשימה ממוינת לפי ${getDebtorFinderSortLabel()} ${debtorFinderSortDirection === 'asc' ? 'בסדר עולה' : 'בסדר יורד'}.`;
 
+            if(direct)context.textContent=finderDirect.name+' · מוצגים כל החובות בפיגור של הלקוח, ללא סינון.'+(debtorFinderRows[0].invoiceCount?'':' ללקוח אין חובות בפיגור.');
             if (!debtorFinderRows.length) {
                 body.innerHTML = '<tr><td colspan="7" style="padding:32px;text-align:center;color:#607080">לא נמצאו לקוחות העומדים בתנאים שהוגדרו.</td></tr>';
                 return;
@@ -5713,7 +5789,7 @@
                     <td class="numeric-cell" style="color:#b91c1c;font-weight:700">${formatCurrency(row.amount)}</td>
                     <td class="center-cell">${row.oldestDueDate ? row.oldestDueDate.toLocaleDateString('he-IL') : 'אין נתון'}</td>
                     <td class="center-cell">${row.maxOverdueDays === null ? 'אין נתון' : row.maxOverdueDays.toLocaleString('he-IL')}</td>
-                    <td class="center-cell"><button type="button" onclick="openDebtorFinderClient(${index})" class="debtor-finder-open-button"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>פתיחת פירוט</button></td>
+                    <td class="center-cell"><button type="button" onclick="openDebtorFinderClient(${index})" class="debtor-finder-open-button"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>${direct?'פתח כרטיס לקוח':'פתיחת פירוט'}</button></td>
                 </tr>`).join('');
         }
 
@@ -5727,7 +5803,7 @@
 
         function printDebtorFinderReport() {
             const criteria = getDebtorFinderCriteria();
-            if (!criteria.hasInvoiceThreshold || !criteria.hasAmountThreshold || !criteria.hasValidYearRange) {
+            if (!finderDirect && (!criteria.hasInvoiceThreshold || !criteria.hasAmountThreshold || !criteria.hasValidYearRange)) {
                 alert(criteria.hasValidYearRange ? 'יש להזין ערך תקין בשני תנאי האיתור לפני הפקת הדוח.' : 'שנת ההתחלה אינה יכולה להיות מאוחרת משנת הסיום.');
                 return;
             }
@@ -5780,13 +5856,13 @@
                     ${getClientDocumentPageStart(reportTitle)}
                     <h1 class="document-title">${reportTitle}</h1>
                     <div class="finder-report-meta">
-                        <div><span>תחום פעילות</span><strong>${escapeHtml(activityLabel)}</strong></div>
-                        <div><span>סקטור</span><strong>${escapeHtml(sectorLabel)}</strong></div>
-                        <div><span>טווח שנות חוב</span><strong>${escapeHtml(yearRangeLabel)}</strong></div>
+                        <div><span>תחום פעילות</span><strong>${finderDirect?'הכול':escapeHtml(activityLabel)}</strong></div>
+                        <div><span>סקטור</span><strong>${finderDirect?escapeHtml(finderDirect.sector||'הכול'):escapeHtml(sectorLabel)}</strong></div>
+                        <div><span>טווח שנות חוב</span><strong>${finderDirect?'כל שנות החוב':escapeHtml(yearRangeLabel)}</strong></div>
                         <div><span>לקוחות שאותרו</span><strong>${debtorFinderRows.length.toLocaleString('he-IL')}</strong></div>
                         <div><span>חוב כולל בפיגור</span><strong style="color:var(--print-danger)">${formatCurrency(totalAmount)}</strong></div>
                     </div>
-                    <p class="finder-report-criteria"><strong>תנאי האיתור:</strong> לפחות ${criteria.minInvoices.toLocaleString('he-IL')} חשבוניות בפיגור וגם חוב בפיגור בסך ${formatCurrency(criteria.minAmount)} לפחות, בטווח ${escapeHtml(yearRangeLabel)}. הרשימה ממוינת לפי ${getDebtorFinderSortLabel()} ${debtorFinderSortDirection === 'asc' ? 'בסדר עולה' : 'בסדר יורד'}.</p>
+                    <p class="finder-report-criteria">${finderDirect?escapeHtml(document.getElementById('debtor-finder-context').textContent):`<strong>תנאי האיתור:</strong> לפחות ${criteria.minInvoices.toLocaleString('he-IL')} חשבוניות בפיגור וגם חוב בפיגור בסך ${formatCurrency(criteria.minAmount)} לפחות, בטווח ${escapeHtml(yearRangeLabel)}. הרשימה ממוינת לפי ${getDebtorFinderSortLabel()} ${debtorFinderSortDirection === 'asc' ? 'בסדר עולה' : 'בסדר יורד'}.`}</p>
                     <table class="finder-report-table">
                         <thead><tr><th>שם הלקוח</th><th>לקוח במרכבה</th><th>חשבוניות בפיגור</th><th>חוב בפיגור</th><th>מועד הפירעון הישן ביותר</th><th>ימי פיגור מרביים</th></tr></thead>
                         <tbody>${reportRows}</tbody>
@@ -5820,7 +5896,7 @@
             if (!client) return;
             debtorFinderScrollPosition = window.scrollY;
             debtorFinderPreviousIncomeFilter = incomeFilter;
-            incomeFilter = debtorFinderActivity;
+            incomeFilter = finderDirect?'all':debtorFinderActivity;
             syncIncomeFilterButtons();
             path.sector = client.sector;
             path.orgName = client.name;
@@ -5836,11 +5912,7 @@
             const title = document.querySelector('#main-app-container .app-title');
             if (title) title.textContent = 'איתור חייבים לטיפול';
             document.getElementById('kpi-container')?.classList.add('hidden');
-            const back = document.getElementById('btn-back');
-            if (back) {
-                back.onclick = closeDebtorFinderClient;
-                back.innerHTML = '<i class="fa-solid fa-arrow-right ml-2 text-blue-600"></i> חזרה לתוצאות האיתור';
-            }
+            if(finderDirect)document.querySelectorAll('#main-app-container .segmented-control button').forEach(el=>el.disabled=true);
             requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
         }
 
@@ -5848,11 +5920,7 @@
             const title = document.querySelector('#main-app-container .app-title');
             if (title) title.textContent = 'ניהול הכנסות וגבייה';
             document.getElementById('kpi-container')?.classList.remove('hidden');
-            const back = document.getElementById('btn-back');
-            if (back) {
-                back.onclick = navigateBack;
-                back.innerHTML = '<i class="fa-solid fa-arrow-right ml-2 text-blue-600"></i> חזרה';
-            }
+            document.querySelectorAll('#main-app-container .segmented-control button').forEach(el=>el.disabled=false);
             if (debtorFinderPreviousIncomeFilter !== null) incomeFilter = debtorFinderPreviousIncomeFilter;
             syncIncomeFilterButtons();
             debtorFinderPreviousIncomeFilter = null;
@@ -5868,12 +5936,12 @@
 
         function renderView() {
             closeClientActionMenus();
-            const clientReturn=document.getElementById('client-return');
-            clientReturn.hidden=currentLevel!==2 || !(db.length || revenueDb.length);
-            clientReturn.lastElementChild.textContent=(debtorFinderDetailOpening || debtorFinderDetailActive) ? 'חזרה לרשימת החייבים' : 'חזרה לרשימת הלקוחות';
             const view = document.getElementById('drilldown-viewport');
             const title = document.getElementById('view-title');
             const back = document.getElementById('btn-back');
+            back.onclick=currentLevel===2?returnFromClient:navigateBack;
+            back.title=currentLevel!==2?'חזרה לקבוצות הלקוחות':(debtorFinderDetailOpening||debtorFinderDetailActive)?'חזרה לתוצאות האיתור':'חזרה לרשימת הלקוחות';
+            back.setAttribute('aria-label',back.title);
             const btnLetter = document.getElementById('btn-letter');
             const btnAnnualReport = document.getElementById('btn-annual-report');
             const clientInvoiceActions = document.getElementById('client-invoice-actions');
@@ -6117,10 +6185,10 @@
                 updateAnalytics(sectorData);
             }
             else if (currentLevel === 2) {
-                back.classList.add('hidden'); sortTools.classList.add('hidden'); pctToggle.classList.add('hidden'); moraleToggle.classList.add('hidden'); btnExportClients.classList.add('hidden'); listFilterContainer.classList.add('hidden');
+                back.classList.remove('hidden'); sortTools.classList.add('hidden'); pctToggle.classList.add('hidden'); moraleToggle.classList.add('hidden'); btnExportClients.classList.add('hidden'); listFilterContainer.classList.add('hidden');
                 clientInvoiceActions.classList.remove('hidden');
                 clientInvoiceActions.classList.add('flex');
-                title.innerHTML = `${path.orgName} ${clientCodeBadge(path.orgName)} ${payerCodeBadge(path.orgName)} ${directDebitBadge(path.orgName)} ${unmatchedTransferBadge(path.orgName)}`;
+                title.innerHTML = `${escapeHtml(path.orgName)} ${clientCodeBadge(path.orgName)} ${payerCodeBadge(path.orgName)} ${directDebitBadge(path.orgName)} ${unmatchedTransferBadge(path.orgName)}`;
                 const revenueViewButton = document.getElementById('l2-revenue');
                 if (revenueViewButton) revenueViewButton.textContent = `כל חיובי ${CURRENT_YEAR}`;
                 const downloadUnpaidButton = document.getElementById('btn-download-unpaid-invoices');
@@ -6226,12 +6294,17 @@ function getClientProfileMetrics(orgName) {
         }
 
         function buildClientProfileSection(orgName) {
+            const profileBack=document.getElementById('btn-back').cloneNode(true);
+            profileBack.removeAttribute('id');
+            profileBack.classList.remove('hidden');profileBack.classList.add('no-print');
+            profileBack.setAttribute('onclick','returnFromClient()');
             const metrics = getClientProfileMetrics(orgName);
             const activityLabel = incomeFilter === 'info' ? 'שירותי מידע' : (incomeFilter === 'fees' ? 'אגרות העברת בעלות' : 'כל תחומי הפעילות');
             const payerLabel = metrics.payerCodes.join(', ');
             return `<section class="client-profile-section" aria-labelledby="client-profile-title">
                 <div class="client-profile-heading">
                     <div class="client-profile-title">
+                        ${profileBack.outerHTML}
                         <span class="client-profile-title__icon"><i class="fa-solid fa-address-card" aria-hidden="true"></i></span>
                         <div><h3 id="client-profile-title">${escapeHtml(orgName)}</h3><p>תמונת מצב מרוכזת ללקוח לפי הקבצים והמסננים הפעילים</p></div>
                     </div>
