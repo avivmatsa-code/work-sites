@@ -2105,7 +2105,7 @@
                     <div><strong>ניהול הכנסות וגבייה</strong><div class="control-label" style="margin-top:4px;">משרד התחבורה והבטיחות בדרכים</div></div>
                 </div>
                 <div class="about-copy">
-                    <p><strong>גרסת מערכת: 1.8.43 · 11 בדצמבר 2026</strong> · BETA</p>
+                    <p><strong>גרסת מערכת: 1.8.44 · 16 בדצמבר 2026</strong> · BETA</p>
                     <p>מערכת זו נמצאת בגרסת בטא. ייתכנו טעויות, תקלות או תוצאות לא מדויקות. מומלץ לבדוק מידע מהותי לפני הסתמכות עליו.</p>
                     <p>המערכת תוכננה ופותחה על ידי אביב מצא, בסיוע כלי בינה מלאכותית.</p>
                     <p>© 2026 אביב מצא</p>
@@ -2416,13 +2416,14 @@
                     <small id="invoice-mapping-update-status" class="invoice-mapping-status hidden"></small>
                 </article>
 
-                <article class="source-card source-card--future" aria-label="קובץ אנשי קשר, תכנון עתידי">
+                <article id="contacts-source-card" class="source-card" aria-label="קובץ אנשי קשר">
                     <div class="source-card__heading">
                         <span class="source-card__icon"><i class="fa-solid fa-address-book" aria-hidden="true"></i></span>
-                        <div><h3>אנשי קשר</h3><p>פרטי קשר של לקוחות לצורך תקשורת, מכתבים ומעקב עתידי.</p></div>
-                        <span class="source-card__badge">עתידי</span>
+                        <div><h3>אנשי קשר</h3><p>נמענים לטיוטות דוא״ל לפי קוד מרכבה. ללא כתובת מתאימה, שדה הנמענים נשאר ריק.</p></div>
+                        <span class="source-card__badge source-card__badge--optional">רשות</span>
                     </div>
-                    <div class="source-card__future-note"><i class="fa-solid fa-clock" aria-hidden="true"></i>טעינת קובץ אנשי קשר תתווסף בגרסה עתידית.</div>
+                    <input type="file" id="contacts-uploader" class="hidden" accept=".xlsx,.xls" onchange="loadContactsFile(this.files[0]);this.value=''">
+                    <label for="contacts-uploader" id="contacts-file-action" class="file-action" tabindex="0"><span class="file-action__icon"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></span><span><strong>בחירת קובץ אנשי קשר</strong><small id="contacts-file-status">טרם נטען</small></span></label>
                 </article>
                 </div>
             </section>
@@ -3447,6 +3448,7 @@
         let directDebitActivityFilter = 'info';
         let invoiceFileMap = new Map();
         let invoiceMappingLoaded = false;
+        let contactEmails=new Map(), contactReadId=0;
         let queryOnlineDb = [];
         let queryBatchDb = [];
         let querySelectedClientId = null;
@@ -7416,7 +7418,7 @@ function getClientProfileMetrics(orgName) {
             for (const item of requestedEntries) {
                 try {
                     const file = await resolveMappedInvoiceFile(item.entry, directoryHandle);
-                    result.attachments.push({ documentNumber: item.documentNumber, file });
+                    result.attachments.push({ documentNumber: item.documentNumber, file, path:item.entry.path });
                 } catch (error) {
                     result.inaccessibleFiles.push(item.entry.name);
                     console.info('לא ניתן לצרף את קובץ החשבונית ' + item.entry.name, error);
@@ -7430,14 +7432,50 @@ function getClientProfileMetrics(orgName) {
             return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"></head><body style="font-family:Arial,Helvetica,sans-serif;color:#24384b;line-height:1.65"><p>לכבוד:<br><strong style="font-size:18px">${escapeHtml(orgName)}</strong></p><p>שלום רב,</p><p>להלן פירוט החשבוניות והחיובים הפתוחים עבור ${escapeHtml(typeText)} שטרם הותאמו.</p><div style="margin:18px 0;padding:13px 16px;border:1px solid #ef9a9a;border-right:5px solid #c62828;border-radius:8px;background:#fff7f7;color:#8d1d1d">נכון למועד הפקת מכתב זה טרם הוסדר חוב בסך <strong>${escapeHtml(formatCurrency(total))}</strong>.<br>השירות מותנה בתשלום. נבקשכם להסדיר את החוב בהקדם.</div><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#eef3f7"><th style="padding:8px;border:1px solid #d8e1e8">מספר מסמך</th><th style="padding:8px;border:1px solid #d8e1e8">מועד פירעון</th><th style="padding:8px;border:1px solid #d8e1e8">תיאור השירות</th><th style="padding:8px;border:1px solid #d8e1e8">סכום</th></tr></thead><tbody>${rowsHtml}<tr style="background:#eef3f7;font-weight:bold"><td colspan="3" style="padding:8px;border:1px solid #d8e1e8">סה״כ לתשלום</td><td style="padding:8px;border:1px solid #d8e1e8;text-align:left">${escapeHtml(formatCurrency(total))}</td></tr></tbody></table><p style="margin-top:20px">לתשלום החוב: <a href="https://ecom.gov.il/voucherspa/input/414">שרת התשלומים הממשלתי</a>.</p><p>אם ברשותכם אסמכתא שהחשבוניות שולמו, פנו אלינו בכתב.</p><p style="margin-top:28px">בכבוד רב,<br><strong>מחלקת שירות לקוחות וגבייה</strong><br>אגף טכנולוגיות דיגיטליות ומידע<br><a href="mailto:customer@mot.gov.il">customer@mot.gov.il</a></p></body></html>`;
         }
 
-        async function createDebtEmailDraft(orgName, typeText, overdueRows, total) {
-            const attachmentResult = await collectDebtInvoiceAttachments(overdueRows);
+        async function pickDebtMailCopies(attachments){
+            const groups=new Map();
+            for(const a of attachments){
+                if(!groups.has(a.documentNumber))groups.set(a.documentNumber,[]);
+                groups.get(a.documentNumber).push(a);
+            }
+            const duplicates=[...groups].filter(([doc,items])=>items.length>1||getInvoiceFileEntries(doc).length>1);
+            if(!duplicates.length)return attachments;
+            const dlg=document.createElement('dialog');dlg.dir='rtl';dlg.className='ui-dialog';
+            dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:16px;width:min(780px,94vw);max-height:90vh;overflow:auto';
+            dlg.setAttribute('aria-label','בחירת עותקים לצירוף');
+            dlg.innerHTML='<h2>בחירת עותקים לצירוף</h2><p>לכל חשבונית יש לבחור עותק אחד או לסמן „לא לצרף”.</p>';
+            const choices=new Map(), preview=document.createElement('iframe');let url='';
+            preview.title='תצוגה מקדימה של החשבונית';preview.style.cssText='width:100%;height:34vh';preview.hidden=true;
+            const ok=document.createElement('button'),cancel=document.createElement('button');
+            for(const [index,[doc,items]] of duplicates.entries()){
+                const box=document.createElement('fieldset'),title=document.createElement('legend');title.textContent='מסמך '+doc;box.append(title);
+                items.concat(null).forEach(a=>{
+                    const line=document.createElement('div'),label=document.createElement('label'),radio=document.createElement('input');
+                    radio.type='radio';radio.name='copy-'+index;radio.onchange=()=>{choices.set(doc,a);ok.disabled=choices.size!==duplicates.length};
+                    label.append(radio,' '+(a?a.path||a.file.name:'לא לצרף חשבונית זו'));line.append(label);
+                    if(a){const show=document.createElement('button');show.className='button-secondary';show.textContent='תצוגה מקדימה';
+                        show.onclick=()=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([a.file],{type:'application/pdf'}));preview.src=url;preview.hidden=false};line.append(' ',show)}
+                    box.append(line);
+                });dlg.append(box);
+            }
+            ok.className='button-primary';ok.textContent='אשר וצור טיוטה';ok.disabled=true;ok.onclick=()=>dlg.close('ok');
+            cancel.className='button-secondary';cancel.textContent='ביטול';cancel.onclick=()=>dlg.close();
+            dlg.append(preview,ok,' ',cancel);document.body.append(dlg);
+            try{const closed=new Promise(resolve=>dlg.addEventListener('close',resolve,{once:true}));dlg.showModal();await closed;
+                return dlg.returnValue==='ok'?attachments.filter(a=>!choices.has(a.documentNumber)||choices.get(a.documentNumber)===a):null;
+            }finally{dlg.remove();if(url)URL.revokeObjectURL(url)}
+        }
+        async function createDebtEmailDraft(orgName, typeText, overdueRows, total, recipients=[]) {
+            const attachmentResult = invoiceMappingLoaded ? await collectDebtInvoiceAttachments(overdueRows) : {attachments:[],missingDocuments:[],inaccessibleFiles:[]};
+            attachmentResult.attachments=await pickDebtMailCopies(attachmentResult.attachments);
+            if(!attachmentResult.attachments)return;
             const boundary = '----=_CollectingDashboard_' + Date.now().toString(36);
             const subject = 'מכתב חוב - ' + orgName;
-            const mimeParts = ['X-Unsent: 1', 'Date: ' + new Date().toUTCString(), 'To: ', 'Subject: =?UTF-8?B?' + textToBase64(subject) + '?=', 'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="' + boundary + '"', '', '--' + boundary, 'Content-Type: text/html; charset="UTF-8"', 'Content-Transfer-Encoding: base64', '', wrapBase64(textToBase64(buildDebtEmailBody(orgName, typeText, overdueRows, total)))];
+            const mimeParts = ['X-Unsent: 1', 'Date: ' + new Date().toUTCString(), 'To: '+recipients.join(',\r\n '), 'Subject: =?UTF-8?B?' + textToBase64(subject) + '?=', 'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="' + boundary + '"', '', '--' + boundary, 'Content-Type: text/html; charset="UTF-8"', 'Content-Transfer-Encoding: base64', '', wrapBase64(textToBase64(buildDebtEmailBody(orgName, typeText, overdueRows, total)))];
             const usedNames = new Map();
             for (const attachment of attachmentResult.attachments) {
-                const originalName = safeDownloadFileName(attachment.file.name || ('חשבונית ' + attachment.documentNumber + '.pdf'));
+                const invoice=overdueRows.find(r=>normalizeInvoiceDocumentNumber(r.doc)===attachment.documentNumber);
+                const originalName = buildDownloadedInvoiceFileName(invoice||{doc:attachment.documentNumber,name:orgName},attachment.file.name);
                 const seenCount = usedNames.get(originalName) || 0;
                 usedNames.set(originalName, seenCount + 1);
                 const dotIndex = originalName.lastIndexOf('.');
@@ -7539,7 +7577,7 @@ function getClientProfileMetrics(orgName) {
                     `;
                 }
 
-                const mailtoUrlAnnual = `mailto:?subject=${encodeURIComponent('דוח שנתי ללקוח - ' + path.orgName)}&body=${encodeURIComponent('אנו מתכבדים להציג לכם סיכום של החיובים לשנה זו:\n\n[הדבק כאן את הטבלה השנתית שמועתקת בלוח (Ctrl+V)]\n\nבכבוד רב,\nמחלקת שירות לקוחות וגבייה\nאגף טכנולוגיות דיגיטליות ומידע\ncustomer@mot.gov.il')}`;
+                const mailtoUrlAnnual = `mailto:${clientRecipients(path.orgName).map(a=>a.split('@').map(encodeURIComponent).join('@')).join(',')}?subject=${encodeURIComponent('דוח שנתי ללקוח - ' + path.orgName)}&body=${encodeURIComponent('אנו מתכבדים להציג לכם סיכום של החיובים לשנה זו:\n\n[הדבק כאן את הטבלה השנתית שמועתקת בלוח (Ctrl+V)]\n\nבכבוד רב,\nמחלקת שירות לקוחות וגבייה\nאגף טכנולוגיות דיגיטליות ומידע\ncustomer@mot.gov.il')}`;
 
                 if (mode === 'email') {
                     toggleExportModal(false);
@@ -7679,9 +7717,9 @@ function getClientProfileMetrics(orgName) {
             overdueRows.sort((a, b) => a.dueDate - b.dueDate);
             const total = overdueRows.reduce((s, r) => s + r.amount, 0);
 
-            if (mode === 'email' && invoiceMappingLoaded) {
+            if (mode === 'email') {
                 toggleExportModal(false);
-                await createDebtEmailDraft(path.orgName, typeText, overdueRows, total);
+                await createDebtEmailDraft(path.orgName, typeText, overdueRows, total,clientRecipients(path.orgName));
                 return;
             }
 
@@ -9180,6 +9218,62 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
             return mapping;
         }
 
+        function contactCode(value){
+            const key=String(value??'').trim();
+            return /^\d+(?:\.0+)?$/.test(key)?key.replace(/\.0+$/,''):'';
+        }
+        function parseContactEmails(buffer){
+            const wb=XLSX.read(buffer,{type:'array'}),sheet=wb.Sheets[wb.SheetNames[0]];
+            if(!sheet)throw Error('לא נמצא גיליון אנשי קשר.');
+            const [header=[],...rows]=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',blankrows:false});
+            const cols=header.map(v=>String(v).replace(/\s+/g,' ').trim());
+            const id=cols.findIndex(v=>v==='מספר מקבל חשבון'||v==='מספר מקבל החשבון'),email=cols.indexOf('מייל');
+            if(id<0||email<0)throw Error('נדרשות העמודות „מספר מקבל חשבון” ו„מייל”.');
+            const map=new Map();
+            for(const r of rows){
+                const key=contactCode(r[id]);if(!key)continue;
+                const addresses=map.get(key)||new Map();
+                for(const part of String(r[email]??'').split(/[;,\r\n]+/)){
+                    const bracketed=Array.from(part.matchAll(/<([^<>]+)>/g),m=>m[1]);
+                    for(let a of bracketed.length?bracketed:part.split(/\s+/)){
+                        a=a.trim().replace(/^[\u200e\u200f'"<]+|[\u200e\u200f'">]+$/g,'');
+                        if(/^[A-Z0-9_+%.-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+$/i.test(a))addresses.set(a.toLowerCase(),a);
+                    }
+                }
+                if(addresses.size)map.set(key,addresses);
+            }
+            return map;
+        }
+        function clientRecipients(orgName){
+            if(!orgName||!contactEmails.size)return [];
+            // A name alone is never a join key into the address book.
+            let key='';
+            if(inFinderDirectProfile() && finderDirect.name===orgName)key=contactCode(finderDirect.code);
+            else{
+                const codes=new Set();
+                for(const src of [db,revenueDb,historicalRevenueDb])for(const r of src)if(r.name===orgName){
+                    const code=contactCode(r.code);if(!code)return [];codes.add(code);
+                }
+                if(codes.size===1)key=codes.values().next().value;
+            }
+            return [...(contactEmails.get(key)?.values()||[])];
+        }
+        async function loadContactsFile(file){
+            if(!file)return;
+            markDataSourceManualRequired('contacts');
+            const request=contactReadId;
+            clearFileLoadError();
+            try{
+                const next=parseContactEmails(await file.arrayBuffer());
+                if(request!==contactReadId)return;
+                contactEmails=next;markDataSourceLoaded('contacts',file.name);
+            }catch(err){
+                if(request!==contactReadId)return;
+                markDataSourceManualRequired('contacts');
+                showFileLoadError('contacts',err.message||'לא ניתן לקרוא את הקובץ.');
+            }
+        }
+
         function processInvoiceMappingExcel(event) {
             const file = event.target.files?.[0];
             if (!file) return;
@@ -9211,6 +9305,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 historical: 'קובץ החשבוניות שהותאמו בשנת העבודה',
                 'unmatched-transfers': 'קובץ ההעברות שטרם הותאמו',
                 'invoice-mapping': 'קובץ מיפוי החשבוניות ברשת',
+                contacts: 'קובץ אנשי הקשר',
                 'query-online': 'קובץ שאילתות האון ליין',
                 'query-batch': 'קובץ שאילתות האצווה'
             };
@@ -10529,11 +10624,13 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
             historical: { action: 'historical-file-action', status: 'historical-file-status', card: 'historical-source-card' },
             'unmatched-transfers': { action: 'unmatched-transfers-file-action', status: 'unmatched-transfers-file-status', card: 'unmatched-transfers-source-card' },
             'invoice-mapping': { action: 'invoice-mapping-file-action', status: 'invoice-mapping-file-status', card: 'invoice-mapping-source-card' },
+            contacts: { action: 'contacts-file-action', status: 'contacts-file-status', card: 'contacts-source-card' },
             'query-online': { action: 'query-online-file-action', status: 'query-online-file-status', card: 'query-online-source-card' },
             'query-batch': { action: 'query-batch-file-action', status: 'query-batch-file-status', card: 'query-batch-source-card' }
         };
 
         const BULK_SOURCE_DEFINITIONS = [
+            {type:'contacts',matches:name=>name==='אנשי קשר',load:loadContactsFile},
             {
                 type: 'revenue',
                 matches: name => name.includes('הכנסות שנה נוכחית'),
@@ -10928,6 +11025,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
         }
 
         function markDataSourceManualRequired(type) {
+            if(type==='contacts'){contactReadId++;contactEmails=new Map()}
             const source = DATA_SOURCE_UI[type];
             if (!source) return;
             const action = document.getElementById(source.action);
@@ -11029,7 +11127,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 }
                 clearFileLoadError();
                 if (manualTypes.length === 0) {
-                    setBulkFolderStatus('הטעינה הושלמה. נטענו הקבצים העדכניים ביותר מכל שבעת הסוגים.');
+                    setBulkFolderStatus('הטעינה הושלמה. נטענו כל '+BULK_SOURCE_DEFINITIONS.length+' קובצי המקור.');
                 } else {
                     setBulkFolderStatus('הטעינה הושלמה: ' + loadedCount + ' קבצים נטענו. במקורות שלא אותרו או לא נקראו מופיעה ההודעה "יש לטעון ידנית".');
                 }
