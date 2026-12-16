@@ -1,11 +1,2934 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-theme="azure">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>משלוח חשבוניות</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>יישומון שליחת חשבוניות · משרד התחבורה והבטיחות בדרכים</title>
+  <style>
+    /* Official MOT Design Tokens (mot-tokens.css v0.5) */
+    :root {
+      --font-family-base: Arial, "Noto Sans Hebrew", sans-serif;
+      --font-size-xs: 13px;
+      --font-size-sm: 14px;
+      --font-size-md: 16px;
+      --font-size-lg: 17px;
+      --font-size-xl: 20px;
+      --font-size-2xl: 28px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-pill: 999px;
+      --color-bg: #f5f7f9;
+      --color-surface: #ffffff;
+      --color-surface-subtle: #f9fafb;
+      --color-text: #1f2933;
+      --color-text-muted: #607080;
+      --color-border: #d5dee6;
+      --color-border-strong: #aebdca;
+      --color-success: #16834f;
+      --color-success-bg: #edf7f1;
+      --color-warning: #a86400;
+      --color-warning-bg: #fff7e6;
+      --color-danger: #c0363f;
+      --color-danger-bg: #fff0f0;
+      --color-info: #176fa5;
+      --color-info-bg: #edf6fb;
+      --shadow-panel: 0 2px 8px rgba(15, 35, 55, 0.06);
+      --shadow-floating: 0 8px 24px rgba(15, 35, 55, 0.12);
+      --size-control: 44px;
+      --size-button: 44px;
+      --size-table-row: 50px;
+      --size-panel-header: 52px;
+      --size-app-header: 70px;
+    }
+
+    [data-theme="azure"] { --brand-primary: #0969c3; --brand-hover: #075aa8; --brand-active: #064b8d; --brand-subtle: #eaf5ff; --brand-border: #93c8f2; --focus-color: #0969c3; }
+    [data-theme="turquoise"] { --brand-primary: #008c95; --brand-hover: #007780; --brand-active: #00636b; --brand-subtle: #e7f8f8; --brand-border: #84d3d6; --focus-color: #008c95; }
+    [data-theme="emerald"] { --brand-primary: #00875a; --brand-hover: #00724c; --brand-active: #005e3e; --brand-subtle: #e9f8f1; --brand-border: #8bd4b6; --focus-color: #00875a; }
+    [data-theme="violet"] { --brand-primary: #7047c8; --brand-hover: #6039b1; --brand-active: #502f95; --brand-subtle: #f2edff; --brand-border: #c0adf0; --focus-color: #7047c8; }
+    [data-theme="raspberry"] { --brand-primary: #c52a68; --brand-hover: #aa2259; --brand-active: #8f1c4b; --brand-subtle: #fdebf2; --brand-border: #eca3bf; --focus-color: #c52a68; }
+    [data-theme="sunset"] { --brand-primary: #d95d20; --brand-hover: #bd4d18; --brand-active: #9f4014; --brand-subtle: #fff0e7; --brand-border: #efb18d; --focus-color: #d95d20; }
+
+    [data-theme] {
+      --color-brand: var(--brand-primary);
+      --color-brand-hover: var(--brand-hover);
+      --color-brand-active: var(--brand-active);
+      --color-brand-subtle: var(--brand-subtle);
+      --color-brand-border: var(--brand-border);
+      --color-focus: var(--focus-color);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-family-base);
+      font-size: var(--font-size-md);
+      line-height: 1.5;
+      color: var(--color-text);
+      background: var(--color-bg);
+      direction: rtl;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { min-height: var(--size-button); border-radius: var(--radius-md); cursor: pointer; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, .dropzone:focus-visible, .contacts-dropzone:focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+    .app-header button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* Official Header */
+    .app-header {
+      min-height: var(--size-app-header);
+      display: flex; align-items: center; gap: var(--space-4);
+      padding-block: var(--space-3); padding-inline: var(--space-6);
+      color: #ffffff; background: var(--brand-active);
+    }
+    .identity { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+    .logo-slot { width: 52px; height: 52px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+    .official-logo-img { max-width: 52px; max-height: 52px; object-fit: contain; display: block; }
+    .official-logo-placeholder {
+      display: flex; align-items: center; justify-content: center;
+      width: 52px; height: 52px; border: 1px dashed rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius-sm); font-size: var(--font-size-xs);
+      color: #ffffff; background: transparent; text-align: center; padding: 4px; line-height: 1.2;
+    }
+    .identity-copy { min-width: 0; }
+    .organization { margin: 0; font-size: var(--font-size-sm); opacity: 0.95; }
+    .system-title-row { display: flex; align-items: center; gap: var(--space-2); margin-block-start: var(--space-1); }
+    .system-name { margin: 0; font-size: var(--font-size-xl); font-weight: 700; }
+    .beta-pill {
+      display: inline-flex; align-items: center; padding-block: 2px; padding-inline: 8px;
+      border-radius: var(--radius-pill); font-size: var(--font-size-xs); font-weight: 700;
+      background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.55); color: #ffffff;
+    }
+    .system-date { margin: 4px 0 0; font-size: var(--font-size-xs); opacity: 0.9; }
+    .header-actions { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; flex-wrap: wrap; }
+    .header-button {
+      padding-inline: var(--space-4); color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.48); background: transparent;
+    }
+    .header-button:hover { background: rgba(255, 255, 255, 0.12); }
+
+    /* Main Workspace */
+    main { max-width: 1260px; margin-inline: auto; padding-block: var(--space-8); padding-inline: var(--space-6); }
+    .context-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-block-end: var(--space-6); }
+    .context-header h2 { margin: 0; font-size: var(--font-size-2xl); }
+    .context-subtitle { margin: 4px 0 0; color: var(--color-text-muted); font-size: var(--font-size-md); }
+    .status-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+    .alert-banner {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3);
+      padding-block: var(--space-3); padding-inline: var(--space-4);
+      border-radius: var(--radius-md); border: 1px solid var(--color-border);
+      margin-block-end: var(--space-5); font-size: var(--font-size-sm);
+    }
+    .alert-info { background: var(--color-info-bg); border-color: var(--color-info); }
+    .alert-success { background: var(--color-success-bg); border-color: var(--color-success); }
+    .alert-warning { background: var(--color-warning-bg); border-color: var(--color-warning); }
+    .alert-danger { background: var(--color-danger-bg); border-color: var(--color-danger); }
+    .alert-label { font-weight: 700; margin-inline-end: 4px; }
+
+    .panel {
+      border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+      background: var(--color-surface); box-shadow: var(--shadow-panel); overflow: hidden;
+    }
+    .panel-spaced { margin-block-end: var(--space-6); }
+    .panel-header {
+      min-height: var(--size-panel-header); display: flex; align-items: center; justify-content: space-between;
+      gap: var(--space-3); padding-block: var(--space-3); padding-inline: var(--space-5);
+      background: var(--color-surface-subtle); border-block-end: 1px solid var(--color-border); flex-wrap: wrap;
+    }
+    .panel-header h3 { margin: 0; font-size: var(--font-size-lg); }
+    .panel-body { padding: var(--space-5); }
+
+    .contacts-header-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+    .contacts-config-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr); gap: var(--space-5); align-items: stretch; }
+    .path-connect-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+    .path-connect-row .text-input { flex: 1 1 240px; }
+
+    .contacts-dropzone {
+      border: 2px dashed var(--color-border-strong); border-radius: var(--radius-lg);
+      background: var(--color-surface-subtle); padding: var(--space-4);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; gap: var(--space-2); cursor: pointer;
+    }
+    .contacts-dropzone:hover, .contacts-dropzone.is-dragover { border-color: var(--color-brand); background: var(--color-brand-subtle); }
+    .contacts-dropzone-title { margin: 0; font-size: var(--font-size-sm); font-weight: 700; }
+    .contacts-dropzone-sub { margin: 0; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+    /* KPI Strip */
+    .summary-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin-block-end: var(--space-6); }
+    .metric-box { padding-block: var(--space-4); padding-inline: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+    .metric-label { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+    .metric-value { margin: 4px 0 0; font-size: var(--font-size-lg); font-weight: 700; overflow-wrap: anywhere; word-break: break-word; }
+
+    /* Unified Two-Column Main Workspace */
+    .workspace-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); gap: var(--space-6); align-items: start; margin-block-end: var(--space-8); }
+
+    .dropzone {
+      border: 2px dashed var(--color-border-strong); border-radius: var(--radius-lg);
+      background: var(--color-surface-subtle); padding-block: var(--space-6); padding-inline: var(--space-5); text-align: center;
+    }
+    .dropzone.is-dragover { border-color: var(--color-brand); background: var(--color-brand-subtle); }
+    .dropzone-title { margin: 0 0 6px; font-size: var(--font-size-lg); font-weight: 700; }
+    .dropzone-hint { margin: 0 0 16px; font-size: var(--font-size-xs); color: var(--color-text-muted); line-height: 1.55; }
+    .intake-buttons-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+
+    .staged-box {
+      margin-block-start: var(--space-4); padding: 14px 16px;
+      border: 1px solid var(--color-brand-border); border-radius: var(--radius-md);
+      background: var(--color-brand-subtle); font-size: var(--font-size-sm);
+    }
+    .staged-box.is-drag-mode { border-color: var(--color-border-strong); background: var(--color-surface-subtle); }
+    .staged-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; margin-block-end: 6px; }
+    .staged-title { margin: 0; font-weight: 700; font-size: var(--font-size-sm); }
+    .staged-rules { margin: 0; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+    .batch-progress-box {
+      margin-block-start: var(--space-4); padding: var(--space-4);
+      border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-subtle);
+    }
+    .progress-track { width: 100%; height: 12px; background: var(--color-border); border-radius: var(--radius-pill); overflow: hidden; margin-block: 8px; }
+    .progress-fill { height: 100%; width: 0%; background: var(--color-brand); }
+    .progress-meta { display: flex; justify-content: space-between; gap: 12px; font-size: var(--font-size-xs); font-weight: 700; }
+
+    .detected-meta {
+      margin-block-start: var(--space-4); padding-block: var(--space-3); padding-inline: var(--space-4);
+      border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      background: var(--color-surface-subtle); font-size: var(--font-size-sm);
+    }
+    .detected-meta-title { margin: 0 0 8px; font-weight: 700; font-size: var(--font-size-sm); }
+    .meta-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
+    .meta-list div { min-width: 0; }
+    .meta-list dt { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+    .meta-list dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+    .multi-mode-notice {
+      margin-block-start: var(--space-4); padding: 14px 16px;
+      border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      background: var(--color-surface-subtle); font-size: var(--font-size-sm);
+    }
+
+    .lookup-result-strip { padding-block: 8px; padding-inline: 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border); font-size: var(--font-size-xs); font-weight: 700; }
+    .lookup-found { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success); }
+    .lookup-missing { background: var(--color-warning-bg); border-color: var(--color-warning); color: var(--color-warning); }
+
+    .subject-preview-strip {
+      padding-block: 10px; padding-inline: 12px;
+      border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      background: var(--color-surface-subtle); font-size: var(--font-size-sm);
+    }
+
+    /* Form Controls */
+    .form-stack { display: grid; gap: var(--space-4); }
+    .form-stack-spaced { margin-block-start: var(--space-4); }
+    .field-group { display: grid; gap: 4px; }
+    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    label { font-size: var(--font-size-sm); font-weight: 700; color: var(--color-text); }
+    .required-mark { color: var(--color-danger); margin-inline-start: 4px; }
+
+    .checkbox-row {
+      display: flex; align-items: center; gap: 8px; padding-block: 10px; padding-inline: 12px;
+      border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      background: var(--color-surface-subtle); font-size: var(--font-size-sm);
+    }
+    .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+    .checkbox-row label { font-weight: 400; cursor: pointer; }
+
+    .text-input, .textarea-input {
+      width: 100%; min-height: var(--size-control); padding-block: 8px; padding-inline: 12px;
+      border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+      background: var(--color-surface); color: var(--color-text);
+    }
+    .textarea-input { min-height: 320px; line-height: 1.65; resize: vertical; direction: rtl; text-align: start; }
+    .ltr-input { direction: ltr; text-align: start; unicode-bidi: plaintext; }
+    .text-input[aria-invalid="true"], .textarea-input[aria-invalid="true"] { border-color: var(--color-danger); background: var(--color-danger-bg); }
+    .field-help { margin: 0; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+    .field-error { margin: 0; font-size: var(--font-size-xs); font-weight: 700; color: var(--color-danger); }
+
+    .link-button {
+      min-height: auto; padding-block: 4px; padding-inline: 8px;
+      border: 1px solid var(--color-brand-border); border-radius: var(--radius-sm);
+      background: var(--color-brand-subtle); color: var(--color-brand);
+      font-size: var(--font-size-xs); font-weight: 700;
+    }
+
+    .btn-primary { padding-inline: 20px; border: 1px solid var(--color-brand); background: var(--color-brand); color: #ffffff; font-weight: 700; }
+    .btn-primary:hover:not(:disabled) { background: var(--color-brand-hover); border-color: var(--color-brand-hover); }
+    .btn-secondary { padding-inline: 14px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-weight: 700; }
+    .btn-secondary:hover:not(:disabled) { background: var(--color-surface-subtle); }
+    .btn-compact { min-height: 36px; padding-inline: 12px; font-size: var(--font-size-xs); }
+    .btn-danger { padding-inline: 16px; border: 1px solid var(--color-danger); background: var(--color-danger); color: #ffffff; font-weight: 700; }
+
+    .action-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 16px; padding-block-start: 16px; border-block-start: 1px solid var(--color-border); }
+    .ltr-value { direction: ltr; unicode-bidi: embed; }
+
+    /* Report Styles */
+    .pdf-saved-callout {
+      padding-block: 10px; padding-inline: 14px; border-radius: var(--radius-md);
+      border: 1px solid var(--color-success); background: var(--color-success-bg);
+      color: var(--color-text); font-size: var(--font-size-sm); margin-block-end: 16px;
+    }
+    .pdf-saved-callout.is-warning { border-color: var(--color-warning); background: var(--color-warning-bg); }
+    .report-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-block-end: 20px; }
+    .report-kpi-card { padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-subtle); }
+    .report-kpi-card.kpi-success { background: var(--color-success-bg); border-color: var(--color-success); }
+    .report-kpi-card.kpi-danger { background: var(--color-danger-bg); border-color: var(--color-danger); }
+    .report-kpi-label { margin: 0; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+    .report-kpi-val { margin: 4px 0 0; font-size: var(--font-size-xl); font-weight: 700; }
+    .report-section-title { margin: 20px 0 8px; font-size: var(--font-size-md); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .report-sub-box { border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; margin-block-end: 16px; }
+
+    /* Badges & Tables */
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 4px; padding-block: 4px; padding-inline: 12px;
+      border-radius: var(--radius-pill); font-size: var(--font-size-xs); font-weight: 700; white-space: nowrap; border: 1px solid transparent;
+    }
+    .status-ready { background: var(--color-success-bg); color: var(--color-success); border-color: var(--color-success); }
+    .status-waiting { background: var(--color-surface-subtle); color: var(--color-text-muted); border-color: var(--color-border-strong); }
+    .status-loading { background: var(--color-info-bg); color: var(--color-info); border-color: var(--color-info); }
+    .status-warning { background: var(--color-warning-bg); color: var(--color-warning); border-color: var(--color-warning); }
+    .status-error { background: var(--color-danger-bg); color: var(--color-danger); border-color: var(--color-danger); }
+
+    .table-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding-block: 16px; padding-inline: 20px; border-block-end: 1px solid var(--color-border); }
+    .filter-box { min-width: 320px; max-width: 100%; }
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { min-height: var(--size-table-row); padding-block: 12px; padding-inline: 16px; text-align: start; border-block-end: 1px solid var(--color-border); font-size: var(--font-size-sm); }
+    th { background: var(--color-surface-subtle); font-weight: 700; }
+    .empty-state { padding-block: 24px; padding-inline: 20px; text-align: center; color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 35, 55, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { width: 100%; max-width: 540px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-floating); overflow: hidden; }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; padding-block: 16px; padding-inline: 20px; border-block-end: 1px solid var(--color-border); }
+    .dialog-header h2 { margin: 0; font-size: var(--font-size-lg); }
+    .icon-button { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--color-text); font-size: 20px; line-height: 1; }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px; }
+    .theme-option { display: flex; align-items: center; gap: 12px; padding: 12px; text-align: start; border: 1px solid var(--color-border); background: var(--color-surface); font-weight: 700; }
+    .theme-option[aria-pressed="true"] { border-color: var(--brand-primary); background: var(--brand-subtle); box-shadow: inset 0 0 0 1px var(--brand-primary); }
+    .swatch { width: 24px; height: 24px; flex: 0 0 auto; border-radius: var(--radius-pill); border: 1px solid rgba(0, 0, 0, 0.18); }
+    .dialog-body { padding: 20px; }
+    .dialog-body p { margin: 0 0 12px; }
+    .dialog-footer { display: flex; justify-content: flex-end; gap: 12px; padding-block: 16px; padding-inline: 20px; border-block-start: 1px solid var(--color-border); background: var(--color-surface-subtle); }
+    .credit { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+    @media (max-width: 1040px) {
+      .workspace-grid, .contacts-config-grid { grid-template-columns: 1fr; }
+      .summary-strip, .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .app-header { align-items: flex-start; flex-wrap: wrap; padding-inline: 16px; }
+      .header-actions { width: 100%; margin-inline-start: 0; }
+      .header-actions button { flex: 1; }
+      main { padding-block: 20px; padding-inline: 16px; }
+      .summary-strip, .report-kpis, .theme-grid, .meta-list, .intake-buttons-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <h1>משלוח חשבוניות</h1>
+  <header class="app-header">
+    <div class="identity">
+      <div class="logo-slot">
+        <img id="official-logo-img" class="official-logo-img" src="./assets/mot-logo.svg" alt="סמל משרד התחבורה והבטיחות בדרכים" hidden>
+        <button id="logo-placeholder-btn" class="official-logo-placeholder" type="button" title="לחץ לבחירת קובץ לוגו רשמי מאושר של משרד התחבורה" aria-label="לוגו רשמי של משרד התחבורה">לוגו רשמי</button>
+        <input id="logo-file-input" class="sr-only" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp">
+      </div>
+      <div class="identity-copy">
+        <p class="organization">משרד התחבורה והבטיחות בדרכים · מחלקת שירות לקוחות וגבייה · אגף טכנולוגיות דיגיטליות ומידע</p>
+        <div class="system-title-row">
+          <h1 class="system-name">יישומון שליחת חשבוניות</h1>
+          <span class="beta-pill">Beta</span>
+        </div>
+        <p class="system-date" id="system-date"></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="header-button" id="header-new-round-btn" type="button">ניקוי לסבב חדש</button>
+      <button class="header-button" id="open-theme" type="button">הגדרות תצוגה</button>
+      <button class="header-button" id="open-about" type="button">אודות</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="context-header" aria-labelledby="workspace-heading">
+      <div>
+        <h2 id="workspace-heading">קליטת חשבוניות והפקת טיוטות דוא"ל</h2>
+        <p class="context-subtitle">בחר קובץ, קבצים או תיקייה (או גרור קבצים למסך), בדוק וערוך את נוסח ההודעה, ולחץ על כפתור ההפקה. ניתן לבצע מספר סבבים ברצף ללא רענון הדף.</p>
+      </div>
+      <div class="status-cluster">
+        <span id="process-status-badge" class="status-badge status-waiting" role="status" aria-live="polite">● ממתין לבחירה או גרירה</span>
+      </div>
+    </section>
+
+    <div id="feedback-banner" class="alert-banner alert-info" role="alert" aria-live="polite" hidden>
+      <div>
+        <span id="feedback-prefix" class="alert-label"></span>
+        <span id="feedback-text"></span>
+      </div>
+    </div>
+
+    <!-- Contacts Excel Data Source Connection Panel -->
+    <section class="panel panel-spaced" aria-labelledby="contacts-panel-title">
+      <div class="panel-header">
+        <div class="status-cluster">
+          <h3 id="contacts-panel-title">חיבור לקובץ אנשי קשר (אנשי קשר.xlsx)</h3>
+          <span id="contacts-status-badge" class="status-badge status-waiting">● לא מחובר</span>
+        </div>
+        <div class="contacts-header-actions">
+          <span id="contacts-source-summary" class="field-help"></span>
+          <button id="toggle-contacts-panel-btn" class="btn-secondary btn-compact" type="button">הגדרות חיבור / טעינת קובץ</button>
+        </div>
+      </div>
+      <div id="contacts-panel-body" class="panel-body">
+        <div class="contacts-config-grid">
+          <div class="form-stack">
+            <div class="field-group">
+              <label for="contacts-path-input">נתיב הקובץ ברשת / במחשב (תיקייה או נתיב מלא לקובץ)</label>
+              <div class="path-connect-row">
+                <input id="contacts-path-input" class="text-input ltr-input" type="text" value="S:\Collecting_Data_Files\אנשי קשר.xlsx" autocomplete="off">
+                <button id="connect-path-btn" class="btn-primary" type="button">בחר מהנתיב</button>
+              </div>
+              <p class="field-help">הלחיצה מעתיקה את הנתיב ופותחת חלון בחירת קובץ (או גרור את הקובץ אנשי קשר.xlsx לתיבה משמאל).</p>
+            </div>
+            <div class="checkbox-row">
+              <input id="cache-contacts-chk" type="checkbox" checked>
+              <label for="cache-contacts-chk">זכור את טבלת אנשי הקשר שנטענה בזיכרון המקומי של הדפדפן לטעינות הבאות</label>
+            </div>
+          </div>
+
+          <div id="contacts-dropzone" class="contacts-dropzone" tabindex="0" role="button" aria-label="אזור גרירת קובץ אנשי קשר Excel או לחיצה לבחירת קובץ">
+            <p class="contacts-dropzone-title">גרור לכאן את הקובץ אנשי קשר.xlsx</p>
+            <p class="contacts-dropzone-sub">או לחץ לבחירת קובץ Excel / CSV ידנית מהמחשב</p>
+            <button id="browse-contacts-btn" class="btn-secondary btn-compact" type="button">בחירת קובץ אנשי קשר...</button>
+            <input id="contacts-file-input" class="sr-only" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Operational KPIs -->
+    <section class="summary-strip" aria-label="נתוני עבודה פעילים">
+      <div class="metric-box">
+        <p class="metric-label">מאגר אנשי קשר פעיל</p>
+        <p class="metric-value" id="metric-contacts">0 לקוחות</p>
+      </div>
+      <div class="metric-box">
+        <p class="metric-label">בחירה ממתינה להפקה</p>
+        <p class="metric-value" id="metric-staged">טרם נבחרו קבצים</p>
+      </div>
+      <div class="metric-box">
+        <p class="metric-label">אופן הפקה צפוי</p>
+        <p class="metric-value" id="metric-mode">—</p>
+      </div>
+      <div class="metric-box">
+        <p class="metric-label">טיוטות שהופקו בסשן</p>
+        <p class="metric-value" id="metric-count">0</p>
+      </div>
+    </section>
+
+    <!-- Unified Two-Column Workspace -->
+    <form id="invoice-form" novalidate>
+      <div class="workspace-grid">
+        <!-- Column 1: ONE Unified Intake Area + Conditional Single-Invoice Identification -->
+        <section class="panel" aria-labelledby="intake-panel-title">
+          <div class="panel-header">
+            <h3 id="intake-panel-title">1. בחירה או גרירה של חשבוניות</h3>
+          </div>
+          <div class="panel-body">
+            <div id="pdf-dropzone" class="dropzone" aria-label="אזור יחיד לבחירה או גרירה של חשבוניות">
+              <p class="dropzone-title">בחר קובץ, קבצים או תיקייה — או גרור קובצי PDF לכאן</p>
+              <p class="dropzone-hint">
+                <strong>בחירה בכפתורים:</strong> מעבירה חשבוניות ל-"הוכנו טיוטות מיילים", שומרת טיוטות EML ב-"מיילים לשליחה" ומפיקה דוח PDF מסכם.<br>
+                <strong>גרירה למסך:</strong> ללא העברת קבצים וללא דוח מסכם — קובצי ה-EML יורדים לתיקיית "הורדות".
+              </p>
+              <div class="intake-buttons-grid">
+                <button class="btn-secondary" id="btn-pick-single" type="button">בחירת קובץ</button>
+                <button class="btn-secondary" id="btn-pick-multi" type="button">בחירת קבצים</button>
+                <button class="btn-primary" id="btn-pick-folder" type="button">בחירת תיקייה</button>
+              </div>
+              <input id="single-pdf-input" class="sr-only" type="file" accept="application/pdf,.pdf">
+              <input id="multi-pdf-input" class="sr-only" type="file" accept="application/pdf,.pdf" multiple>
+              <input id="fallback-dir-input" class="sr-only" type="file" webkitdirectory directory multiple>
+            </div>
+
+            <div id="staged-summary-box" class="staged-box" hidden>
+              <div class="staged-header">
+                <p id="staged-summary-title" class="staged-title"></p>
+                <span id="staged-mode-pill" class="status-badge status-loading"></span>
+              </div>
+              <p id="staged-summary-rules" class="staged-rules"></p>
+            </div>
+
+            <div id="batch-progress-box" class="batch-progress-box" hidden>
+              <div class="progress-meta">
+                <span id="batch-progress-label">מפיק טיוטות...</span>
+                <span id="batch-progress-counts">0 / 0</span>
+              </div>
+              <div class="progress-track">
+                <div id="batch-progress-fill" class="progress-fill"></div>
+              </div>
+              <p id="batch-progress-current-file" class="field-help" style="margin-block-start:4px;"></p>
+            </div>
+
+            <div id="multi-invoice-notice" class="multi-mode-notice" hidden>
+              <strong>מצב עבודה מרובה קבצים:</strong> נטענו מספר קבצים להפקה. שדות הזיהוי הפרטניים אינם מוצגים במצב זה.
+              תוכל לבדוק ולערוך משמאל את תבנית ההודעה (השאר את <code>&lt;שם הלקוח&gt;</code> ו-<code>&lt;כותרת החשבונית&gt;</code> במקומם כדי שישתבצו אוטומטית לכל חשבונית), וללחוץ על כפתור ההפקה בתחתית הטופס.
+            </div>
+
+            <div id="single-invoice-fields-wrap" hidden>
+              <div id="detected-meta-box" class="detected-meta" hidden>
+                <p class="detected-meta-title">נתוני בקרה שזוהו בחשבונית:</p>
+                <dl class="meta-list">
+                  <div>
+                    <dt>מספר חשבון מכירה</dt>
+                    <dd id="meta-sale-account">—</dd>
+                  </div>
+                  <div>
+                    <dt>מס' המסמך החשבונאי</dt>
+                    <dd id="meta-accounting-doc">—</dd>
+                  </div>
+                  <div>
+                    <dt>סה"כ לתשלום (ש"ח)</dt>
+                    <dd id="meta-total-amount">—</dd>
+                  </div>
+                  <div>
+                    <dt>מספר עמודים בקובץ</dt>
+                    <dd id="meta-page-count">—</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="form-stack form-stack-spaced">
+                <div class="field-group">
+                  <label for="recipient-account-input">מספר מקבל החשבון (מפתח קישור לאנשי קשר)</label>
+                  <input id="recipient-account-input" class="text-input ltr-input" type="text" autocomplete="off">
+                  <div id="contact-lookup-strip" class="lookup-result-strip lookup-missing" hidden></div>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label for="customer-name-input">שם הלקוח שזוהה<span class="required-mark" aria-hidden="true">*</span></label>
+                    <button id="toggle-customer-source" class="link-button" type="button" hidden>החלף לשם מקבל חשבון</button>
+                  </div>
+                  <input id="customer-name-input" class="text-input" type="text" autocomplete="off" aria-describedby="customer-error">
+                  <p id="customer-error" class="field-error" hidden>יש להזין את שם הלקוח.</p>
+                </div>
+
+                <div class="field-group">
+                  <label for="invoice-title-input">כותרת החשבונית שזוהתה<span class="required-mark" aria-hidden="true">*</span></label>
+                  <input id="invoice-title-input" class="text-input" type="text" autocomplete="off" aria-describedby="title-help title-error">
+                  <p id="title-help" class="field-help">בנושא הדוא"ל תתווסף אוטומטית הקידומת "חשבונית ממשרד התחבורה: " לפני כותרת זו.</p>
+                  <p id="title-error" class="field-error" hidden>יש להזין את כותרת החשבונית.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Column 2: Subject Preview, Message Body Review/Edit & Execution / Reset Controls -->
+        <section class="panel" aria-labelledby="composer-panel-title">
+          <div class="panel-header">
+            <h3 id="composer-panel-title">2. עריכת נוסח ההודעה והפעלה</h3>
+          </div>
+          <div class="panel-body">
+            <div class="form-stack">
+              <div id="single-to-field-group" class="field-group" hidden>
+                <label for="to-emails-input">אל (נמענים מתוך קובץ אנשי הקשר – ללא העתקים)</label>
+                <input id="to-emails-input" class="text-input ltr-input" type="text" value="" autocomplete="off" aria-describedby="to-help to-error">
+                <p id="to-help" class="field-help">מתמלא אוטומטית מקובץ אנשי הקשר לפי מספר מקבל החשבון. אם לא נמצא נמען השדה נשאר ריק.</p>
+                <p id="to-error" class="field-error" hidden>אחת או יותר מכתובות הדוא"ל שהוזנו בשדה "אל" אינה תקינה.</p>
+              </div>
+
+              <div class="subject-preview-strip" aria-live="polite">
+                <strong>נושא הדוא"ל שיופק:</strong>
+                <span id="email-subject-preview">חשבונית ממשרד התחבורה: &lt;כותרת החשבונית&gt;</span>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label id="email-body-label" for="email-body-textarea">נוסח ההודעה (ניתן לעריכה לפני ההפקה)<span class="required-mark" aria-hidden="true">*</span></label>
+                  <button id="restore-template-btn" class="link-button" type="button" hidden>איפוס לנוסח ברירת המחדל</button>
+                </div>
+                <textarea id="email-body-textarea" class="textarea-input" dir="rtl" required aria-describedby="body-help body-error"></textarea>
+                <p id="body-help" class="field-help">בחשבונית בודדת מוצג הנוסח עם פרטי החשבונית שזוהתה. בריבוי חשבוניות מוצגת התבנית שבה ישובצו אוטומטית <code>&lt;שם הלקוח&gt;</code> ו-<code>&lt;כותרת החשבונית&gt;</code> לכל מכתב.</p>
+                <p id="body-error" class="field-error" hidden>תוכן ההודעה אינו יכול להיות ריק.</p>
+              </div>
+
+              <div class="action-bar">
+                <button id="primary-action-btn" class="btn-primary" type="submit" disabled>הפקת טיוטות מייל</button>
+                <button id="reset-form-btn" class="btn-secondary" type="button">ניקוי לסבב חדש</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+
+    <!-- Summary Report Panel (Generated ONLY for Button-Selection Mode, NOT Drag Mode) -->
+    <section id="batch-report-panel" class="panel panel-spaced" aria-labelledby="batch-report-title" hidden>
+      <div class="panel-header">
+        <div class="status-cluster">
+          <h3 id="batch-report-title">דוח מסכם להפקת טיוטות חשבוניות</h3>
+          <span id="batch-report-timestamp" class="field-help"></span>
+        </div>
+        <div class="contacts-header-actions">
+          <button id="report-new-round-btn" class="btn-secondary btn-compact" type="button">ניקוי והתחלת סבב חדש</button>
+          <button id="export-report-pdf-btn" class="btn-primary btn-compact" type="button">שמירה / הורדה חוזרת של דוח PDF</button>
+          <button id="export-report-csv-btn" class="btn-secondary btn-compact" type="button">ייצוא ל-Excel (.csv)</button>
+          <button id="close-report-btn" class="btn-secondary btn-compact" type="button">סגירת דוח</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="report-pdf-save-status" class="pdf-saved-callout" hidden></div>
+
+        <div class="report-kpis">
+          <div class="report-kpi-card">
+            <p class="report-kpi-label">סה"כ קבצים שנסרקו</p>
+            <p class="report-kpi-val" id="rep-kpi-total">0</p>
+          </div>
+          <div class="report-kpi-card kpi-success">
+            <p class="report-kpi-label">חשבוניות שהוכנה להן טיוטה</p>
+            <p class="report-kpi-val" id="rep-kpi-sent">0</p>
+          </div>
+          <div class="report-kpi-card kpi-danger">
+            <p class="report-kpi-label">חשבוניות שלא נשלחו</p>
+            <p class="report-kpi-val" id="rep-kpi-failed">0</p>
+          </div>
+          <div class="report-kpi-card">
+            <p class="report-kpi-label">קבצים שאינם חשבונית (דולגו)</p>
+            <p class="report-kpi-val" id="rep-kpi-ignored">0</p>
+          </div>
+        </div>
+
+        <h4 class="report-section-title">
+          <span class="status-badge status-ready">✓ הוכנו טיוטות מיילים</span>
+          <span>רשימת החשבוניות שטופלו בהצלחה</span>
+        </h4>
+        <div class="report-sub-box">
+          <div class="table-wrapper">
+            <table id="rep-sent-table" hidden>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>שם הקובץ</th>
+                  <th>מס' מקבל חשבון</th>
+                  <th>שם הלקוח</th>
+                  <th>נושא המייל שהופק</th>
+                  <th>נמענים (To)</th>
+                  <th>שמירת טיוטה והעברת חשבונית</th>
+                </tr>
+              </thead>
+              <tbody id="rep-sent-tbody"></tbody>
+            </table>
+            <div id="rep-sent-empty" class="empty-state">לא נמצאו חשבוניות שהופקה להן טיוטה בריצה זו.</div>
+          </div>
+        </div>
+
+        <h4 class="report-section-title">
+          <span class="status-badge status-error">✕ לא נשלחו</span>
+          <span>רשימת החשבוניות שלא נשלחו ומדוע לא הצליח לשלוח אותן</span>
+        </h4>
+        <div class="report-sub-box">
+          <div class="table-wrapper">
+            <table id="rep-failed-table" hidden>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>שם הקובץ</th>
+                  <th>מס' מקבל חשבון</th>
+                  <th>שם הלקוח</th>
+                  <th>כותרת החשבונית</th>
+                  <th>סיבת אי-השליחה (נשארו בתיקייה המקורית)</th>
+                </tr>
+              </thead>
+              <tbody id="rep-failed-tbody"></tbody>
+            </table>
+            <div id="rep-failed-empty" class="empty-state">כל החשבוניות שזוהו בריצה זו טופלו בהצלחה! אין חשבוניות שנכשלו.</div>
+          </div>
+        </div>
+
+        <div id="rep-ignored-summary" class="field-help" hidden></div>
+      </div>
+    </section>
+
+    <!-- Session Drafts History Table -->
+    <section class="panel" aria-labelledby="history-panel-title">
+      <div class="panel-header">
+        <h3 id="history-panel-title">יומן כל הטיוטות שהופקו בסשן הנוכחי</h3>
+      </div>
+      <div class="table-toolbar">
+        <div class="field-group filter-box">
+          <label for="history-filter-input">סינון לפי מספר מקבל חשבון, שם לקוח, נושא או נמען</label>
+          <input id="history-filter-input" class="text-input" type="search" autocomplete="off">
+        </div>
+        <button id="clear-history-btn" class="btn-secondary" type="button" hidden>ניקוי יומן סשן</button>
+      </div>
+      <div class="table-wrapper">
+        <table id="history-table" hidden>
+          <thead>
+            <tr>
+              <th>שעה</th>
+              <th>אופן הפקה</th>
+              <th>מס' מקבל חשבון</th>
+              <th>אל (To)</th>
+              <th>שם הלקוח</th>
+              <th>נושא הדוא"ל</th>
+              <th>מיקום / הורדת עותק</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+        <div id="history-empty" class="empty-state">טרם הופקו טיוטות בסשן זה.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Theme Modal -->
+  <div id="theme-dialog" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="theme-title" hidden>
+    <div class="modal-card">
+      <div class="dialog-header">
+        <h2 id="theme-title">בחירת ערכת צבע</h2>
+        <button class="icon-button" type="button" data-close="theme-dialog" aria-label="סגירה">×</button>
+      </div>
+      <div class="theme-grid" id="theme-options"></div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div id="about-dialog" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
+    <div class="modal-card">
+      <div class="dialog-header">
+        <h2 id="about-title">אודות המערכת</h2>
+        <button class="icon-button" type="button" data-close="about-dialog" aria-label="סגירה">×</button>
+      </div>
+      <div class="dialog-body">
+        <p><strong>יישומון שליחת חשבוניות</strong> · <span class="status-badge status-loading">גרסת Beta</span></p>
+        <p>גרסת מערכת: 2.1.0 · 17 בדצמבר 2026</p>
+        <p>מערכת עזר תפעולית לקליטת חשבוניות PDF מאזור קליטה אחוד (קובץ, קבצים, תיקייה או גרירה), תיקון כיווניות סוגריים וראשי תיבות בשמות לקוחות, בדיקת ועריכת נוסח ההודעה לפני ההפקה, הצלבת נמענים מול קובץ אנשי הקשר, ניהול תת-תיקיות אוטומטי והפקת דוח PDF מרובה-עמודים.</p>
+        <p>משרד התחבורה והבטיחות בדרכים · מחלקת שירות לקוחות וגבייה · אגף טכנולוגיות דיגיטליות ומידע</p>
+        <p class="credit">Developed by Aviv Matsa</p>
+        <p class="credit">פותח בסיוע כלי AI, בכפוף לבקרה ואישור אנושיים.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Clear Modal -->
+  <div id="confirm-clear-dialog" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-clear-title" hidden>
+    <div class="modal-card">
+      <div class="dialog-header">
+        <h2 id="confirm-clear-title">אישור ניקוי יומן טיוטות</h2>
+        <button class="icon-button" type="button" data-close="confirm-clear-dialog" aria-label="סגירה">×</button>
+      </div>
+      <div class="dialog-body">
+        <p>האם למחוק את כל רשומות הטיוטות שנוצרו בסשן הנוכחי?</p>
+      </div>
+      <div class="dialog-footer">
+        <button class="btn-secondary" type="button" data-close="confirm-clear-dialog">ביטול</button>
+        <button class="btn-danger" id="confirm-clear-yes" type="button">מחק יומן סשן</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client-Side Libraries: SheetJS (XLSX), PDF.js & jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var DEFAULT_CONTACTS_PATH = 'S:\\Collecting_Data_Files\\אנשי קשר.xlsx';
+      var DEFAULT_CONTACTS_FILENAME = 'אנשי קשר.xlsx';
+      var PROCESSED_PDF_SUBFOLDER_NAME = 'הוכנו טיוטות מיילים';
+      var EML_OUTPUT_SUBFOLDER_NAME = 'מיילים לשליחה';
+      var EMAIL_SUBJECT_PREFIX = 'חשבונית ממשרד התחבורה: ';
+      var PLACEHOLDER_CUSTOMER = '<שם הלקוח>';
+      var PLACEHOLDER_TITLE = '<כותרת החשבונית>';
+
+      var hasBrowserDirectoryPicker = typeof window.showDirectoryPicker === 'function';
+      var hasBrowserOpenFilePicker = typeof window.showOpenFilePicker === 'function';
+
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      /* 1. Themes, Brackets & Helpers */
+      var themes = [
+        { id: 'azure', he: 'כחול חי', color: '#0969c3' },
+        { id: 'turquoise', he: 'טורקיז', color: '#008c95' },
+        { id: 'emerald', he: 'אזמרגד', color: '#00875a' },
+        { id: 'violet', he: 'סגול', color: '#7047c8' },
+        { id: 'raspberry', he: 'פטל', color: '#c52a68' },
+        { id: 'sunset', he: 'כתום שקיעה', color: '#d95d20' }
+      ];
+      var migrations = { ocean: 'azure', forest: 'emerald', plum: 'violet' };
+      var themeOptions = document.getElementById('theme-options');
+
+      var BRACKET_MIRROR_MAP = {
+        '(': ')', ')': '(',
+        '[': ']', ']': '[',
+        '{': '}', '}': '{',
+        '<': '>', '>': '<'
+      };
+
+      function mirrorBracketChars(str) {
+        var out = [];
+        for (var i = 0; i < str.length; i += 1) {
+          var ch = str.charAt(i);
+          out.push(BRACKET_MIRROR_MAP[ch] || ch);
+        }
+        return out.join('');
+      }
+
+      // Repairs any inverted logical bracket pairs like `)מימון(` -> `(מימון)` while leaving valid `(מימון)` untouched
+      function repairInvertedBrackets(str) {
+        if (!str) return '';
+        var pairs = [['(', ')'], ['[', ']'], ['{', '}']];
+        var chars = String(str).split('');
+
+        for (var p = 0; p < pairs.length; p += 1) {
+          var openCh = pairs[p][0];
+          var closeCh = pairs[p][1];
+          var depth = 0;
+
+          for (var i = 0; i < chars.length; i += 1) {
+            var ch = chars[i];
+            if (ch === openCh) {
+              depth += 1;
+            } else if (ch === closeCh) {
+              if (depth > 0) {
+                depth -= 1;
+              } else {
+                // Unmatched closing bracket at depth 0: check if a matching opening bracket follows before another close
+                var foundOpen = -1;
+                for (var j = i + 1; j < chars.length; j += 1) {
+                  if (chars[j] === closeCh) break;
+                  if (chars[j] === openCh) {
+                    foundOpen = j;
+                    break;
+                  }
+                }
+                if (foundOpen !== -1) {
+                  chars[i] = openCh;
+                  chars[foundOpen] = closeCh;
+                  depth = 1;
+                }
+              }
+            }
+          }
+        }
+        return chars.join('');
+      }
+
+      function trimStr(val) {
+        return String(val == null ? '' : val).replace(/^[\s\u00A0\u200E\u200F\u202A-\u202E]+|[\s\u00A0\u200E\u200F\u202A-\u202E]+$/g, '');
+      }
+      function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+      function buildEmailSubject(rawInvoiceTitle) {
+        var cleanTitle = trimStr(rawInvoiceTitle);
+        if (!cleanTitle) return EMAIL_SUBJECT_PREFIX + PLACEHOLDER_TITLE;
+        if (cleanTitle.indexOf('חשבונית ממשרד התחבורה:') === 0) {
+          var rest = trimStr(cleanTitle.slice('חשבונית ממשרד התחבורה:'.length));
+          return EMAIL_SUBJECT_PREFIX + (rest || PLACEHOLDER_TITLE);
+        }
+        return EMAIL_SUBJECT_PREFIX + cleanTitle;
+      }
+
+      function buildTimestampForFilename(dateObj) {
+        var d = dateObj || new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '_' +
+               pad2(d.getHours()) + '-' + pad2(d.getMinutes()) + '-' + pad2(d.getSeconds());
+      }
+      function formatDisplayDateTimeHe(dateObj) {
+        var d = dateObj || new Date();
+        return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' +
+               pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+      }
+      function isValidThemeId(id) {
+        for (var i = 0; i < themes.length; i += 1) { if (themes[i].id === id) return true; }
+        return false;
+      }
+      function safeStorageGet(key) { try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch (_) { return null; } }
+      function safeStorageSet(key, val) { try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (_) {} }
+      function safeStorageRemove(key) { try { if (window.localStorage) window.localStorage.removeItem(key); } catch (_) {} }
+
+      function applyTheme(themeId) {
+        var safeId = isValidThemeId(themeId) ? themeId : 'azure';
+        document.documentElement.setAttribute('data-theme', safeId);
+        safeStorageSet('amis-theme', safeId);
+        var btns = document.querySelectorAll('.theme-option');
+        for (var i = 0; i < btns.length; i += 1) {
+          btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme') === safeId ? 'true' : 'false');
+        }
+      }
+
+      for (var tIdx = 0; tIdx < themes.length; tIdx += 1) {
+        (function (theme) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'theme-option';
+          btn.setAttribute('data-theme', theme.id);
+          btn.innerHTML = '<span class="swatch" style="background:' + theme.color + ';"></span><span>' + theme.he + '</span>';
+          btn.addEventListener('click', function () {
+            applyTheme(theme.id);
+            closeModal('theme-dialog');
+            document.getElementById('open-theme').focus();
+          });
+          themeOptions.appendChild(btn);
+        })(themes[tIdx]);
+      }
+
+      var savedTh = safeStorageGet('amis-theme');
+      applyTheme(migrations[savedTh] || savedTh || 'azure');
+
+      try {
+        document.getElementById('system-date').textContent = new Intl.DateTimeFormat('he-IL', { dateStyle: 'long', timeZone: 'Asia/Jerusalem' }).format(new Date());
+      } catch (_) {
+        document.getElementById('system-date').textContent = new Date().toLocaleDateString('he-IL');
+      }
+
+      var logoImg = document.getElementById('official-logo-img');
+      var logoPlaceholderBtn = document.getElementById('logo-placeholder-btn');
+      var logoFileInput = document.getElementById('logo-file-input');
+
+      function showOfficialLogo(src) { logoImg.src = src; logoImg.hidden = false; logoPlaceholderBtn.hidden = true; }
+      logoImg.addEventListener('load', function () { logoImg.hidden = false; logoPlaceholderBtn.hidden = true; });
+      logoImg.addEventListener('error', function () {
+        var cachedLogo = safeStorageGet('mot-official-logo-data');
+        if (cachedLogo && logoImg.src !== cachedLogo) { showOfficialLogo(cachedLogo); return; }
+        logoImg.hidden = true; logoPlaceholderBtn.hidden = false;
+      });
+      var savedLogo = safeStorageGet('mot-official-logo-data');
+      if (savedLogo) showOfficialLogo(savedLogo); else logoImg.src = './assets/mot-logo.svg';
+
+      logoPlaceholderBtn.addEventListener('click', function () { logoFileInput.click(); });
+      logoImg.addEventListener('click', function () { logoFileInput.click(); });
+      logoFileInput.addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var dataUrl = String(reader.result || '');
+          if (dataUrl.indexOf('data:image/') === 0) {
+            safeStorageSet('mot-official-logo-data', dataUrl);
+            showOfficialLogo(dataUrl);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function openModal(id) { var el = document.getElementById(id); if (el) el.hidden = false; }
+      function closeModal(id) { var el = document.getElementById(id); if (el) el.hidden = true; }
+      document.getElementById('open-theme').addEventListener('click', function () { openModal('theme-dialog'); });
+      document.getElementById('open-about').addEventListener('click', function () { openModal('about-dialog'); });
+      var closeBtns = document.querySelectorAll('[data-close]');
+      for (var cIdx = 0; cIdx < closeBtns.length; cIdx += 1) {
+        closeBtns[cIdx].addEventListener('click', function () { closeModal(this.getAttribute('data-close')); });
+      }
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeModal('theme-dialog'); closeModal('about-dialog'); closeModal('confirm-clear-dialog'); }
+      });
+
+      /* 2. State & DOM */
+      var state = {
+        roundToken: 0,
+        intakeOrigin: 'none',
+        sourceLabel: '',
+        stagedItems: [],
+        stagedDirHandle: null,
+        isSingleMode: false,
+        singlePdfBytes: null,
+        payerCustomerName: '',
+        recipientCustomerName: '',
+        usingRecipientName: false,
+        bodyCustomized: false,
+        isProcessing: false,
+        contactsLoaded: false,
+        contactsCount: 0,
+        contactsMap: {},
+        lastBatchReport: null,
+        history: []
+      };
+
+      var primaryActionBtn = document.getElementById('primary-action-btn');
+      var resetFormBtn = document.getElementById('reset-form-btn');
+      var headerNewRoundBtn = document.getElementById('header-new-round-btn');
+      var reportNewRoundBtn = document.getElementById('report-new-round-btn');
+
+      var contactsStatusBadge = document.getElementById('contacts-status-badge');
+      var contactsSourceSummary = document.getElementById('contacts-source-summary');
+      var toggleContactsPanelBtn = document.getElementById('toggle-contacts-panel-btn');
+      var contactsPanelBody = document.getElementById('contacts-panel-body');
+      var contactsPathInput = document.getElementById('contacts-path-input');
+      var connectPathBtn = document.getElementById('connect-path-btn');
+      var cacheContactsChk = document.getElementById('cache-contacts-chk');
+      var contactsDropzone = document.getElementById('contacts-dropzone');
+      var browseContactsBtn = document.getElementById('browse-contacts-btn');
+      var contactsFileInput = document.getElementById('contacts-file-input');
+
+      var dropzone = document.getElementById('pdf-dropzone');
+      var btnPickSingle = document.getElementById('btn-pick-single');
+      var btnPickMulti = document.getElementById('btn-pick-multi');
+      var btnPickFolder = document.getElementById('btn-pick-folder');
+      var singlePdfInput = document.getElementById('single-pdf-input');
+      var multiPdfInput = document.getElementById('multi-pdf-input');
+      var fallbackDirInput = document.getElementById('fallback-dir-input');
+
+      var stagedSummaryBox = document.getElementById('staged-summary-box');
+      var stagedSummaryTitle = document.getElementById('staged-summary-title');
+      var stagedModePill = document.getElementById('staged-mode-pill');
+      var stagedSummaryRules = document.getElementById('staged-summary-rules');
+
+      var batchProgressBox = document.getElementById('batch-progress-box');
+      var batchProgressLabel = document.getElementById('batch-progress-label');
+      var batchProgressCounts = document.getElementById('batch-progress-counts');
+      var batchProgressFill = document.getElementById('batch-progress-fill');
+      var batchProgressCurrentFile = document.getElementById('batch-progress-current-file');
+
+      var multiInvoiceNotice = document.getElementById('multi-invoice-notice');
+      var singleInvoiceFieldsWrap = document.getElementById('single-invoice-fields-wrap');
+      var singleToFieldGroup = document.getElementById('single-to-field-group');
+
+      var recipientAccountInput = document.getElementById('recipient-account-input');
+      var contactLookupStrip = document.getElementById('contact-lookup-strip');
+      var customerInput = document.getElementById('customer-name-input');
+      var titleInput = document.getElementById('invoice-title-input');
+      var toEmailsInput = document.getElementById('to-emails-input');
+      var emailSubjectPreview = document.getElementById('email-subject-preview');
+      var emailBodyLabel = document.getElementById('email-body-label');
+      var emailBodyTextarea = document.getElementById('email-body-textarea');
+      var restoreTemplateBtn = document.getElementById('restore-template-btn');
+
+      var customerError = document.getElementById('customer-error');
+      var titleError = document.getElementById('title-error');
+      var toError = document.getElementById('to-error');
+      var bodyError = document.getElementById('body-error');
+      var toggleCustomerBtn = document.getElementById('toggle-customer-source');
+      var invoiceForm = document.getElementById('invoice-form');
+
+      var statusBadge = document.getElementById('process-status-badge');
+      var feedbackBanner = document.getElementById('feedback-banner');
+      var feedbackPrefix = document.getElementById('feedback-prefix');
+      var feedbackText = document.getElementById('feedback-text');
+
+      var metricContacts = document.getElementById('metric-contacts');
+      var metricStaged = document.getElementById('metric-staged');
+      var metricMode = document.getElementById('metric-mode');
+      var metricCount = document.getElementById('metric-count');
+
+      var detectedMetaBox = document.getElementById('detected-meta-box');
+      var metaSaleAccount = document.getElementById('meta-sale-account');
+      var metaAccountingDoc = document.getElementById('meta-accounting-doc');
+      var metaTotalAmount = document.getElementById('meta-total-amount');
+      var metaPageCount = document.getElementById('meta-page-count');
+
+      var batchReportPanel = document.getElementById('batch-report-panel');
+      var batchReportTimestamp = document.getElementById('batch-report-timestamp');
+      var reportPdfSaveStatus = document.getElementById('report-pdf-save-status');
+      var repKpiTotal = document.getElementById('rep-kpi-total');
+      var repKpiSent = document.getElementById('rep-kpi-sent');
+      var repKpiFailed = document.getElementById('rep-kpi-failed');
+      var repKpiIgnored = document.getElementById('rep-kpi-ignored');
+      var repSentTable = document.getElementById('rep-sent-table');
+      var repSentTbody = document.getElementById('rep-sent-tbody');
+      var repSentEmpty = document.getElementById('rep-sent-empty');
+      var repFailedTable = document.getElementById('rep-failed-table');
+      var repFailedTbody = document.getElementById('rep-failed-tbody');
+      var repFailedEmpty = document.getElementById('rep-failed-empty');
+      var repIgnoredSummary = document.getElementById('rep-ignored-summary');
+      var exportReportPdfBtn = document.getElementById('export-report-pdf-btn');
+      var exportReportCsvBtn = document.getElementById('export-report-csv-btn');
+      var closeReportBtn = document.getElementById('close-report-btn');
+
+      var historyFilterInput = document.getElementById('history-filter-input');
+      var historyTable = document.getElementById('history-table');
+      var historyTbody = document.getElementById('history-tbody');
+      var historyEmpty = document.getElementById('history-empty');
+      var clearHistoryBtn = document.getElementById('clear-history-btn');
+      var confirmClearYes = document.getElementById('confirm-clear-yes');
+
+      /* 3. Clean Workspace Reset Helper */
+      function resetWorkspaceForNewRound(options) {
+        var opts = options || {};
+        state.roundToken += 1;
+        state.intakeOrigin = 'none';
+        state.sourceLabel = '';
+        state.stagedItems = [];
+        state.stagedDirHandle = null;
+        state.isSingleMode = false;
+        state.singlePdfBytes = null;
+        state.payerCustomerName = '';
+        state.recipientCustomerName = '';
+        state.usingRecipientName = false;
+
+        if (!opts.preserveCustomTemplate) {
+          state.bodyCustomized = false;
+        }
+
+        singlePdfInput.value = '';
+        multiPdfInput.value = '';
+        fallbackDirInput.value = '';
+
+        recipientAccountInput.value = '';
+        customerInput.value = '';
+        titleInput.value = '';
+        toEmailsInput.value = '';
+        metaSaleAccount.textContent = '—';
+        metaAccountingDoc.textContent = '—';
+        metaTotalAmount.textContent = '—';
+        metaPageCount.textContent = '—';
+
+        contactLookupStrip.hidden = true;
+        toggleCustomerBtn.hidden = true;
+        detectedMetaBox.hidden = true;
+        batchProgressBox.hidden = true;
+        batchProgressFill.style.width = '0%';
+
+        if (!opts.keepReportVisible) {
+          batchReportPanel.hidden = true;
+        }
+
+        clearFieldErrors();
+        if (!opts.keepBanner) {
+          hideBanner();
+        }
+        if (!opts.keepStatusBadge) {
+          setStatusBadge('waiting', '● ממתין לבחירה או גרירה');
+        }
+
+        syncComposerBodyWithMode();
+        updateWorkspaceUi();
+      }
+
+      /* 4. Contacts Excel Engine */
+      function resolveContactsFilePath(rawInputPath) {
+        var p = trimStr(rawInputPath) || DEFAULT_CONTACTS_PATH;
+        p = p.replace(/^"+|"+$/g, '');
+        if (!/\.(xlsx|xls|csv)$/i.test(p)) {
+          var sep = p.indexOf('/') !== -1 && p.indexOf('\\') === -1 ? '/' : '\\';
+          if (p.charAt(p.length - 1) !== '\\' && p.charAt(p.length - 1) !== '/') p += sep;
+          p += DEFAULT_CONTACTS_FILENAME;
+        }
+        return p;
+      }
+
+      function normalizeAccountIdKey(rawVal) {
+        if (rawVal == null) return '';
+        var s = trimStr(rawVal);
+        if (!s || s.toLowerCase() === 'nan') return '';
+        s = s.replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '').replace(/\.0+$/, '').replace(/[\s,]/g, '');
+        if (/^\d+$/.test(s)) s = s.replace(/^0+/, '') || '0';
+        return s;
+      }
+
+      function extractRawEmailPart(entry) {
+        var angleMatch = String(entry || '').match(/<([^<>]+)>$/);
+        return angleMatch ? trimStr(angleMatch[1]) : trimStr(entry);
+      }
+
+      function isValidEmailAddress(addr) {
+        var emailPart = extractRawEmailPart(addr);
+        return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(emailPart);
+      }
+
+      function sanitizeAndSplitContactEmails(rawCell) {
+        var s = trimStr(rawCell);
+        if (!s || s.toLowerCase() === 'nan') return [];
+        var rawTokens = s.split(/[;,]+/);
+        var cleaned = [];
+        var seenLower = {};
+
+        for (var i = 0; i < rawTokens.length; i += 1) {
+          var tok = trimStr(rawTokens[i]).replace(/^['"]+|['"]+$/g, '');
+          tok = trimStr(tok);
+          if (!tok) continue;
+          if (tok.indexOf('<') === -1 && tok.charAt(tok.length - 1) === '>') tok = trimStr(tok.slice(0, -1));
+          if (tok.indexOf('>') === -1 && tok.charAt(0) === '<') tok = trimStr(tok.slice(1));
+
+          var angleMatch = tok.match(/^(.+?)\s*<([^<>]+)>$/);
+          var addrOnly = '';
+          var formattedTok = '';
+
+          if (angleMatch) {
+            var disp = trimStr(angleMatch[1]).replace(/^['"]+|['"]+$/g, '');
+            addrOnly = trimStr(angleMatch[2]).replace(/^['"]+|['"]+$/g, '');
+            formattedTok = disp.toLowerCase() === addrOnly.toLowerCase() ? addrOnly : (disp + ' <' + addrOnly + '>');
+          } else {
+            var spaceEmailMatch = tok.match(/^(.+?)\s+([^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,})$/);
+            if (spaceEmailMatch) {
+              addrOnly = trimStr(spaceEmailMatch[2]);
+              formattedTok = trimStr(spaceEmailMatch[1]) + ' <' + addrOnly + '>';
+            } else {
+              addrOnly = tok;
+              formattedTok = tok;
+            }
+          }
+
+          if (!isValidEmailAddress(formattedTok)) continue;
+          var lowerKey = addrOnly.toLowerCase();
+          if (!seenLower[lowerKey]) {
+            seenLower[lowerKey] = true;
+            cleaned.push(formattedTok);
+          }
+        }
+        return cleaned;
+      }
+
+      function buildContactsMapFromRows(rows2D) {
+        if (!rows2D || !rows2D.length) throw new Error('קובץ אנשי הקשר ריק.');
+        var headerRowIdx = 0, idCol = 0, companyCol = 1, emailCol = 2, foundHeaders = false;
+        var maxScan = Math.min(rows2D.length, 10);
+
+        for (var r = 0; r < maxScan; r += 1) {
+          var row = rows2D[r] || [];
+          var candidateId = -1, candidateCompany = -1, candidateEmail = -1;
+          for (var c = 0; c < row.length; c += 1) {
+            var cellText = trimStr(row[c]);
+            if (!cellText) continue;
+            if (/מקבל\s*ה?חשבון|מספר\s*לקוח|מס'\s*לקוח|מזהה\s*לקוח/.test(cellText)) candidateId = c;
+            else if (/חברה|שם\s*לקוח|שם\s*מקבל|לקוח/.test(cellText)) candidateCompany = c;
+            else if (/מייל|דוא"ל|דואל|אימייל|email/i.test(cellText)) candidateEmail = c;
+          }
+          if (candidateId !== -1 && candidateEmail !== -1) {
+            headerRowIdx = r; idCol = candidateId; emailCol = candidateEmail;
+            companyCol = candidateCompany !== -1 ? candidateCompany : (idCol === 0 ? 1 : 0);
+            foundHeaders = true;
+            break;
+          }
+        }
+
+        var map = {}, uniqueCount = 0;
+        for (var i = foundHeaders ? headerRowIdx + 1 : 0; i < rows2D.length; i += 1) {
+          var dataRow = rows2D[i];
+          if (!dataRow || !dataRow.length) continue;
+          var key = normalizeAccountIdKey(dataRow[idCol]);
+          if (!key || !/^\d+$/.test(key)) continue;
+
+          var companyName = companyCol >= 0 && companyCol < dataRow.length
+            ? repairInvertedBrackets(trimStr(dataRow[companyCol]))
+            : '';
+          var emails = sanitizeAndSplitContactEmails(dataRow[emailCol]);
+
+          if (!map[key]) {
+            map[key] = { company: companyName, emails: emails };
+            uniqueCount += 1;
+          } else {
+            if (!map[key].company && companyName) map[key].company = companyName;
+            var existingLower = {};
+            for (var e1 = 0; e1 < map[key].emails.length; e1 += 1) existingLower[extractRawEmailPart(map[key].emails[e1]).toLowerCase()] = true;
+            for (var e2 = 0; e2 < emails.length; e2 += 1) {
+              var rawPart = extractRawEmailPart(emails[e2]).toLowerCase();
+              if (!existingLower[rawPart]) { existingLower[rawPart] = true; map[key].emails.push(emails[e2]); }
+            }
+          }
+        }
+        if (uniqueCount === 0) throw new Error('לא נמצאו מספרי מקבל חשבון תקינים בקובץ.');
+        return { map: map, count: uniqueCount };
+      }
+
+      function activateContactsDictionary(contactsMap, count, sourceLabel, persistCache) {
+        state.contactsMap = contactsMap;
+        state.contactsCount = count;
+        state.contactsLoaded = true;
+        contactsStatusBadge.className = 'status-badge status-ready';
+        contactsStatusBadge.textContent = '✓ מחובר (' + count + ' לקוחות)';
+        contactsSourceSummary.textContent = sourceLabel;
+        metricContacts.textContent = count + ' לקוחות';
+        contactsPanelBody.hidden = true;
+        toggleContactsPanelBtn.textContent = 'הגדרות חיבור / החלפת קובץ';
+
+        if (persistCache && cacheContactsChk.checked) {
+          safeStorageSet('mot-contacts-cached-v1', JSON.stringify({
+            savedAt: formatDisplayDateTimeHe(new Date()), sourceLabel: sourceLabel, count: count, map: contactsMap
+          }));
+        }
+        if (state.isSingleMode && trimStr(recipientAccountInput.value)) {
+          applyRecipientLookupForAccount(recipientAccountInput.value);
+        }
+      }
+
+      function handleContactsExcelFileObject(file) {
+        if (!file || !/\.(xlsx|xls|csv)$/i.test(file.name)) {
+          showBanner('danger', 'סוג קובץ שגוי:', 'יש לבחור קובץ Excel (.xlsx / .xls) או CSV.');
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            if (!window.XLSX) throw new Error('ספריית Excel אינה זמינה.');
+            var wb = window.XLSX.read(new Uint8Array(reader.result), { type: 'array' });
+            var rows2D = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+            var parsed = buildContactsMapFromRows(rows2D);
+            activateContactsDictionary(parsed.map, parsed.count, 'נטען מקובץ: ' + file.name, true);
+            showBanner('success', 'קובץ אנשי הקשר נטען:', 'נטענו ' + parsed.count + ' לקוחות מתוך "' + file.name + '".');
+          } catch (err) {
+            contactsStatusBadge.className = 'status-badge status-error';
+            contactsStatusBadge.textContent = '✕ שגיאה בקובץ';
+            showBanner('danger', 'שגיאה בפענוח אנשי הקשר:', err && err.message ? err.message : 'שגיאת מבנה.');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      function tryRestoreCachedContacts() {
+        var rawCache = safeStorageGet('mot-contacts-cached-v1');
+        if (!rawCache) return false;
+        try {
+          var c = JSON.parse(rawCache);
+          if (c && c.map && c.count > 0) {
+            activateContactsDictionary(c.map, c.count, (c.sourceLabel || 'אנשי קשר.xlsx') + ' (נשמר מקומית ב-' + (c.savedAt || '') + ')', false);
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      function lookupEmailsForAccountId(rawAccountId) {
+        var normKey = normalizeAccountIdKey(rawAccountId);
+        if (!normKey) return { normKey: '', recordFound: false, emails: [], company: '', reason: 'לא זוהה מספר מקבל חשבון בחשבונית' };
+        if (!state.contactsLoaded) return { normKey: normKey, recordFound: false, emails: [], company: '', reason: 'קובץ אנשי הקשר אינו מחובר' };
+        var record = state.contactsMap[normKey];
+        if (!record) return { normKey: normKey, recordFound: false, emails: [], company: '', reason: 'מספר מקבל חשבון ' + normKey + ' לא נמצא בקובץ אנשי הקשר' };
+        if (!record.emails || !record.emails.length) {
+          return { normKey: normKey, recordFound: true, emails: [], company: record.company || '', reason: 'לקוח ' + normKey + ' (' + (record.company || '') + ') מופיע ללא כתובת מייל' };
+        }
+        return { normKey: normKey, recordFound: true, emails: record.emails.slice(0), company: record.company || '', reason: '' };
+      }
+
+      function applyRecipientLookupForAccount(rawAccountId) {
+        var res = lookupEmailsForAccountId(rawAccountId);
+        toEmailsInput.removeAttribute('aria-invalid');
+        toError.hidden = true;
+        if (!res.normKey) {
+          toEmailsInput.value = '';
+          contactLookupStrip.hidden = true;
+          return { found: false, hasEmails: false, company: '' };
+        }
+        if (res.emails.length > 0) {
+          toEmailsInput.value = res.emails.join('; ');
+          contactLookupStrip.className = 'lookup-result-strip lookup-found';
+          contactLookupStrip.textContent = '✓ אותר באנשי הקשר' + (res.company ? ' (' + res.company + ')' : '') + ' · ' + res.emails.length + ' נמענים';
+          contactLookupStrip.hidden = false;
+          return { found: true, hasEmails: true, company: res.company };
+        }
+        toEmailsInput.value = '';
+        contactLookupStrip.className = 'lookup-result-strip lookup-missing';
+        contactLookupStrip.textContent = res.reason + ' – שדה הנמענים הושאר ריק.';
+        contactLookupStrip.hidden = false;
+        return { found: res.recordFound, hasEmails: false, company: res.company };
+      }
+
+      /* 5. Template & RTL HTML */
+      function buildDefaultEmailTemplate(customerName, invoiceTitle) {
+        var rawCust = trimStr(customerName);
+        var cleanCustomer = rawCust ? repairInvertedBrackets(rawCust) : PLACEHOLDER_CUSTOMER;
+        var cleanTitle = trimStr(invoiceTitle) || PLACEHOLDER_TITLE;
+        return [
+          'לכבוד ' + cleanCustomer + ' , ',
+          '',
+          'שלום רב,',
+          '',
+          'מצורפת חשבונית חדשה : ' + cleanTitle,
+          'יש לשלם חשבון זה לאגף הכספים/משרד התחבורה ',
+          "קריית הממשלה, רחוב בנק ישראל 5 (בניין ג'נרי A), ת.ד. 867, ירושלים, מיקוד 9100801",
+          'או בזיכוי חשבוננו 0-24618-5 בבנק הדואר סניף ראשי ירושלים, סמל בנק 09-001.',
+          '** עם התשלום אבקשכם לציין את מספר החשבון המצוין לעיל **.',
+          'ניתן לשלם באמצעות שרת התשלומים, בכרטיס אשראי ובהעברה בנקאית באינטרנט.',
+          '',
+          'https://ecom.gov.il/voucherspa/input/414',
+          '',
+          'בכבוד רב',
+          'צוות קשרי לקוחות וגבייה',
+          'customer@mot.gov.il'
+        ].join('\n');
+      }
+
+      function resolveBatchTemplateForInvoice(templateText, customerName, invoiceTitle) {
+        var safeCust = repairInvertedBrackets(trimStr(customerName));
+        var safeTitle = trimStr(invoiceTitle);
+        return String(templateText || '')
+          .replace(/<\s*שם\s+הלקוח\s*>/g, safeCust)
+          .replace(/<\s*כותרת\s+החשבונית\s*>/g, safeTitle);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function linkifyEscapedLine(rawLine) {
+        var tokenRegex = /(https?:\/\/[^\s<>"']+|[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})/g;
+        var result = '', lastIndex = 0, match;
+        while ((match = tokenRegex.exec(rawLine)) !== null) {
+          if (match.index > lastIndex) result += escapeHtml(rawLine.slice(lastIndex, match.index));
+          var token = match[1], safeToken = escapeHtml(token);
+          var href = /^https?:\/\//i.test(token) ? safeToken : 'mailto:' + safeToken;
+          result += '<a href="' + href + '" style="color:#0969c3;text-decoration:underline;"><span dir="ltr" style="direction:ltr;unicode-bidi:embed;">' + safeToken + '</span></a>';
+          lastIndex = match.index + token.length;
+        }
+        if (lastIndex < rawLine.length) result += escapeHtml(rawLine.slice(lastIndex));
+        return result;
+      }
+
+      function buildOutlookRtlHtmlFromBody(bodyText) {
+        var normalizedLines = String(bodyText || '').replace(/\r\n/g, '\n').split('\n');
+        var pStyle = "margin:0 0 6pt 0;direction:rtl;unicode-bidi:embed;text-align:right;font-family:Arial,'Noto Sans Hebrew',sans-serif;font-size:11pt;line-height:1.5;color:#1f2933;";
+        var paragraphs = [];
+        for (var i = 0; i < normalizedLines.length; i += 1) {
+          var line = normalizedLines[i];
+          paragraphs.push(!trimStr(line)
+            ? '<p class="MsoNormal" dir="rtl" align="right" style="' + pStyle + '">&nbsp;</p>'
+            : '<p class="MsoNormal" dir="rtl" align="right" style="' + pStyle + '">' + linkifyEscapedLine(line) + '</p>');
+        }
+        return [
+          '\uFEFF<!DOCTYPE html>',
+          '<html lang="he" dir="rtl" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">',
+          '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta charset="utf-8">',
+          '<style>body,table,td,div,p{direction:rtl !important;text-align:right !important;unicode-bidi:embed;font-family:Arial,"Noto Sans Hebrew",sans-serif;}p.MsoNormal{margin:0 0 6pt 0;direction:rtl;text-align:right;}</style></head>',
+          '<body lang="HE" dir="rtl" style="margin:0;padding:12pt;direction:rtl;text-align:right;unicode-bidi:embed;font-family:Arial,\'Noto Sans Hebrew\',sans-serif;font-size:11pt;color:#1f2933;">',
+          '<table dir="rtl" align="right" width="100%" border="0" cellspacing="0" cellpadding="0" role="presentation" style="width:100%;border-collapse:collapse;direction:rtl;text-align:right;mso-table-dir:bidirect;">',
+          '<tr><td dir="rtl" align="right" valign="top" style="direction:rtl;text-align:right;unicode-bidi:embed;">',
+          paragraphs.join('\r\n'),
+          '</td></tr></table></body></html>'
+        ].join('\r\n');
+      }
+
+      function updateSubjectPreview() {
+        if (state.isSingleMode && state.stagedItems.length === 1) {
+          emailSubjectPreview.textContent = buildEmailSubject(titleInput.value);
+        } else {
+          emailSubjectPreview.textContent = EMAIL_SUBJECT_PREFIX + PLACEHOLDER_TITLE;
+        }
+      }
+
+      function syncComposerBodyWithMode() {
+        updateSubjectPreview();
+        if (state.bodyCustomized) { restoreTemplateBtn.hidden = false; return; }
+        restoreTemplateBtn.hidden = true;
+        if (state.isSingleMode && state.stagedItems.length === 1) {
+          emailBodyTextarea.value = buildDefaultEmailTemplate(customerInput.value, titleInput.value);
+        } else {
+          emailBodyTextarea.value = buildDefaultEmailTemplate(PLACEHOLDER_CUSTOMER, PLACEHOLDER_TITLE);
+        }
+      }
+
+      function setStatusBadge(mode, text) { statusBadge.className = 'status-badge status-' + mode; statusBadge.textContent = text; }
+      function showBanner(kind, prefix, message) {
+        feedbackBanner.className = 'alert-banner alert-' + kind;
+        feedbackPrefix.textContent = prefix;
+        feedbackText.textContent = message;
+        feedbackBanner.hidden = false;
+      }
+      function hideBanner() { feedbackBanner.hidden = true; }
+
+      function updateWorkspaceUi() {
+        var count = state.stagedItems.length;
+        var hasStaged = count > 0;
+        var isDrag = state.intakeOrigin === 'drag';
+
+        updateSubjectPreview();
+        btnPickSingle.disabled = state.isProcessing;
+        btnPickMulti.disabled = state.isProcessing;
+        btnPickFolder.disabled = state.isProcessing;
+        headerNewRoundBtn.disabled = state.isProcessing;
+        resetFormBtn.disabled = state.isProcessing;
+
+        if (!hasStaged) {
+          metricStaged.textContent = 'טרם נבחרו קבצים';
+          metricMode.textContent = '—';
+          stagedSummaryBox.hidden = true;
+          singleInvoiceFieldsWrap.hidden = true;
+          singleToFieldGroup.hidden = true;
+          multiInvoiceNotice.hidden = true;
+          emailBodyLabel.innerHTML = 'תבנית נוסח ההודעה (ניתן לעריכה לפני ההפקה)<span class="required-mark" aria-hidden="true">*</span>';
+          primaryActionBtn.textContent = 'הפקת טיוטות מייל';
+          primaryActionBtn.disabled = true;
+          return;
+        }
+
+        metricStaged.textContent = count === 1 ? ('קובץ אחד: ' + state.stagedItems[0].name) : (count + ' קבצים (' + state.sourceLabel + ')');
+
+        if (isDrag) {
+          metricMode.textContent = 'גרירה (להורדות)';
+          stagedSummaryBox.className = 'staged-box is-drag-mode';
+          stagedModePill.className = 'status-badge status-waiting';
+          stagedModePill.textContent = 'מצב גרירה';
+          stagedSummaryTitle.textContent = count === 1 ? ('נגרר קובץ אחד: ' + state.stagedItems[0].name) : ('נגררו ' + count + ' קבצים לעיבוד');
+          stagedSummaryRules.textContent = 'במצב גרירה: לא מועברים קבצים לתת-תיקיות ולא מופק דוח מסכם. בלחיצה על ההפקה קובצי ה-EML יירדו לתיקיית "הורדות".';
+        } else {
+          metricMode.textContent = 'בחירה (תת-תיקיות + דוח PDF)';
+          stagedSummaryBox.className = 'staged-box';
+          stagedModePill.className = 'status-badge status-loading';
+          stagedModePill.textContent = 'מצב בחירה מנוהל';
+          stagedSummaryTitle.textContent = count === 1 ? ('נבחר קובץ אחד: ' + state.stagedItems[0].name) : ('נבחרו ' + count + ' קבצים מתוך: ' + state.sourceLabel);
+          stagedSummaryRules.textContent = 'בלחיצה על ההפקה: הטיוטות יישמרו ב-"' + EML_OUTPUT_SUBFOLDER_NAME + '", החשבוניות שטופלו יועברו ל-"' + PROCESSED_PDF_SUBFOLDER_NAME + '", ודוח PDF מסכם יישמר בתיקיית המקור.';
+        }
+        stagedSummaryBox.hidden = false;
+
+        if (state.isSingleMode) {
+          singleInvoiceFieldsWrap.hidden = false;
+          singleToFieldGroup.hidden = false;
+          multiInvoiceNotice.hidden = true;
+          emailBodyLabel.innerHTML = 'נוסח ההודעה לחשבונית זו (כולל הפרטים שזוהו – ניתן לעריכה)<span class="required-mark" aria-hidden="true">*</span>';
+          primaryActionBtn.textContent = isDrag ? 'הפקת טיוטת מייל להורדות (.eml)' : 'הפקת טיוטה ל-"מיילים לשליחה" ודוח מסכם';
+        } else {
+          singleInvoiceFieldsWrap.hidden = true;
+          singleToFieldGroup.hidden = true;
+          multiInvoiceNotice.hidden = false;
+          emailBodyLabel.innerHTML = 'תבנית ההודעה לכל החשבוניות שנבחרו (ניתן לעריכה לפני ההפקה)<span class="required-mark" aria-hidden="true">*</span>';
+          primaryActionBtn.textContent = isDrag ? ('הפקת טיוטות להורדות (' + count + ' קבצים)') : ('הפקת טיוטות, העברה לתת-תיקיות ודוח PDF (' + count + ' קבצים)');
+        }
+
+        primaryActionBtn.disabled = state.isProcessing;
+      }
+
+      /* 6. MOT SAP Invoice PDF Parser — FIXED v2.1.0 (Bracket Mirroring + Exact Gap Spacing) */
+      function reverseStringChars(s) {
+        var arr = [];
+        for (var i = s.length - 1; i >= 0; i -= 1) arr.push(s.charAt(i));
+        return arr.join('');
+      }
+
+      function detectVisualHebrew(rawStrings) {
+        var joined = rawStrings.join(' ');
+        if (/ןובשח|שדוח|חוקל|םלשמ|הריכמ|תיריע|לבקמ/.test(joined)) return true;
+        var sF = 0, eF = 0;
+        for (var i = 0; i < rawStrings.length; i += 1) {
+          var words = rawStrings[i].match(/[\u05d0-\u05ea]{2,}/g) || [];
+          for (var j = 0; j < words.length; j += 1) {
+            if (/^[\u05da\u05dd\u05df\u05e3\u05e5]/.test(words[j])) sF += 1;
+            if (/[\u05da\u05dd\u05df\u05e3\u05e5]$/.test(words[j])) eF += 1;
+          }
+        }
+        return sF > eF;
+      }
+
+      /**
+       * Converts a visual-LTR PDF token into logical RTL order:
+       * - Preserves LTR character order inside alphanumeric/URL runs (`1993`, `11.26`, `06/24`, `https://...`, `A`).
+       * - Reverses Hebrew & punctuation runs right-to-left AND mirrors Bidi bracket glyphs (`(` <-> `)`, `[` <-> `]`, `{` <-> `}`, `<` <-> `>`).
+       */
+      function normalizeVisualToken(tokenStr, isVisual) {
+        if (!isVisual) return tokenStr;
+        var ltrRunRegex = /[A-Za-z0-9]+(?:[./:\-_@%?&=+]+[A-Za-z0-9]+)*/g;
+        var parts = [];
+        var lastIndex = 0;
+        var match;
+
+        while ((match = ltrRunRegex.exec(tokenStr)) !== null) {
+          if (match.index > lastIndex) {
+            var nonLtr = tokenStr.slice(lastIndex, match.index);
+            parts.push(mirrorBracketChars(reverseStringChars(nonLtr)));
+          }
+          parts.push(match[0]);
+          lastIndex = match.index + match[0].length;
+        }
+        if (lastIndex < tokenStr.length) {
+          var tail = tokenStr.slice(lastIndex);
+          parts.push(mirrorBracketChars(reverseStringChars(tail)));
+        }
+
+        parts.reverse();
+        return parts.join('');
+      }
+
+      /**
+       * Assembles right-to-left sorted tokens within a single column zone:
+       * - Keeps consecutive Latin words (e.g. `ON` + `LINE`) in LTR word order.
+       * - Inserts a space `' '` ONLY when physical gap > 2.2pt, so touching characters like
+       *   `כ`+`.`+`א`+`.`+`ל`, `בע`+`"`+`מ`, and `(`+`מימון`+`)` fuse cleanly without extra spaces!
+       */
+      function assembleZoneTokens(zoneTokens, isVisual) {
+        if (!zoneTokens || !zoneTokens.length) return '';
+        var tokens = zoneTokens.slice(0);
+
+        if (isVisual && tokens.length > 1) {
+          var isAsciiWord = function (s) {
+            return /^[A-Za-z0-9]+(?:[./:\-_][A-Za-z0-9]+)*$/.test(s) && /[A-Za-z]/.test(s);
+          };
+          var i = 0;
+          while (i < tokens.length) {
+            if (isAsciiWord(tokens[i].str)) {
+              var j = i + 1;
+              while (j < tokens.length && isAsciiWord(tokens[j].str)) {
+                var gapLatin = tokens[j - 1].x - (tokens[j].x + (tokens[j].w || 0));
+                if (gapLatin > 20) break;
+                j += 1;
+              }
+              if (j - i > 1) {
+                var ltrWords = [];
+                for (var k = j - 1; k >= i; k -= 1) ltrWords.push(tokens[k].str);
+                var leftX = tokens[j - 1].x;
+                var rightEdge = tokens[i].x + (tokens[i].w || 0);
+                var merged = {
+                  str: ltrWords.join(' '),
+                  x: leftX,
+                  y: tokens[i].y,
+                  w: rightEdge - leftX
+                };
+                tokens.splice(i, j - i, merged);
+              }
+            }
+            i += 1;
+          }
+        }
+
+        var out = [];
+        for (var idx = 0; idx < tokens.length; idx += 1) {
+          if (idx > 0) {
+            var prev = tokens[idx - 1];
+            var cur = tokens[idx];
+            var gap = prev.x - (cur.x + (cur.w || 0));
+            if (gap > 2.2) {
+              out.push(' ');
+            }
+          }
+          out.push(tokens[idx].str);
+        }
+        return cleanSegmentSpacing(out.join(''));
+      }
+
+      function cleanSegmentSpacing(segText) {
+        var s = repairInvertedBrackets(segText);
+        s = s
+          .replace(/\s+/g, ' ')
+          .replace(/\s*-\s*/g, '-')
+          .replace(/([\u0590-\u05ff])\s*"\s*([\u0590-\u05ff])/g, '$1"$2')
+          .replace(/([\u0590-\u05ff])\s*'\s*([\u0590-\u05ff])/g, "$1'$2")
+          .replace(/(מס|רח|תל|עיר)\s*['׳]/g, "$1'")
+          .replace(/\(\s+/g, '(')
+          .replace(/\s+\)/g, ')')
+          .replace(/\[\s+/g, '[')
+          .replace(/\s+\]/g, ']')
+          .replace(/([\u0590-\u05ffA-Za-z0-9])\(/g, '$1 (')
+          .replace(/\)([\u0590-\u05ffA-Za-z0-9])/g, ') $1')
+          .replace(/\s*:\s*/g, ': ');
+        return trimStr(s);
+      }
+
+      function sanitizeExtractedCustomerName(rawName) {
+        var s = repairInvertedBrackets(trimStr(rawName || ''));
+        s = s.replace(/\s*מס(?:פר|['׳])?\s*ה?מסמך\s*ה?חשבונאי\s*:?\s*[0-9]*/g, ' ');
+        s = s.replace(/\s*מספר\s*חשבון\s*מכירה\s*:?\s*[0-9]*/g, ' ');
+        s = s.replace(/\s*(?:עותק|מקור)\s*$/g, '');
+        return cleanSegmentSpacing(s);
+      }
+
+      function getMotColumnZone(xRightEdge, pageWidth) {
+        var ratio = xRightEdge / (pageWidth > 0 ? pageWidth : 842);
+        if (ratio >= 0.632) return 0;
+        if (ratio >= 0.33) return 1;
+        return 2;
+      }
+
+      function getValueOrAdjacentZoneValue(segments, idx, labelRegex) {
+        var cur = segments[idx];
+        var m = cur.text.match(labelRegex);
+        if (!m) return '';
+        var inlineVal = trimStr(m[1] || '');
+        if (inlineVal) return inlineVal;
+        if (idx + 1 < segments.length && segments[idx + 1].zone === cur.zone && Math.abs(segments[idx + 1].y - cur.y) <= 3.5) {
+          var nextText = trimStr(segments[idx + 1].text);
+          if (nextText && nextText.indexOf(':') === -1) return nextText;
+        }
+        return '';
+      }
+
+      function findNextRightColumnContinuation(segments, startIdx, baseY) {
+        for (var k = startIdx + 1; k < segments.length; k += 1) {
+          var cand = segments[k];
+          var dy = baseY - cand.y;
+          if (Math.abs(dy) <= 3.5) continue;
+          if (Math.abs(dy) > 22) break;
+          if (cand.zone !== 0) continue;
+          if (cand.text.indexOf(':') === -1 && !/חשבון\s+חודש|מספר\s+מזהה|מקבל\s+ה?חשבון|לקוח\s+משלם|רחוב|מיקוד|עיר/.test(cand.text)) {
+            return trimStr(cand.text);
+          }
+          break;
+        }
+        return '';
+      }
+
+      function extractMotFieldsFromSegments(segments, pageCount) {
+        var invoiceTitle = '', payerName = '', recipientName = '', explicitRecipientAccount = '', payerAccount = '', saleAccount = '', accountingDoc = '', totalAmount = '';
+        var fullPageText = segments.map(function (s) { return s.text; }).join('\n');
+        var hasInvoiceMarkers = /חשבון\s*חיוב\s*לקוח|מספר\s*חשבון\s*מכירה|המסמך\s*החשבונאי|מקבל\s*ה?חשבון|לקוח\s*משלם|חשבון\s+חודש\s+[0-9]{1,2}[\/.\-][0-9]{2,4}/.test(fullPageText);
+
+        for (var i = 0; i < segments.length; i += 1) {
+          var line = segments[i].text;
+          if (!invoiceTitle) {
+            var tm = line.match(/(חשבון\s+חודש\s+[0-9]{1,2}[\/.\-][0-9]{2,4})/);
+            if (tm) invoiceTitle = trimStr(tm[1]);
+            else if (/^חשבון\s+(חודש|תקופתי|חיוב\s+חודשי)/.test(line) && !/חיוב\s*לקוח/.test(line)) invoiceTitle = trimStr(line);
+          }
+          if (!explicitRecipientAccount) {
+            var rA = getValueOrAdjacentZoneValue(segments, i, /מס(?:פר|['׳])?\s*מקבל\s*ה?חשבון\s*:?\s*(.*)$/);
+            if (rA) { var dR = rA.match(/([0-9]{1,12})/); if (dR) explicitRecipientAccount = dR[1]; }
+          }
+          if (!payerAccount) {
+            var pA = getValueOrAdjacentZoneValue(segments, i, /מס(?:פר|['׳])?\s*לקוח\s*משלם\s*:?\s*(.*)$/);
+            if (pA) { var dP = pA.match(/([0-9]{1,12})/); if (dP) payerAccount = dP[1]; }
+          }
+          if (!payerName) {
+            var pN = getValueOrAdjacentZoneValue(segments, i, /שם\s*לקוח\s*משלם\s*:\s*(.*)$/);
+            if (pN) {
+              payerName = sanitizeExtractedCustomerName(pN);
+              var pC = findNextRightColumnContinuation(segments, i, segments[i].y);
+              if (pC) payerName = sanitizeExtractedCustomerName(payerName + ' ' + pC);
+            }
+          }
+          if (!recipientName) {
+            var rN = getValueOrAdjacentZoneValue(segments, i, /שם\s*מקבל\s*ה?חשבון\s*:\s*(.*)$/);
+            if (rN) {
+              recipientName = sanitizeExtractedCustomerName(rN);
+              var rC = findNextRightColumnContinuation(segments, i, segments[i].y);
+              if (rC) recipientName = sanitizeExtractedCustomerName(recipientName + ' ' + rC);
+            }
+          }
+          if (!saleAccount) {
+            var sA = getValueOrAdjacentZoneValue(segments, i, /מספר\s*חשבון\s*מכירה\s*:\s*(.*)$/);
+            if (sA) { var mS = sA.match(/([0-9]+)/); if (mS) saleAccount = mS[1]; }
+          }
+          if (!accountingDoc) {
+            var aD = getValueOrAdjacentZoneValue(segments, i, /המסמך\s*החשבונאי\s*:\s*(.*)$/);
+            if (aD) { var mD = aD.match(/([0-9]+)/); if (mD) accountingDoc = mD[1]; }
+          }
+          if (!totalAmount && /סה"כ|סהכ/.test(line)) {
+            var tA = getValueOrAdjacentZoneValue(segments, i, /לתשלום\s*:\s*(.*)$/);
+            if (tA) { var mT = tA.match(/([0-9,.]+)/); if (mT) totalAmount = mT[1]; }
+          }
+        }
+
+        if (!explicitRecipientAccount && !payerAccount) {
+          var fbR = fullPageText.match(/מקבל\s*ה?חשבון\s*:\s*([0-9]{1,12})/);
+          if (fbR) explicitRecipientAccount = fbR[1];
+          var fbP = fullPageText.match(/לקוח\s*משלם\s*:\s*([0-9]{1,12})/);
+          if (fbP) payerAccount = fbP[1];
+        }
+
+        var resolvedAccountId = explicitRecipientAccount || payerAccount || '';
+        if (explicitRecipientAccount && payerAccount && state.contactsLoaded &&
+            !state.contactsMap[normalizeAccountIdKey(explicitRecipientAccount)] &&
+            state.contactsMap[normalizeAccountIdKey(payerAccount)]) {
+          resolvedAccountId = payerAccount;
+        }
+
+        return {
+          isInvoice: Boolean(hasInvoiceMarkers || invoiceTitle || saleAccount || accountingDoc || explicitRecipientAccount || payerAccount),
+          pageCount: pageCount || 1,
+          invoiceTitle: invoiceTitle,
+          recipientAccountId: resolvedAccountId,
+          payerName: payerName,
+          recipientName: recipientName,
+          saleAccount: saleAccount,
+          accountingDoc: accountingDoc,
+          totalAmount: totalAmount
+        };
+      }
+
+      function extractMotInvoiceViaPdfJs(pdfUint8, onSuccess, onError) {
+        if (!window.pdfjsLib || !window.pdfjsLib.getDocument) { onError(new Error('PDFJS_UNAVAILABLE')); return; }
+        try {
+          window.pdfjsLib.getDocument({ data: pdfUint8 }).promise.then(function (pdfDoc) {
+            var pageCount = pdfDoc.numPages;
+            pdfDoc.getPage(1).then(function (page) {
+              var viewport = page.getViewport({ scale: 1.0 });
+              var pageWidth = viewport && viewport.width ? viewport.width : 842;
+              page.getTextContent().then(function (textContent) {
+                var rawItems = [], rawStrings = [];
+                for (var k = 0; k < textContent.items.length; k += 1) {
+                  var item = textContent.items[k];
+                  if (!item.str || !trimStr(item.str)) continue;
+                  rawStrings.push(item.str);
+                  rawItems.push({ str: trimStr(item.str), x: item.transform[4], y: item.transform[5], w: item.width || 0 });
+                }
+                var isVisual = detectVisualHebrew(rawStrings);
+                var items = rawItems.map(function (it) {
+                  return { str: normalizeVisualToken(it.str, isVisual), x: it.x, y: it.y, w: it.w };
+                });
+
+                var rows = [];
+                for (var r = 0; r < items.length; r += 1) {
+                  var it = items[r], targetRow = null;
+                  for (var rr = 0; rr < rows.length; rr += 1) {
+                    if (Math.abs(rows[rr].y - it.y) <= 3.2) { targetRow = rows[rr]; break; }
+                  }
+                  if (targetRow) targetRow.items.push(it); else rows.push({ y: it.y, items: [it] });
+                }
+                rows.sort(function (a, b) { return b.y - a.y; });
+
+                var segments = [];
+                for (var rowIdx = 0; rowIdx < rows.length; rowIdx += 1) {
+                  var row = rows[rowIdx];
+                  row.items.sort(function (a, b) { return b.x - a.x; });
+                  var currentTokens = [], currentZone = -1, prev = null;
+                  for (var t2 = 0; t2 < row.items.length; t2 += 1) {
+                    var tok = row.items[t2];
+                    var tokRightEdge = tok.x + (tok.w || 0);
+                    var tokZone = getMotColumnZone(tokRightEdge, pageWidth);
+                    if (prev) {
+                      var gap = prev.x - tokRightEdge;
+                      if (tokZone !== currentZone || gap > 115) {
+                        segments.push({
+                          y: row.y,
+                          zone: currentZone,
+                          xStart: currentTokens[0].x,
+                          text: assembleZoneTokens(currentTokens, isVisual)
+                        });
+                        currentTokens = [];
+                        currentZone = tokZone;
+                      }
+                    } else {
+                      currentZone = tokZone;
+                    }
+                    currentTokens.push(tok);
+                    prev = tok;
+                  }
+                  if (currentTokens.length) {
+                    segments.push({
+                      y: row.y,
+                      zone: currentZone,
+                      xStart: currentTokens[0].x,
+                      text: assembleZoneTokens(currentTokens, isVisual)
+                    });
+                  }
+                }
+                onSuccess(extractMotFieldsFromSegments(segments, pageCount));
+              }, onError);
+            }, onError);
+          }, onError);
+        } catch (err) {
+          onError(err);
+        }
+      }
+
+      /* 7. Clean Browser Subfolder Operations (Zero Scripts Created!) */
+      function saveEmlToSubfolderBrowserFs(parentDirHandle, emlFileName, emlBlob, onDone) {
+        if (!parentDirHandle || typeof parentDirHandle.getDirectoryHandle !== 'function') {
+          triggerBlobDownload(emlBlob, emlFileName);
+          onDone({ savedInFolder: false, note: 'הורד לתיקיית ההורדות' });
+          return;
+        }
+        parentDirHandle.getDirectoryHandle(EML_OUTPUT_SUBFOLDER_NAME, { create: true }).then(function (emlDirHandle) {
+          function writeWithName(finalName) {
+            emlDirHandle.getFileHandle(finalName, { create: true }).then(function (fh) {
+              fh.createWritable().then(function (w) {
+                w.write(emlBlob).then(function () {
+                  w.close().then(function () {
+                    onDone({ savedInFolder: true, note: 'נשמר ב-"' + EML_OUTPUT_SUBFOLDER_NAME + '"' });
+                  }, function () { triggerBlobDownload(emlBlob, finalName); onDone({ savedInFolder: false, note: 'הורד להורדות' }); });
+                });
+              }, function () { triggerBlobDownload(emlBlob, finalName); onDone({ savedInFolder: false, note: 'הורד להורדות' }); });
+            }, function () { triggerBlobDownload(emlBlob, finalName); onDone({ savedInFolder: false, note: 'הורד להורדות' }); });
+          }
+          emlDirHandle.getFileHandle(emlFileName, { create: false }).then(function () {
+            writeWithName(emlFileName.replace(/\.eml$/i, '') + '_' + buildTimestampForFilename(new Date()) + '.eml');
+          }, function () { writeWithName(emlFileName); });
+        }, function () {
+          triggerBlobDownload(emlBlob, emlFileName);
+          onDone({ savedInFolder: false, note: 'הורד להורדות' });
+        });
+      }
+
+      function moveFileToProcessedSubfolderBrowserFs(parentDirHandle, fileName, pdfUint8, onDone) {
+        if (!parentDirHandle || typeof parentDirHandle.getDirectoryHandle !== 'function') {
+          onDone({ moved: false, note: 'קובץ המקור לא הועבר' });
+          return;
+        }
+        parentDirHandle.getDirectoryHandle(PROCESSED_PDF_SUBFOLDER_NAME, { create: true }).then(function (procDirHandle) {
+          function writeAndRemove(targetName) {
+            procDirHandle.getFileHandle(targetName, { create: true }).then(function (dfh) {
+              dfh.createWritable().then(function (w) {
+                w.write(pdfUint8).then(function () {
+                  w.close().then(function () {
+                    parentDirHandle.removeEntry(fileName).then(function () {
+                      onDone({ moved: true, note: 'הועבר ל-"' + PROCESSED_PDF_SUBFOLDER_NAME + '"' });
+                    }, function () {
+                      onDone({ moved: false, note: 'הועתק ל-"' + PROCESSED_PDF_SUBFOLDER_NAME + '"' });
+                    });
+                  }, function () { onDone({ moved: false, note: 'שגיאה בסגירת הקובץ' }); });
+                });
+              }, function () { onDone({ moved: false, note: 'אין הרשאת כתיבה לתיקייה' }); });
+            }, function () { onDone({ moved: false, note: 'שגיאה ביצירת קובץ בתת-התיקייה' }); });
+          }
+          procDirHandle.getFileHandle(fileName, { create: false }).then(function () {
+            var dotIdx = fileName.lastIndexOf('.');
+            var base = dotIdx !== -1 ? fileName.slice(0, dotIdx) : fileName;
+            var ext = dotIdx !== -1 ? fileName.slice(dotIdx) : '';
+            writeAndRemove(base + '_' + buildTimestampForFilename(new Date()) + ext);
+          }, function () { writeAndRemove(fileName); });
+        }, function () { onDone({ moved: false, note: 'לא ניתן ליצור תת-תיקייה' }); });
+      }
+
+      /* 8. Multi-Page RTL PDF Report Engine (Native Canvas 2D + jsPDF) */
+      function wrapCanvasTextLines(ctx, text, maxWidthPx) {
+        var raw = String(text == null ? '' : text);
+        if (!raw) return [''];
+        var paragraphs = raw.split(/\r?\n/), lines = [];
+        for (var p = 0; p < paragraphs.length; p += 1) {
+          var para = trimStr(paragraphs[p]);
+          if (!para) { lines.push(''); continue; }
+          var tokens = para.replace(/([;])/g, '$1 ').split(/\s+/), currentLine = '';
+          for (var w = 0; w < tokens.length; w += 1) {
+            var word = tokens[w];
+            if (!word) continue;
+            var testLine = currentLine ? (currentLine + ' ' + word) : word;
+            if (ctx.measureText(testLine).width <= maxWidthPx) {
+              currentLine = testLine;
+            } else {
+              if (currentLine) lines.push(currentLine);
+              if (ctx.measureText(word).width > maxWidthPx) {
+                var chunk = '';
+                for (var c = 0; c < word.length; c += 1) {
+                  var ch = word.charAt(c);
+                  if (ctx.measureText(chunk + ch).width > maxWidthPx && chunk) { lines.push(chunk); chunk = ch; }
+                  else chunk += ch;
+                }
+                currentLine = chunk;
+              } else {
+                currentLine = word;
+              }
+            }
+          }
+          if (currentLine) lines.push(currentLine);
+        }
+        return lines.length ? lines : [''];
+      }
+
+      function buildMultiPagePdfBlobViaCanvas(rep) {
+        var jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+        if (!jsPDFCtor) throw new Error('ספריית jsPDF אינה זמינה בדפדפן.');
+
+        var PAGE_W = 1684, PAGE_H = 1190, MARGIN_X = 64, MARGIN_TOP = 56, FOOTER_RESERVE = 68;
+        var CONTENT_W = PAGE_W - MARGIN_X * 2, MAX_Y = PAGE_H - FOOTER_RESERVE;
+        var pagesCanvases = [], curCtx = null, curY = MARGIN_TOP;
+
+        function startNewCanvasPage(isFirstPage) {
+          var c = document.createElement('canvas');
+          c.width = PAGE_W; c.height = PAGE_H;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+          ctx.textBaseline = 'top';
+
+          ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = '#0056b3';
+          ctx.font = 'bold 21px Arial, sans-serif';
+          ctx.fillText('משרד התחבורה והבטיחות בדרכים', PAGE_W - MARGIN_X, MARGIN_TOP);
+          ctx.font = 'bold 17px Arial, sans-serif';
+          ctx.fillText('אגף טכנולוגיות דיגיטליות ומידע · מחלקת שירות לקוחות וגבייה', PAGE_W - MARGIN_X, MARGIN_TOP + 27);
+
+          ctx.direction = 'ltr'; ctx.textAlign = 'left';
+          ctx.fillText(rep.startedAt, MARGIN_X, MARGIN_TOP + 27);
+
+          ctx.strokeStyle = '#0056b3'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(MARGIN_X, MARGIN_TOP + 56); ctx.lineTo(PAGE_W - MARGIN_X, MARGIN_TOP + 56); ctx.stroke();
+
+          pagesCanvases.push(c); curCtx = ctx; curY = MARGIN_TOP + 76;
+
+          if (isFirstPage) {
+            ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.fillStyle = '#1f2933';
+            ctx.font = 'bold 29px Arial, sans-serif';
+            ctx.fillText('דוח מסכם – הכנת טיוטות שליחת חשבוניות', PAGE_W / 2, curY);
+            curY += 38;
+            ctx.fillStyle = '#607080'; ctx.font = '17px Arial, sans-serif';
+            ctx.fillText('מקור החשבוניות: ' + rep.sourceTitle, PAGE_W / 2, curY);
+            curY += 34;
+
+            var kpis = [
+              { label: 'סה"כ קבצים שנסרקו', val: String(rep.totalScanned), color: '#2c3e50', border: '#d5dee6', bg: '#f9fafb' },
+              { label: 'הוכנו טיוטות מיילים', val: String(rep.sentList.length), color: '#16834f', border: '#16834f', bg: '#edf7f1' },
+              { label: 'חשבוניות שלא נשלחו', val: String(rep.failedList.length), color: '#c0363f', border: '#c0363f', bg: '#fff0f0' },
+              { label: 'אינם חשבונית (דולגו)', val: String(rep.ignoredList.length), color: '#607080', border: '#d5dee6', bg: '#f9fafb' }
+            ];
+            var gapKpi = 18, boxW = (CONTENT_W - gapKpi * 3) / 4, boxH = 84;
+            for (var k = 0; k < 4; k += 1) {
+              var boxRight = PAGE_W - MARGIN_X - k * (boxW + gapKpi), boxLeft = boxRight - boxW;
+              ctx.fillStyle = kpis[k].bg; ctx.fillRect(boxLeft, curY, boxW, boxH);
+              ctx.strokeStyle = kpis[k].border; ctx.lineWidth = 1.5; ctx.strokeRect(boxLeft, curY, boxW, boxH);
+              ctx.direction = 'rtl'; ctx.textAlign = 'center';
+              ctx.fillStyle = '#607080'; ctx.font = 'bold 16px Arial, sans-serif';
+              ctx.fillText(kpis[k].label, boxLeft + boxW / 2, curY + 14);
+              ctx.fillStyle = kpis[k].color; ctx.font = 'bold 30px Arial, sans-serif';
+              ctx.fillText(kpis[k].val, boxLeft + boxW / 2, curY + 40);
+            }
+            curY += boxH + 26;
+          }
+        }
+
+        function drawSectionHeading(titleText, colorHex) {
+          if (curY + 95 > MAX_Y) startNewCanvasPage(false);
+          curCtx.direction = 'rtl'; curCtx.textAlign = 'right';
+          curCtx.fillStyle = colorHex; curCtx.font = 'bold 21px Arial, sans-serif';
+          curCtx.fillText(titleText, PAGE_W - MARGIN_X, curY);
+          curY += 32;
+        }
+
+        function drawRtlTable(columns, rowsData, emptyMessage, emptyColor) {
+          var HEADER_H = 44, LINE_H = 22, PAD_Y = 10, PAD_X = 10;
+
+          function renderHeaderRow() {
+            curCtx.fillStyle = '#eef2f6'; curCtx.fillRect(MARGIN_X, curY, CONTENT_W, HEADER_H);
+            curCtx.strokeStyle = '#aebdca'; curCtx.lineWidth = 1.5; curCtx.strokeRect(MARGIN_X, curY, CONTENT_W, HEADER_H);
+            var colRight = PAGE_W - MARGIN_X;
+            for (var c = 0; c < columns.length; c += 1) {
+              var colW = Math.round(columns[c].ratio * CONTENT_W);
+              var colLeft = c === columns.length - 1 ? MARGIN_X : (colRight - colW);
+              if (c > 0) { curCtx.beginPath(); curCtx.moveTo(colRight, curY); curCtx.lineTo(colRight, curY + HEADER_H); curCtx.stroke(); }
+              curCtx.direction = 'rtl'; curCtx.fillStyle = '#1f2933'; curCtx.font = 'bold 16px Arial, sans-serif';
+              if (columns[c].align === 'center') {
+                curCtx.textAlign = 'center'; curCtx.fillText(columns[c].header, colLeft + (colRight - colLeft) / 2, curY + 13);
+              } else {
+                curCtx.textAlign = 'right'; curCtx.fillText(columns[c].header, colRight - PAD_X, curY + 13);
+              }
+              colRight = colLeft;
+            }
+            curY += HEADER_H;
+          }
+
+          if (curY + HEADER_H + 50 > MAX_Y) startNewCanvasPage(false);
+          renderHeaderRow();
+
+          if (!rowsData || !rowsData.length) {
+            curCtx.fillStyle = '#ffffff'; curCtx.fillRect(MARGIN_X, curY, CONTENT_W, 48);
+            curCtx.strokeStyle = '#d5dee6'; curCtx.lineWidth = 1; curCtx.strokeRect(MARGIN_X, curY, CONTENT_W, 48);
+            curCtx.direction = 'rtl'; curCtx.textAlign = 'center'; curCtx.fillStyle = emptyColor || '#607080';
+            curCtx.font = 'bold 16px Arial, sans-serif'; curCtx.fillText(emptyMessage, PAGE_W / 2, curY + 15);
+            curY += 70;
+            return;
+          }
+
+          for (var r = 0; r < rowsData.length; r += 1) {
+            var rowObj = rowsData[r], cellWrapped = [], maxLines = 1;
+            for (var cIdx = 0; cIdx < columns.length; cIdx += 1) {
+              var colDef = columns[cIdx];
+              var cw = Math.round(colDef.ratio * CONTENT_W) - PAD_X * 2;
+              curCtx.font = (colDef.bold ? 'bold ' : '') + '15.5px Arial, sans-serif';
+              curCtx.direction = colDef.dir || 'rtl';
+              var wrapped = wrapCanvasTextLines(curCtx, rowObj[colDef.key], Math.max(cw, 30));
+              cellWrapped.push(wrapped);
+              if (wrapped.length > maxLines) maxLines = wrapped.length;
+            }
+            var rowH = Math.max(42, maxLines * LINE_H + PAD_Y * 2);
+            if (curY + rowH > MAX_Y) { startNewCanvasPage(false); renderHeaderRow(); }
+
+            curCtx.fillStyle = r % 2 === 0 ? '#ffffff' : '#f9fafb';
+            curCtx.fillRect(MARGIN_X, curY, CONTENT_W, rowH);
+            curCtx.strokeStyle = '#d5dee6'; curCtx.lineWidth = 1; curCtx.strokeRect(MARGIN_X, curY, CONTENT_W, rowH);
+
+            var cellRight = PAGE_W - MARGIN_X;
+            for (var c2 = 0; c2 < columns.length; c2 += 1) {
+              var cDef = columns[c2];
+              var cWidth = Math.round(cDef.ratio * CONTENT_W);
+              var cellLeft = c2 === columns.length - 1 ? MARGIN_X : (cellRight - cWidth);
+              var realW = cellRight - cellLeft;
+              if (c2 > 0) { curCtx.beginPath(); curCtx.moveTo(cellRight, curY); curCtx.lineTo(cellRight, curY + rowH); curCtx.stroke(); }
+
+              curCtx.fillStyle = cDef.color || '#1f2933';
+              curCtx.font = (cDef.bold ? 'bold ' : '') + '15.5px Arial, sans-serif';
+              curCtx.direction = cDef.dir || 'rtl';
+              var linesToDraw = cellWrapped[c2];
+              for (var ln = 0; ln < linesToDraw.length; ln += 1) {
+                var lineY = curY + PAD_Y + ln * LINE_H;
+                if (cDef.align === 'center') { curCtx.textAlign = 'center'; curCtx.fillText(linesToDraw[ln], cellLeft + realW / 2, lineY); }
+                else if (cDef.dir === 'ltr') { curCtx.textAlign = 'left'; curCtx.fillText(linesToDraw[ln], cellLeft + PAD_X, lineY); }
+                else { curCtx.textAlign = 'right'; curCtx.fillText(linesToDraw[ln], cellRight - PAD_X, lineY); }
+              }
+              cellRight = cellLeft;
+            }
+            curY += rowH;
+          }
+          curY += 24;
+        }
+
+        startNewCanvasPage(true);
+
+        drawSectionHeading('1. רשימת החשבוניות שהוכנה להן טיוטת מייל (' + rep.sentList.length + ')', '#0056b3');
+        drawRtlTable(
+          [
+            { key: 'num', header: '#', ratio: 0.04, align: 'center', dir: 'ltr' },
+            { key: 'fileName', header: 'שם הקובץ', ratio: 0.15, dir: 'rtl' },
+            { key: 'accountId', header: "מס' מקבל חשבון", ratio: 0.09, dir: 'ltr' },
+            { key: 'customerName', header: 'שם הלקוח', ratio: 0.17, dir: 'rtl', bold: true },
+            { key: 'emailSubject', header: 'נושא הדוא"ל', ratio: 0.16, dir: 'rtl' },
+            { key: 'toDisplay', header: 'נמענים (To)', ratio: 0.21, dir: 'ltr' },
+            { key: 'moveNote', header: 'סטטוס טיוטה והעברה', ratio: 0.18, dir: 'rtl', color: '#16834f', bold: true }
+          ],
+          rep.sentList.map(function (s, idx) {
+            return { num: String(idx + 1), fileName: s.fileName, accountId: s.accountId, customerName: s.customerName, emailSubject: s.emailSubject, toDisplay: s.toDisplay, moveNote: s.moveNote };
+          }),
+          'לא נמצאו חשבוניות שהופקה להן טיוטה בריצה זו.',
+          '#607080'
+        );
+
+        drawSectionHeading('2. רשימת החשבוניות שלא נשלחו וסיבת אי-השליחה (' + rep.failedList.length + ')', '#c0363f');
+        drawRtlTable(
+          [
+            { key: 'num', header: '#', ratio: 0.04, align: 'center', dir: 'ltr' },
+            { key: 'fileName', header: 'שם הקובץ', ratio: 0.20, dir: 'rtl' },
+            { key: 'accountId', header: "מס' מקבל חשבון", ratio: 0.10, dir: 'ltr' },
+            { key: 'customerName', header: 'שם הלקוח', ratio: 0.20, dir: 'rtl' },
+            { key: 'invoiceTitle', header: 'כותרת החשבונית', ratio: 0.12, dir: 'rtl' },
+            { key: 'reason', header: 'מדוע לא נשלחה (נשארה בתיקייה המקורית)', ratio: 0.34, dir: 'rtl', color: '#c0363f', bold: true }
+          ],
+          rep.failedList.map(function (f, idx) {
+            return { num: String(idx + 1), fileName: f.fileName, accountId: f.accountId, customerName: f.customerName, invoiceTitle: f.invoiceTitle, reason: f.reason };
+          }),
+          'כל החשבוניות שזוהו בריצה זו טופלו בהצלחה – אין חשבוניות שנכשלו.',
+          '#16834f'
+        );
+
+        if (rep.ignoredList.length > 0) {
+          var ignText = 'קבצים שאינם חשבונית שדולגו ללא פעולה (' + rep.ignoredList.length + '): ' + rep.ignoredList.map(function (x) { return x.fileName; }).join(' , ');
+          curCtx.font = '15px Arial, sans-serif'; curCtx.direction = 'rtl';
+          var ignLines = wrapCanvasTextLines(curCtx, ignText, CONTENT_W);
+          if (curY + ignLines.length * 22 > MAX_Y) startNewCanvasPage(false);
+          curCtx.fillStyle = '#607080'; curCtx.textAlign = 'right';
+          for (var il = 0; il < ignLines.length; il += 1) curCtx.fillText(ignLines[il], PAGE_W - MARGIN_X, curY + il * 22);
+        }
+
+        var totalPages = pagesCanvases.length;
+        var pdf = new jsPDFCtor({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+
+        for (var pIdx = 0; pIdx < totalPages; pIdx += 1) {
+          var cPage = pagesCanvases[pIdx], ctxP = cPage.getContext('2d');
+          ctxP.strokeStyle = '#d5dee6'; ctxP.lineWidth = 1.5;
+          ctxP.beginPath(); ctxP.moveTo(MARGIN_X, PAGE_H - 52); ctxP.lineTo(PAGE_W - MARGIN_X, PAGE_H - 52); ctxP.stroke();
+
+          ctxP.direction = 'rtl'; ctxP.textAlign = 'right'; ctxP.fillStyle = '#607080'; ctxP.font = '15px Arial, sans-serif';
+          ctxP.fillText('מחלקת שירות לקוחות וגבייה · משרד התחבורה והבטיחות בדרכים · customer@mot.gov.il', PAGE_W - MARGIN_X, PAGE_H - 38);
+          ctxP.textAlign = 'left'; ctxP.font = 'bold 15px Arial, sans-serif';
+          ctxP.fillText('עמוד ' + (pIdx + 1) + ' מתוך ' + totalPages, MARGIN_X, PAGE_H - 38);
+
+          if (pIdx > 0) pdf.addPage('a4', 'landscape');
+          pdf.addImage(cPage.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
+        }
+        return pdf.output('blob');
+      }
+
+      function generateAndSaveBatchReportPdf(rep, forceManualDownload, callback) {
+        if (!rep) return;
+        var pdfFileName = rep.pdfFileName || ('דוח_שליחת_חשבוניות_' + buildTimestampForFilename(new Date()) + '.pdf');
+        rep.pdfFileName = pdfFileName;
+
+        try {
+          var pdfBlob = buildMultiPagePdfBlobViaCanvas(rep);
+          if (!forceManualDownload && rep.targetDirHandle && typeof rep.targetDirHandle.getFileHandle === 'function') {
+            rep.targetDirHandle.getFileHandle(pdfFileName, { create: true }).then(function (fh) {
+              fh.createWritable().then(function (w) {
+                w.write(pdfBlob).then(function () {
+                  w.close().then(function () {
+                    rep.savedPdfSuccess = true;
+                    rep.savedPdfLocationNote = 'דוח ה-PDF נשמר אוטומטית בתיקיית החשבוניות ("' + rep.targetDirHandle.name + '") בשם: ' + pdfFileName;
+                    if (callback) callback(true);
+                  });
+                });
+              }, function () {
+                triggerBlobDownload(pdfBlob, pdfFileName);
+                rep.savedPdfSuccess = true;
+                rep.savedPdfLocationNote = 'דוח ה-PDF הורד למחשב בשם: ' + pdfFileName;
+                if (callback) callback(true);
+              });
+            }, function () {
+              triggerBlobDownload(pdfBlob, pdfFileName);
+              rep.savedPdfSuccess = true;
+              rep.savedPdfLocationNote = 'דוח ה-PDF הורד למחשב בשם: ' + pdfFileName;
+              if (callback) callback(true);
+            });
+            return;
+          }
+          triggerBlobDownload(pdfBlob, pdfFileName);
+          rep.savedPdfSuccess = true;
+          rep.savedPdfLocationNote = 'דוח ה-PDF נשמר בשם: ' + pdfFileName;
+          if (callback) callback(true);
+        } catch (pdfErr) {
+          rep.savedPdfSuccess = false;
+          rep.savedPdfLocationNote = 'שגיאה בהפקת PDF (' + (pdfErr && pdfErr.message ? pdfErr.message : '') + ').';
+          if (callback) callback(false);
+        }
+      }
+
+      /* 9. Staging & Execution Engine */
+      function readItemBytesAsync(item, callback) {
+        if (!item.fileObj) { callback(new Error('קובץ לא נגיש')); return; }
+        var reader = new FileReader();
+        reader.onload = function () { callback(null, new Uint8Array(reader.result)); };
+        reader.onerror = function () { callback(new Error('שגיאה בקריאת הקובץ')); };
+        reader.readAsArrayBuffer(item.fileObj);
+      }
+
+      function stageIntakeItems(items, origin, sourceLabel, extraCtx) {
+        var ctx = extraCtx || {};
+        if (!items || !items.length) {
+          showBanner('warning', 'לא נמצאו קבצים:', 'המקור שנבחר אינו מכיל קבצים.');
+          return;
+        }
+
+        resetWorkspaceForNewRound({ keepReportVisible: false });
+        var myRound = state.roundToken;
+
+        state.intakeOrigin = origin;
+        state.sourceLabel = sourceLabel || '';
+        state.stagedItems = items;
+        state.stagedDirHandle = ctx.dirHandle || null;
+        state.singlePdfBytes = null;
+        state.bodyCustomized = false;
+
+        if (items.length > 1) {
+          state.isSingleMode = false;
+          syncComposerBodyWithMode();
+          updateWorkspaceUi();
+          setStatusBadge('ready', '✓ ' + items.length + ' קבצים מוכנים להפקה');
+          showBanner('info', 'סבב חדש מוכן להפקה:', 'נבחרו ' + items.length + ' קבצים. בדוק או ערוך את נוסח התבנית משמאל ולחץ על כפתור ההפקה בתחתית.');
+          return;
+        }
+
+        var singleItem = items[0];
+        if (!/\.pdf$/i.test(singleItem.name)) {
+          resetWorkspaceForNewRound({ keepBanner: true });
+          showBanner('warning', 'אינו קובץ PDF:', 'הקובץ "' + singleItem.name + '" אינו מסמך PDF ולכן לא בוצעה עליו פעולה.');
+          return;
+        }
+
+        state.isSingleMode = true;
+        setStatusBadge('loading', '⟳ מפענח חשבונית...');
+        updateWorkspaceUi();
+
+        readItemBytesAsync(singleItem, function (err, pdfBytes) {
+          if (myRound !== state.roundToken) return;
+          if (err || !pdfBytes) {
+            resetWorkspaceForNewRound({ keepBanner: true, keepStatusBadge: true });
+            setStatusBadge('error', '✕ שגיאת קריאה');
+            showBanner('danger', 'שגיאה בקריאת הקובץ:', 'לא ניתן היה לקרוא את קובץ ה-PDF.');
+            return;
+          }
+
+          state.singlePdfBytes = new Uint8Array(pdfBytes.slice(0));
+          extractMotInvoiceViaPdfJs(new Uint8Array(pdfBytes.slice(0)), function (parsed) {
+            if (myRound !== state.roundToken) return;
+            if (!parsed || !parsed.isInvoice) {
+              resetWorkspaceForNewRound({ keepBanner: true, keepStatusBadge: true });
+              setStatusBadge('warning', '⚠ הקובץ אינו חשבונית');
+              showBanner('warning', 'הקובץ דולג ללא פעולה:', 'המסמך "' + singleItem.name + '" אינו מזוהה כחשבונית של משרד התחבורה.');
+              return;
+            }
+
+            state.payerCustomerName = parsed.payerName || '';
+            state.recipientCustomerName = parsed.recipientName || '';
+            var chosenCustomer = parsed.payerName || parsed.recipientName || '';
+            state.usingRecipientName = !parsed.payerName && Boolean(parsed.recipientName);
+
+            customerInput.value = chosenCustomer;
+            titleInput.value = parsed.invoiceTitle || '';
+            recipientAccountInput.value = parsed.recipientAccountId || '';
+
+            if (parsed.payerName && parsed.recipientName && parsed.payerName !== parsed.recipientName) {
+              toggleCustomerBtn.hidden = false;
+              toggleCustomerBtn.textContent = 'החלף לשם מקבל חשבון';
+            } else {
+              toggleCustomerBtn.hidden = true;
+            }
+
+            metaSaleAccount.textContent = parsed.saleAccount || '—';
+            metaAccountingDoc.textContent = parsed.accountingDoc || '—';
+            metaTotalAmount.textContent = parsed.totalAmount || '—';
+            metaPageCount.textContent = String(parsed.pageCount || 1);
+            detectedMetaBox.hidden = false;
+
+            var lookupOutcome = applyRecipientLookupForAccount(parsed.recipientAccountId);
+            if (!customerInput.value && lookupOutcome.company) customerInput.value = lookupOutcome.company;
+
+            state.bodyCustomized = false;
+            syncComposerBodyWithMode();
+            updateWorkspaceUi();
+            setStatusBadge('ready', '✓ מוכן להפקת טיוטה');
+            showBanner(lookupOutcome.hasEmails ? 'success' : 'warning', 'פרטי החשבונית זוהו:', 'בדוק או ערוך את נוסח ההודעה משמאל ולחץ על כפתור ההפקה.');
+          }, function () {
+            if (myRound !== state.roundToken) return;
+            detectedMetaBox.hidden = true; toggleCustomerBtn.hidden = true;
+            customerInput.value = ''; titleInput.value = ''; recipientAccountInput.value = ''; toEmailsInput.value = '';
+            contactLookupStrip.hidden = true;
+            syncComposerBodyWithMode(); updateWorkspaceUi();
+            setStatusBadge('waiting', '● השלם פרטים להפקה');
+          });
+        });
+      }
+
+      function formatNowTimeHe() {
+        try { return new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jerusalem' }).format(new Date()); }
+        catch (_) { return new Date().toLocaleTimeString('he-IL'); }
+      }
+
+      function executeStagedGeneration() {
+        if (state.intakeOrigin === 'select' && !state.stagedDirHandle && hasBrowserDirectoryPicker) {
+          showBanner('info', 'אישור גישה לתיקיית החשבוניות:', 'אשר את התיקייה שבה נמצאות החשבוניות כדי שהיישומון ייצור את תת-התיקיות "' + EML_OUTPUT_SUBFOLDER_NAME + '" ו-"' + PROCESSED_PDF_SUBFOLDER_NAME + '" וישמור את דוח ה-PDF.');
+          window.showDirectoryPicker({ mode: 'readwrite' }).then(function (dirHandle) {
+            state.stagedDirHandle = dirHandle;
+            for (var i = 0; i < state.stagedItems.length; i += 1) state.stagedItems[i].parentDirHandle = dirHandle;
+            runConfirmedExecution();
+          }, function () {
+            showBanner('warning', 'בחירת התיקייה בוטלה:', 'במצב בחירה יש לאשר את תיקיית המקור (להורדה ישירה להורדות ללא תיקיות השתמש בגרירה).');
+          });
+          return;
+        }
+        runConfirmedExecution();
+      }
+
+      function runConfirmedExecution() {
+        var isDragMode = state.intakeOrigin === 'drag';
+        var isSelectMode = state.intakeOrigin === 'select';
+        var wasSingleMode = state.isSingleMode;
+        var items = state.stagedItems.slice(0);
+        var userEditedBodyOrTemplate = repairInvertedBrackets(emailBodyTextarea.value);
+
+        var capturedCustomer = repairInvertedBrackets(trimStr(customerInput.value));
+        var capturedTitle = trimStr(titleInput.value);
+        var capturedEmailSubject = buildEmailSubject(capturedTitle);
+        var capturedAccount = normalizeAccountIdKey(recipientAccountInput.value);
+        var capturedToList = parseEmailList(toEmailsInput.value);
+        var capturedSinglePdfBytes = state.singlePdfBytes;
+
+        state.isProcessing = true;
+        hideBanner();
+        updateWorkspaceUi();
+
+        var startDate = new Date();
+        var report = {
+          sourceTitle: state.sourceLabel || (items.length === 1 ? items[0].name : 'אצוות קבצים'),
+          startedAt: formatDisplayDateTimeHe(startDate),
+          pdfFileName: 'דוח_שליחת_חשבוניות_' + buildTimestampForFilename(startDate) + '.pdf',
+          targetDirHandle: state.stagedDirHandle,
+          savedPdfSuccess: false,
+          savedPdfLocationNote: '',
+          totalScanned: items.length,
+          sentList: [],
+          failedList: [],
+          ignoredList: []
+        };
+
+        batchProgressBox.hidden = false;
+        setStatusBadge('loading', '⟳ מפיק טיוטות...');
+
+        function updateProgressUi(doneCount, currentName) {
+          var pct = Math.round((doneCount / items.length) * 100);
+          batchProgressFill.style.width = pct + '%';
+          batchProgressCounts.textContent = doneCount + ' / ' + items.length + ' (' + pct + '%)';
+          batchProgressLabel.textContent = isDragMode ? 'מפיק קובצי EML לתיקיית ההורדות...' : 'מפיק טיוטות ומעביר לתת-תיקיות...';
+          batchProgressCurrentFile.textContent = currentName ? 'קובץ נוכחי: ' + currentName : '';
+        }
+
+        function finishExecution() {
+          function completeUi() {
+            state.isProcessing = false;
+            resetWorkspaceForNewRound({ keepReportVisible: isSelectMode, keepBanner: true, keepStatusBadge: true });
+            renderHistoryTable();
+
+            if (isDragMode) {
+              setStatusBadge('ready', '✓ הופקו להורדות · מוכן לסבב הבא');
+              showBanner(
+                report.sentList.length > 0 ? 'success' : 'warning',
+                'הפקת גרירה הושלמה:',
+                'הורדו ' + report.sentList.length + ' קובצי EML לתיקיית "הורדות". המסך אופס ומוכן מיד לבחירה או גרירה של סבב נוסף.'
+              );
+              return;
+            }
+
+            state.lastBatchReport = report;
+            renderBatchReportUi(report);
+            setStatusBadge('ready', '✓ ההפקה הושלמה · מוכן לסבב הבא');
+            showBanner(
+              report.failedList.length === 0 && report.sentList.length > 0 ? 'success' : 'warning',
+              'ההפקה הושלמה והמערכת מוכנה לסבב נוסף:',
+              'הוכנו טיוטות ל-' + report.sentList.length + ' חשבוניות ב-"' + EML_OUTPUT_SUBFOLDER_NAME +
+              '", החשבוניות הועברו ל-"' + PROCESSED_PDF_SUBFOLDER_NAME + '", ודוח ה-PDF נשמר (' + report.pdfFileName + '). ניתן לבחור מיד קובץ או תיקייה נוספת.'
+            );
+            batchReportPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+
+          if (isDragMode) { completeUi(); return; }
+
+          batchProgressLabel.textContent = 'מפיק ושומר דוח PDF מסכם בתיקיית המקור...';
+          batchProgressCurrentFile.textContent = report.pdfFileName;
+          setTimeout(function () {
+            generateAndSaveBatchReportPdf(report, false, completeUi);
+          }, 30);
+        }
+
+        if (wasSingleMode && items.length === 1) {
+          var singleIt = items[0];
+          updateProgressUi(0, singleIt.name);
+
+          if (isSelectMode && capturedToList.length === 0) {
+            report.failedList.push({ fileName: singleIt.name, accountId: capturedAccount || 'לא זוהה', customerName: capturedCustomer || '—', invoiceTitle: capturedTitle || '—', reason: 'לא נמצאה או הוזנה כתובת מייל לנמען' });
+            updateProgressUi(1, '');
+            finishExecution();
+            return;
+          }
+
+          var singleBlob = buildOutlookDraftEml({
+            toList: capturedToList,
+            subject: capturedEmailSubject,
+            bodyText: userEditedBodyOrTemplate,
+            fileName: singleIt.name,
+            pdfBytes: capturedSinglePdfBytes
+          });
+          var singleEmlName = sanitizeDownloadName(capturedEmailSubject + ' - ' + capturedCustomer + (capturedAccount ? ' - ' + capturedAccount : '')) + '.eml';
+
+          if (isDragMode) {
+            triggerBlobDownload(singleBlob, singleEmlName);
+            report.sentList.push({ fileName: singleIt.name, accountId: capturedAccount, customerName: capturedCustomer, invoiceTitle: capturedTitle, emailSubject: capturedEmailSubject, toDisplay: capturedToList.join('; '), moveNote: 'הורד להורדות (גרירה)' });
+            state.history.unshift({ timeFormatted: formatNowTimeHe(), methodLabel: '✓ הורד להורדות (גרירה)', accountId: capturedAccount, toDisplay: capturedToList.join('; '), customerName: capturedCustomer, emailSubject: capturedEmailSubject, moveStatusText: 'ללא העברת קובץ (גרירה)', emlBlob: singleBlob, emlFileName: singleEmlName });
+            updateProgressUi(1, '');
+            finishExecution();
+            return;
+          }
+
+          saveEmlToSubfolderBrowserFs(report.targetDirHandle, singleEmlName, singleBlob, function (emlRes) {
+            moveFileToProcessedSubfolderBrowserFs(report.targetDirHandle, singleIt.name, capturedSinglePdfBytes, function (mvRes) {
+              var noteCombined = emlRes.note + (mvRes.moved ? ' · ' + mvRes.note : '');
+              report.sentList.push({ fileName: singleIt.name, accountId: capturedAccount, customerName: capturedCustomer, invoiceTitle: capturedTitle, emailSubject: capturedEmailSubject, toDisplay: capturedToList.join('; '), moveNote: noteCombined });
+              state.history.unshift({ timeFormatted: formatNowTimeHe(), methodLabel: '✓ נשמר ב-"' + EML_OUTPUT_SUBFOLDER_NAME + '"', accountId: capturedAccount, toDisplay: capturedToList.join('; '), customerName: capturedCustomer, emailSubject: capturedEmailSubject, moveStatusText: noteCombined, emlBlob: singleBlob, emlFileName: singleEmlName });
+              updateProgressUi(1, '');
+              finishExecution();
+            });
+          });
+          return;
+        }
+
+        function processNextMulti(idx) {
+          if (idx >= items.length) { updateProgressUi(items.length, ''); finishExecution(); return; }
+          var currentItem = items[idx];
+          updateProgressUi(idx, currentItem.name);
+
+          if (/^דוח_שליחת_חשבוניות_.*\.pdf$/i.test(currentItem.name)) {
+            report.ignoredList.push({ fileName: currentItem.name, reason: 'דוח ביצוע קודם של היישומון (דולג)' });
+            setTimeout(function () { processNextMulti(idx + 1); }, 10);
+            return;
+          }
+          if (!/\.pdf$/i.test(currentItem.name)) {
+            report.ignoredList.push({ fileName: currentItem.name, reason: 'קובץ שאינו PDF (דולג ללא פעולה)' });
+            setTimeout(function () { processNextMulti(idx + 1); }, 10);
+            return;
+          }
+
+          readItemBytesAsync(currentItem, function (readErr, pdfBytes) {
+            if (readErr || !pdfBytes) {
+              report.failedList.push({ fileName: currentItem.name, accountId: '—', customerName: '—', invoiceTitle: '—', reason: 'לא ניתן לקרוא את קובץ ה-PDF' });
+              setTimeout(function () { processNextMulti(idx + 1); }, 15);
+              return;
+            }
+
+            var draftCopyBytes = new Uint8Array(pdfBytes.slice(0));
+            extractMotInvoiceViaPdfJs(new Uint8Array(pdfBytes.slice(0)), function (parsed) {
+              if (!parsed || !parsed.isInvoice) {
+                report.ignoredList.push({ fileName: currentItem.name, reason: 'מסמך PDF שאינו מזוהה כחשבונית (דולג ללא פעולה)' });
+                setTimeout(function () { processNextMulti(idx + 1); }, 15);
+                return;
+              }
+
+              var lookup = lookupEmailsForAccountId(parsed.recipientAccountId);
+              var customerName = repairInvertedBrackets(parsed.payerName || parsed.recipientName || lookup.company || '');
+              var invoiceTitle = parsed.invoiceTitle || '';
+
+              if (!parsed.recipientAccountId) {
+                report.failedList.push({ fileName: currentItem.name, accountId: 'לא זוהה', customerName: customerName || '—', invoiceTitle: invoiceTitle || '—', reason: 'לא זוהה מספר מקבל חשבון במסמך החשבונית' });
+                setTimeout(function () { processNextMulti(idx + 1); }, 15);
+                return;
+              }
+              if (lookup.emails.length === 0) {
+                report.failedList.push({ fileName: currentItem.name, accountId: lookup.normKey, customerName: customerName || '—', invoiceTitle: invoiceTitle || '—', reason: lookup.reason });
+                setTimeout(function () { processNextMulti(idx + 1); }, 15);
+                return;
+              }
+              if (!invoiceTitle || !customerName) {
+                report.failedList.push({ fileName: currentItem.name, accountId: lookup.normKey, customerName: customerName || 'לא זוהה', invoiceTitle: invoiceTitle || 'לא זוהתה', reason: !invoiceTitle ? 'לא זוהתה כותרת החשבונית' : 'לא זוהה שם הלקוח' });
+                setTimeout(function () { processNextMulti(idx + 1); }, 15);
+                return;
+              }
+
+              var fullEmailSubject = buildEmailSubject(invoiceTitle);
+              var resolvedBodyText = resolveBatchTemplateForInvoice(userEditedBodyOrTemplate, customerName, invoiceTitle);
+              var emlFileName = sanitizeDownloadName(fullEmailSubject + ' - ' + customerName + ' - ' + lookup.normKey) + '.eml';
+              var emlBlob = buildOutlookDraftEml({ toList: lookup.emails, subject: fullEmailSubject, bodyText: resolvedBodyText, fileName: currentItem.name, pdfBytes: draftCopyBytes });
+
+              if (isDragMode) {
+                triggerBlobDownload(emlBlob, emlFileName);
+                report.sentList.push({ fileName: currentItem.name, accountId: lookup.normKey, customerName: customerName, invoiceTitle: invoiceTitle, emailSubject: fullEmailSubject, toDisplay: lookup.emails.join('; '), moveNote: 'הורד להורדות (גרירה)' });
+                state.history.unshift({ timeFormatted: formatNowTimeHe(), methodLabel: '✓ הורד להורדות (גרירה)', accountId: lookup.normKey, toDisplay: lookup.emails.join('; '), customerName: customerName, emailSubject: fullEmailSubject, moveStatusText: 'ללא העברת קובץ (גרירה)', emlBlob: emlBlob, emlFileName: emlFileName });
+                setTimeout(function () { processNextMulti(idx + 1); }, 180);
+                return;
+              }
+
+              var activeDir = currentItem.parentDirHandle || report.targetDirHandle;
+              saveEmlToSubfolderBrowserFs(activeDir, emlFileName, emlBlob, function (emlSaveRes) {
+                moveFileToProcessedSubfolderBrowserFs(activeDir, currentItem.name, draftCopyBytes, function (pdfMoveRes) {
+                  var statusNote = emlSaveRes.note + (pdfMoveRes.moved ? ' · ' + pdfMoveRes.note : '');
+                  report.sentList.push({ fileName: currentItem.name, accountId: lookup.normKey, customerName: customerName, invoiceTitle: invoiceTitle, emailSubject: fullEmailSubject, toDisplay: lookup.emails.join('; '), moveNote: statusNote });
+                  state.history.unshift({ timeFormatted: formatNowTimeHe(), methodLabel: emlSaveRes.savedInFolder ? ('✓ נשמר ב-"' + EML_OUTPUT_SUBFOLDER_NAME + '"') : '✓ טיוטת EML', accountId: lookup.normKey, toDisplay: lookup.emails.join('; '), customerName: customerName, emailSubject: fullEmailSubject, moveStatusText: statusNote, emlBlob: emlBlob, emlFileName: emlFileName });
+                  setTimeout(function () { processNextMulti(idx + 1); }, emlSaveRes.savedInFolder ? 20 : 160);
+                });
+              });
+            }, function () {
+              report.failedList.push({ fileName: currentItem.name, accountId: '—', customerName: '—', invoiceTitle: '—', reason: 'שגיאה בפענוח קובץ ה-PDF' });
+              setTimeout(function () { processNextMulti(idx + 1); }, 15);
+            });
+          });
+        }
+
+        processNextMulti(0);
+      }
+
+      /* 10. MIME .EML Helpers & Clean Filename Sanitizer */
+      function parseEmailList(raw) {
+        if (!raw || !trimStr(raw)) return [];
+        var parts = raw.split(/[;,]+/), clean = [];
+        for (var i = 0; i < parts.length; i += 1) { var item = trimStr(parts[i]); if (item) clean.push(item); }
+        return clean;
+      }
+
+      function uint8ToBase64(uint8) {
+        var CHUNK = 0x8000, bin = '';
+        for (var i = 0; i < uint8.length; i += CHUNK) bin += String.fromCharCode.apply(null, uint8.subarray(i, i + CHUNK));
+        return btoa(bin);
+      }
+      function wrapBase64Lines(b64) { var c = b64.match(/.{1,76}/g); return c ? c.join('\r\n') : ''; }
+      function utf8ToBase64(str) { return uint8ToBase64(new TextEncoder().encode(str)); }
+      function encodeMimeWordUtf8(str) {
+        var parts = [];
+        for (var i = 0; i < str.length; i += 18) parts.push('=?UTF-8?B?' + utf8ToBase64(str.slice(i, i + 18)) + '?=');
+        return parts.join('\r\n ');
+      }
+
+      function formatEmailAddressHeader(emailList) {
+        return emailList.map(function (entry) {
+          var m = entry.match(/^(.+?)\s*<([^<>]+)>$/);
+          if (!m) return entry;
+          var disp = trimStr(m[1]).replace(/^"|"$/g, ''), addr = trimStr(m[2]);
+          return /[^\x20-\x7E]/.test(disp) ? (encodeMimeWordUtf8(disp) + ' <' + addr + '>') : ('"' + disp + '" <' + addr + '>');
+        }).join(', ');
+      }
+
+      function buildOutlookDraftEml(opts) {
+        var boundary = '----=_MOT_Mixed_' + Date.now() + '_' + Math.random().toString(16).slice(2);
+        var htmlB64 = wrapBase64Lines(utf8ToBase64(buildOutlookRtlHtmlFromBody(opts.bodyText)));
+        var pdfB64 = wrapBase64Lines(uint8ToBase64(opts.pdfBytes));
+        var encodedFileName = encodeMimeWordUtf8(opts.fileName);
+
+        var emlLines = [
+          'To: ' + (opts.toList && opts.toList.length ? formatEmailAddressHeader(opts.toList) : ''),
+          'Subject: ' + encodeMimeWordUtf8(opts.subject),
+          'MIME-Version: 1.0',
+          'Content-Language: he-IL',
+          'X-Unsent: 1',
+          'Content-Type: multipart/mixed; boundary="' + boundary + '"',
+          '',
+          '--' + boundary,
+          'Content-Type: text/html; charset="UTF-8"',
+          'Content-Transfer-Encoding: base64',
+          '',
+          htmlB64,
+          '',
+          '--' + boundary,
+          'Content-Type: application/pdf; name="' + encodedFileName + '"',
+          'Content-Transfer-Encoding: base64',
+          'Content-Disposition: attachment; filename="' + encodedFileName + '"; filename*=UTF-8\'\'' + encodeURIComponent(opts.fileName),
+          '',
+          pdfB64,
+          '',
+          '--' + boundary + '--',
+          ''
+        ];
+        return new Blob([emlLines.join('\r\n')], { type: 'message/rfc822' });
+      }
+
+      // Fixes inverted brackets AND converts Hebrew acronym quotes (`בע"מ`) to legal Hebrew Gershayim (`בע״מ`) in Windows filenames
+      function sanitizeDownloadName(str) {
+        var s = repairInvertedBrackets(String(str == null ? '' : str));
+        s = s.replace(/([\u0590-\u05ff])"([\u0590-\u05ff])/g, '$1״$2');
+        s = s.replace(/"/g, "''");
+        s = s.replace(/[\\/:*?<>|]+/g, '-');
+        s = s.replace(/\s+/g, ' ');
+        return trimStr(s);
+      }
+
+      function triggerBlobDownload(blob, downloadName) {
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = downloadName; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
+      }
+
+      /* 11. Report UI, History & Validation */
+      function renderBatchReportUi(report) {
+        if (!report) return;
+        batchReportPanel.hidden = false;
+        batchReportTimestamp.textContent = 'מקור: ' + report.sourceTitle + ' · הופק ב-' + report.startedAt;
+
+        if (report.savedPdfLocationNote) {
+          reportPdfSaveStatus.hidden = false;
+          reportPdfSaveStatus.className = report.savedPdfSuccess ? 'pdf-saved-callout' : 'pdf-saved-callout is-warning';
+          reportPdfSaveStatus.innerHTML = '<strong>שמירת דוח PDF:</strong> ' + escapeHtml(report.savedPdfLocationNote);
+        } else {
+          reportPdfSaveStatus.hidden = true;
+        }
+
+        repKpiTotal.textContent = String(report.totalScanned);
+        repKpiSent.textContent = String(report.sentList.length);
+        repKpiFailed.textContent = String(report.failedList.length);
+        repKpiIgnored.textContent = String(report.ignoredList.length);
+
+        if (!report.sentList.length) {
+          repSentTable.hidden = true; repSentEmpty.hidden = false;
+        } else {
+          repSentEmpty.hidden = true; repSentTable.hidden = false; repSentTbody.innerHTML = '';
+          for (var i = 0; i < report.sentList.length; i += 1) {
+            var s = report.sentList[i], tr = document.createElement('tr');
+            tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + escapeHtml(s.fileName) + '</td><td class="ltr-value">' + escapeHtml(s.accountId) + '</td><td>' + escapeHtml(s.customerName) + '</td><td>' + escapeHtml(s.emailSubject) + '</td><td class="ltr-value">' + escapeHtml(s.toDisplay) + '</td><td>' + escapeHtml(s.moveNote) + '</td>';
+            repSentTbody.appendChild(tr);
+          }
+        }
+
+        if (!report.failedList.length) {
+          repFailedTable.hidden = true; repFailedEmpty.hidden = false;
+        } else {
+          repFailedEmpty.hidden = true; repFailedTable.hidden = false; repFailedTbody.innerHTML = '';
+          for (var j = 0; j < report.failedList.length; j += 1) {
+            var f = report.failedList[j], trF = document.createElement('tr');
+            trF.innerHTML = '<td>' + (j + 1) + '</td><td>' + escapeHtml(f.fileName) + '</td><td class="ltr-value">' + escapeHtml(f.accountId) + '</td><td>' + escapeHtml(f.customerName) + '</td><td>' + escapeHtml(f.invoiceTitle) + '</td><td style="color:#c0363f;font-weight:700;">' + escapeHtml(f.reason) + '</td>';
+            repFailedTbody.appendChild(trF);
+          }
+        }
+
+        if (report.ignoredList.length > 0) {
+          repIgnoredSummary.textContent = 'קבצים שאינם חשבונית שדולגו ללא פעולה (' + report.ignoredList.length + '): ' + report.ignoredList.map(function (x) { return x.fileName; }).join(' , ');
+          repIgnoredSummary.hidden = false;
+        } else {
+          repIgnoredSummary.hidden = true;
+        }
+      }
+
+      function csvEscapeCell(val) { var s = String(val == null ? '' : val); return /[",\r\n]/.test(s) ? ('"' + s.replace(/"/g, '""') + '"') : s; }
+      function exportBatchReportCsv() {
+        var rep = state.lastBatchReport;
+        if (!rep) return;
+        var lines = [['סטטוס', 'שם הקובץ', 'מספר מקבל חשבון', 'שם הלקוח', 'נושא הדוא"ל / כותרת', 'נמענים', 'פירוט / סיבה'].map(csvEscapeCell).join(',')];
+        rep.sentList.forEach(function (s) { lines.push(['הוכנה טיוטה', s.fileName, s.accountId, s.customerName, s.emailSubject, s.toDisplay, s.moveNote].map(csvEscapeCell).join(',')); });
+        rep.failedList.forEach(function (f) { lines.push(['לא נשלח', f.fileName, f.accountId, f.customerName, f.invoiceTitle, '', f.reason].map(csvEscapeCell).join(',')); });
+        rep.ignoredList.forEach(function (ig) { lines.push(['אינו חשבונית (דולג)', ig.fileName, '', '', '', '', ig.reason].map(csvEscapeCell).join(',')); });
+        triggerBlobDownload(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), 'דוח_שליחת_חשבוניות_' + buildTimestampForFilename(new Date()) + '.csv');
+      }
+
+      function clearFieldErrors() {
+        [customerInput, titleInput, toEmailsInput, emailBodyTextarea].forEach(function (el) { el.removeAttribute('aria-invalid'); });
+        [customerError, titleError, toError, bodyError].forEach(function (el) { el.hidden = true; });
+      }
+
+      function validateBeforeExecution() {
+        clearFieldErrors();
+        var valid = true, firstInvalid = null;
+        if (!state.stagedItems.length) {
+          showBanner('danger', 'לא נבחרו קבצים:', 'בחר קובץ, קבצים או תיקייה (או גרור קבצים למסך) לפני ההפקה.');
+          return false;
+        }
+        if (!state.contactsLoaded && !state.isSingleMode) {
+          contactsPanelBody.hidden = false;
+          showBanner('danger', 'קובץ אנשי הקשר אינו מחובר:', 'בעיבוד מרובה קבצים יש לחבר תחילה את אנשי קשר.xlsx.');
+          return false;
+        }
+        if (state.isSingleMode) {
+          if (!trimStr(customerInput.value)) { customerInput.setAttribute('aria-invalid', 'true'); customerError.hidden = false; firstInvalid = firstInvalid || customerInput; valid = false; }
+          if (!trimStr(titleInput.value)) { titleInput.setAttribute('aria-invalid', 'true'); titleError.hidden = false; firstInvalid = firstInvalid || titleInput; valid = false; }
+          var toList = parseEmailList(toEmailsInput.value);
+          for (var i = 0; i < toList.length; i += 1) {
+            if (!isValidEmailAddress(toList[i])) { toEmailsInput.setAttribute('aria-invalid', 'true'); toError.hidden = false; firstInvalid = firstInvalid || toEmailsInput; valid = false; break; }
+          }
+        }
+        if (!trimStr(emailBodyTextarea.value)) { emailBodyTextarea.setAttribute('aria-invalid', 'true'); bodyError.hidden = false; firstInvalid = firstInvalid || emailBodyTextarea; valid = false; }
+        if (firstInvalid) firstInvalid.focus();
+        return valid;
+      }
+
+      function renderHistoryTable() {
+        var query = trimStr(historyFilterInput.value).toLowerCase();
+        metricCount.textContent = String(state.history.length);
+        clearHistoryBtn.hidden = state.history.length === 0;
+
+        if (!state.history.length) {
+          historyTable.hidden = true; historyEmpty.hidden = false; historyEmpty.textContent = 'טרם הופקו טיוטות בסשן זה.';
+          return;
+        }
+        var filtered = state.history.filter(function (row) {
+          return !query || row.customerName.toLowerCase().indexOf(query) !== -1 || row.emailSubject.toLowerCase().indexOf(query) !== -1 || row.accountId.toLowerCase().indexOf(query) !== -1 || row.toDisplay.toLowerCase().indexOf(query) !== -1;
+        });
+        if (!filtered.length) {
+          historyTable.hidden = true; historyEmpty.hidden = false; historyEmpty.textContent = 'לא נמצאו טיוטות התואמות לסינון.';
+          return;
+        }
+
+        historyEmpty.hidden = true; historyTable.hidden = false; historyTbody.innerHTML = '';
+        filtered.forEach(function (entry) {
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + escapeHtml(entry.timeFormatted) + '</td>' +
+            '<td><span class="status-badge status-ready">' + escapeHtml(entry.methodLabel) + '</span></td>' +
+            '<td class="ltr-value">' + escapeHtml(entry.accountId || '—') + '</td>' +
+            '<td class="ltr-value">' + escapeHtml(entry.toDisplay || '(ללא נמען)') + '</td>' +
+            '<td>' + escapeHtml(entry.customerName) + '</td>' +
+            '<td>' + escapeHtml(entry.emailSubject) + '</td>';
+
+          var tdAction = document.createElement('td');
+          if (entry.moveStatusText) {
+            var noteDiv = document.createElement('div');
+            noteDiv.className = 'field-help';
+            noteDiv.textContent = entry.moveStatusText;
+            tdAction.appendChild(noteDiv);
+          }
+          if (entry.emlBlob) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-secondary btn-compact';
+            btn.textContent = 'הורדת עותק (.eml)';
+            btn.addEventListener('click', function () { triggerBlobDownload(entry.emlBlob, entry.emlFileName); });
+            tdAction.appendChild(btn);
+          }
+          tr.appendChild(tdAction);
+          historyTbody.appendChild(tr);
+        });
+      }
+
+      /* 12. Event Listeners */
+      invoiceForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!state.isProcessing && validateBeforeExecution()) executeStagedGeneration();
+      });
+
+      btnPickSingle.addEventListener('click', function () {
+        if (state.isProcessing) return;
+        if (hasBrowserOpenFilePicker) {
+          window.showOpenFilePicker({
+            multiple: false,
+            types: [{ description: 'קובץ חשבונית PDF', accept: { 'application/pdf': ['.pdf'] } }]
+          }).then(function (handles) {
+            if (!handles || !handles.length) return;
+            handles[0].getFile().then(function (file) {
+              stageIntakeItems([{ name: file.name, fileObj: file, parentDirHandle: null }], 'select', file.name, {});
+            });
+          }, function (err) {
+            if (err && err.name === 'AbortError') return;
+            singlePdfInput.value = '';
+            singlePdfInput.click();
+          });
+          return;
+        }
+        singlePdfInput.value = '';
+        singlePdfInput.click();
+      });
+
+      singlePdfInput.addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (file) {
+          stageIntakeItems([{ name: file.name, fileObj: file, parentDirHandle: null }], 'select', file.name, {});
+        }
+        singlePdfInput.value = '';
+      });
+
+      btnPickMulti.addEventListener('click', function () {
+        if (state.isProcessing) return;
+        if (hasBrowserOpenFilePicker) {
+          window.showOpenFilePicker({
+            multiple: true,
+            types: [{ description: 'קובצי חשבוניות PDF', accept: { 'application/pdf': ['.pdf'] } }]
+          }).then(function (handles) {
+            if (!handles || !handles.length) return;
+            var queue = [], idx = 0;
+            function readNextHandle() {
+              if (idx >= handles.length) {
+                stageIntakeItems(queue, 'select', 'בחירת קבצים (' + queue.length + ')', {});
+                return;
+              }
+              handles[idx].getFile().then(function (file) {
+                queue.push({ name: file.name, fileObj: file, parentDirHandle: null });
+                idx += 1;
+                readNextHandle();
+              }, function () {
+                idx += 1;
+                readNextHandle();
+              });
+            }
+            readNextHandle();
+          }, function (err) {
+            if (err && err.name === 'AbortError') return;
+            multiPdfInput.value = '';
+            multiPdfInput.click();
+          });
+          return;
+        }
+        multiPdfInput.value = '';
+        multiPdfInput.click();
+      });
+
+      multiPdfInput.addEventListener('change', function (e) {
+        var files = e.target.files;
+        if (files && files.length) {
+          var queue = [];
+          for (var i = 0; i < files.length; i += 1) queue.push({ name: files[i].name, fileObj: files[i], parentDirHandle: null });
+          stageIntakeItems(queue, 'select', 'בחירת קבצים (' + queue.length + ')', {});
+        }
+        multiPdfInput.value = '';
+      });
+
+      btnPickFolder.addEventListener('click', function () {
+        if (state.isProcessing) return;
+        if (hasBrowserDirectoryPicker) {
+          window.showDirectoryPicker({ mode: 'readwrite' }).then(function (dirHandle) {
+            var queue = [], iterator = dirHandle.entries();
+            function readNext() {
+              iterator.next().then(function (step) {
+                if (step.done) { stageIntakeItems(queue, 'select', 'תיקייה: ' + dirHandle.name, { dirHandle: dirHandle }); return; }
+                var entryName = step.value[0], entryHandle = step.value[1];
+                if (entryHandle.kind === 'file') {
+                  entryHandle.getFile().then(function (fObj) {
+                    queue.push({ name: entryName, fileObj: fObj, parentDirHandle: dirHandle });
+                    readNext();
+                  }, readNext);
+                } else { readNext(); }
+              });
+            }
+            readNext();
+          }, function (err) {
+            if (!err || err.name !== 'AbortError') { fallbackDirInput.value = ''; fallbackDirInput.click(); }
+          });
+          return;
+        }
+        fallbackDirInput.value = '';
+        fallbackDirInput.click();
+      });
+
+      fallbackDirInput.addEventListener('change', function (e) {
+        var files = e.target.files;
+        if (files && files.length) {
+          var queue = [], folderLabel = 'תיקייה שנבחרה';
+          for (var i = 0; i < files.length; i += 1) {
+            var parts = (files[i].webkitRelativePath || '').split('/');
+            if (parts.length > 1) folderLabel = parts[0];
+            if (parts.length > 2) continue;
+            queue.push({ name: files[i].name, fileObj: files[i], parentDirHandle: null });
+          }
+          stageIntakeItems(queue, 'select', folderLabel, {});
+        }
+        fallbackDirInput.value = '';
+      });
+
+      window.addEventListener('dragenter', function (e) { e.preventDefault(); dropzone.classList.add('is-dragover'); });
+      window.addEventListener('dragover', function (e) { e.preventDefault(); });
+      window.addEventListener('dragleave', function (e) { e.preventDefault(); if (e.relatedTarget === null) dropzone.classList.remove('is-dragover'); });
+
+      window.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropzone.classList.remove('is-dragover');
+        contactsDropzone.classList.remove('is-dragover');
+        if (state.isProcessing || !e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+
+        var excelFiles = [], droppedOthers = [];
+        for (var i = 0; i < e.dataTransfer.files.length; i += 1) {
+          var f = e.dataTransfer.files[i];
+          if (/\.(xlsx|xls|csv)$/i.test(f.name || '')) excelFiles.push(f); else droppedOthers.push(f);
+        }
+        if (excelFiles.length > 0) handleContactsExcelFileObject(excelFiles[0]);
+        if (droppedOthers.length > 0) {
+          var dragQueue = droppedOthers.map(function (f) { return { name: f.name, fileObj: f, parentDirHandle: null }; });
+          stageIntakeItems(dragQueue, 'drag', dragQueue.length === 1 ? dragQueue[0].name : ('גרירת ' + dragQueue.length + ' קבצים'), {});
+        }
+      });
+
+      function handleManualNewRoundClick() {
+        if (state.isProcessing) return;
+        resetWorkspaceForNewRound({ keepReportVisible: false });
+        showBanner('info', 'המסך נוקה לסבב חדש:', 'ניתן לבחור או לגרור מיד קובץ, קבצים או תיקיית חשבוניות חדשה.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      resetFormBtn.addEventListener('click', handleManualNewRoundClick);
+      headerNewRoundBtn.addEventListener('click', handleManualNewRoundClick);
+      reportNewRoundBtn.addEventListener('click', handleManualNewRoundClick);
+
+      toggleContactsPanelBtn.addEventListener('click', function () { contactsPanelBody.hidden = !contactsPanelBody.hidden; });
+      connectPathBtn.addEventListener('click', function () {
+        var resolvedPath = resolveContactsFilePath(contactsPathInput.value);
+        contactsPathInput.value = resolvedPath;
+        safeStorageSet('mot-contacts-path', resolvedPath);
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(resolvedPath); } catch (_) {}
+        showBanner('info', 'בחירת קובץ אנשי קשר:', 'הנתיב "' + resolvedPath + '" הועתק – הדבק אותו בחלון הבחירה שנפתח (או גרור את הקובץ לתיבה).');
+        contactsFileInput.value = '';
+        contactsFileInput.click();
+      });
+      cacheContactsChk.addEventListener('change', function () { if (!cacheContactsChk.checked) safeStorageRemove('mot-contacts-cached-v1'); });
+      browseContactsBtn.addEventListener('click', function (e) { e.stopPropagation(); contactsFileInput.value = ''; contactsFileInput.click(); });
+      contactsDropzone.addEventListener('click', function () { contactsFileInput.value = ''; contactsFileInput.click(); });
+      contactsFileInput.addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) handleContactsExcelFileObject(e.target.files[0]);
+        contactsFileInput.value = '';
+      });
+
+      exportReportPdfBtn.addEventListener('click', function () {
+        if (state.lastBatchReport) generateAndSaveBatchReportPdf(state.lastBatchReport, true, function () { renderBatchReportUi(state.lastBatchReport); });
+      });
+      exportReportCsvBtn.addEventListener('click', exportBatchReportCsv);
+      closeReportBtn.addEventListener('click', function () { batchReportPanel.hidden = true; });
+
+      recipientAccountInput.addEventListener('input', function () { if (state.isSingleMode) applyRecipientLookupForAccount(recipientAccountInput.value); });
+      toggleCustomerBtn.addEventListener('click', function () {
+        state.usingRecipientName = !state.usingRecipientName;
+        customerInput.value = state.usingRecipientName ? state.recipientCustomerName : state.payerCustomerName;
+        toggleCustomerBtn.textContent = state.usingRecipientName ? 'החלף לשם לקוח משלם' : 'החלף לשם מקבל חשבון';
+        clearFieldErrors();
+        syncComposerBodyWithMode();
+      });
+      customerInput.addEventListener('input', function () {
+        if (trimStr(customerInput.value)) { customerInput.removeAttribute('aria-invalid'); customerError.hidden = true; }
+        syncComposerBodyWithMode();
+      });
+      titleInput.addEventListener('input', function () {
+        if (trimStr(titleInput.value)) { titleInput.removeAttribute('aria-invalid'); titleError.hidden = true; }
+        syncComposerBodyWithMode();
+      });
+      toEmailsInput.addEventListener('input', function () { toEmailsInput.removeAttribute('aria-invalid'); toError.hidden = true; });
+      emailBodyTextarea.addEventListener('input', function () {
+        state.bodyCustomized = true; restoreTemplateBtn.hidden = false;
+        if (trimStr(emailBodyTextarea.value)) { emailBodyTextarea.removeAttribute('aria-invalid'); bodyError.hidden = true; }
+      });
+      restoreTemplateBtn.addEventListener('click', function () {
+        state.bodyCustomized = false; syncComposerBodyWithMode();
+        emailBodyTextarea.removeAttribute('aria-invalid'); bodyError.hidden = true;
+      });
+
+      historyFilterInput.addEventListener('input', renderHistoryTable);
+      clearHistoryBtn.addEventListener('click', function () { openModal('confirm-clear-dialog'); });
+      confirmClearYes.addEventListener('click', function () { state.history = []; historyFilterInput.value = ''; renderHistoryTable(); closeModal('confirm-clear-dialog'); });
+
+      /* 13. Startup */
+      contactsPathInput.value = safeStorageGet('mot-contacts-path') || DEFAULT_CONTACTS_PATH;
+      if (!tryRestoreCachedContacts()) contactsPanelBody.hidden = false;
+      syncComposerBodyWithMode();
+      updateWorkspaceUi();
+      renderHistoryTable();
+    })();
+  </script>
 </body>
 </html>
