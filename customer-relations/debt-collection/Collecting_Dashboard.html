@@ -411,6 +411,22 @@
             white-space: nowrap;
         }
         .file-action.is-loaded { border-color: #86c5a6; background: var(--color-success-bg); }
+        .file-action.is-loaded .file-action__icon i { display:none }
+        .file-action.is-loaded .file-action__icon::after { content:'✓';display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#087648;color:white;font:700 16px/1 Arial,sans-serif }
+        #contacts-count:empty { display:none }
+        .ui-dialog.mail-copies{position:fixed;inset:0;margin:auto;width:min(740px,94vw);padding:0;font-family:Arial,sans-serif}
+        .mail-copies[open]{display:flex;flex-direction:column;overflow:hidden}
+        .mail-copies::backdrop{background:rgba(16,40,65,.46)}
+        .mail-copies .ui-dialog__body{min-height:0;overflow:auto}
+        .mail-copies .ui-dialog__body>p{margin:0 0 12px;color:var(--color-text-muted)}
+        .mail-copies fieldset{box-sizing:border-box;width:100%;min-width:0;margin:0 0 12px;padding:4px 12px 8px;border:1px solid var(--color-border);border-radius:8px}
+        .mail-copies legend{padding:0 6px;color:var(--brand-active);font-weight:bold}
+        .mail-copy-option{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:48px;padding:6px 0}
+        .mail-copy-option+.mail-copy-option{border-top:1px solid var(--color-border)}
+        .mail-copy-option label{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:8px;overflow-wrap:anywhere;cursor:pointer}
+        .mail-copy-option small{display:block;text-align:right;color:var(--color-text-muted)}
+        .mail-copies .ui-dialog__footer{border-top:1px solid var(--color-border);align-items:center;gap:8px;padding:12px 20px}
+        .mail-copies .button-primary:disabled{opacity:.5;cursor:not-allowed}
         .file-action.is-loaded .file-action__icon { color: var(--color-success); background: #dff1e7; }
 
         .button-primary,
@@ -2105,7 +2121,7 @@
                     <div><strong>ניהול הכנסות וגבייה</strong><div class="control-label" style="margin-top:4px;">משרד התחבורה והבטיחות בדרכים</div></div>
                 </div>
                 <div class="about-copy">
-                    <p><strong>גרסת מערכת: 1.8.44 · 16 בדצמבר 2026</strong> · BETA</p>
+                    <p><strong>גרסת מערכת: 1.8.45 · 17 בדצמבר 2026</strong> · BETA</p>
                     <p>מערכת זו נמצאת בגרסת בטא. ייתכנו טעויות, תקלות או תוצאות לא מדויקות. מומלץ לבדוק מידע מהותי לפני הסתמכות עליו.</p>
                     <p>המערכת תוכננה ופותחה על ידי אביב מצא, בסיוע כלי בינה מלאכותית.</p>
                     <p>© 2026 אביב מצא</p>
@@ -2423,7 +2439,7 @@
                         <span class="source-card__badge source-card__badge--optional">רשות</span>
                     </div>
                     <input type="file" id="contacts-uploader" class="hidden" accept=".xlsx,.xls" onchange="loadContactsFile(this.files[0]);this.value=''">
-                    <label for="contacts-uploader" id="contacts-file-action" class="file-action" tabindex="0"><span class="file-action__icon"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></span><span><strong>בחירת קובץ אנשי קשר</strong><small id="contacts-file-status">טרם נטען</small></span></label>
+                    <label for="contacts-uploader" id="contacts-file-action" class="file-action" tabindex="0"><span class="file-action__icon"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></span><span><strong>בחירת קובץ אנשי קשר</strong><small id="contacts-file-status">טרם נטען</small><small id="contacts-count" aria-live="polite"></small></span></label>
                 </article>
                 </div>
             </section>
@@ -7427,9 +7443,9 @@ function getClientProfileMetrics(orgName) {
             return result;
         }
 
-        function buildDebtEmailBody(orgName, typeText, overdueRows, total) {
-            const rowsHtml = overdueRows.map(row => `<tr><td style="padding:8px;border:1px solid #d8e1e8"><bdi dir="ltr">${escapeHtml(row.doc)}</bdi></td><td style="padding:8px;border:1px solid #d8e1e8">${escapeHtml(formatInvoiceDueDate(row, { plainText:true }))}</td><td style="padding:8px;border:1px solid #d8e1e8">${escapeHtml(row.desc)}</td><td style="padding:8px;border:1px solid #d8e1e8;text-align:left">${escapeHtml(formatCurrency(row.amount))}</td></tr>`).join('');
-            return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"></head><body style="font-family:Arial,Helvetica,sans-serif;color:#24384b;line-height:1.65"><p>לכבוד:<br><strong style="font-size:18px">${escapeHtml(orgName)}</strong></p><p>שלום רב,</p><p>להלן פירוט החשבוניות והחיובים הפתוחים עבור ${escapeHtml(typeText)} שטרם הותאמו.</p><div style="margin:18px 0;padding:13px 16px;border:1px solid #ef9a9a;border-right:5px solid #c62828;border-radius:8px;background:#fff7f7;color:#8d1d1d">נכון למועד הפקת מכתב זה טרם הוסדר חוב בסך <strong>${escapeHtml(formatCurrency(total))}</strong>.<br>השירות מותנה בתשלום. נבקשכם להסדיר את החוב בהקדם.</div><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#eef3f7"><th style="padding:8px;border:1px solid #d8e1e8">מספר מסמך</th><th style="padding:8px;border:1px solid #d8e1e8">מועד פירעון</th><th style="padding:8px;border:1px solid #d8e1e8">תיאור השירות</th><th style="padding:8px;border:1px solid #d8e1e8">סכום</th></tr></thead><tbody>${rowsHtml}<tr style="background:#eef3f7;font-weight:bold"><td colspan="3" style="padding:8px;border:1px solid #d8e1e8">סה״כ לתשלום</td><td style="padding:8px;border:1px solid #d8e1e8;text-align:left">${escapeHtml(formatCurrency(total))}</td></tr></tbody></table><p style="margin-top:20px">לתשלום החוב: <a href="https://ecom.gov.il/voucherspa/input/414">שרת התשלומים הממשלתי</a>.</p><p>אם ברשותכם אסמכתא שהחשבוניות שולמו, פנו אלינו בכתב.</p><p style="margin-top:28px">בכבוד רב,<br><strong>מחלקת שירות לקוחות וגבייה</strong><br>אגף טכנולוגיות דיגיטליות ומידע<br><a href="mailto:customer@mot.gov.il">customer@mot.gov.il</a></p></body></html>`;
+        function buildDebtEmailBody(orgName, typeText, overdueRows, total, attached) {
+            const rowsHtml = overdueRows.map(row => `<tr><td style="padding:8px;border:1px solid #d8e1e8"><bdi dir="ltr">${escapeHtml(row.doc)}</bdi></td><td style="padding:8px;border:1px solid #d8e1e8">${escapeHtml(formatInvoiceDueDate(row, { plainText:true }))}</td><td style="padding:8px;border:1px solid #d8e1e8">${escapeHtml(row.desc)}</td><td style="padding:8px;border:1px solid #d8e1e8;text-align:right">${escapeHtml(formatCurrency(row.amount))}</td><td style="padding:8px;border:1px solid #d8e1e8">${attached.has(normalizeInvoiceDocumentNumber(row.doc)) ? 'כן' : 'לא'}</td></tr>`).join('');
+            return rtlDraftBody(`<p>לכבוד:<br><strong style="font-size:18px">${escapeHtml(orgName)}</strong></p><p>שלום רב,</p><p>להלן פירוט החשבוניות והחיובים הפתוחים עבור ${escapeHtml(typeText)} שטרם הותאמו.</p><div style="margin:18px 0;padding:13px 16px;border:1px solid #ef9a9a;border-right:5px solid #c62828;border-radius:8px;background:#fff7f7;color:#8d1d1d">נכון למועד הפקת מכתב זה טרם הוסדר חוב בסך <strong>${escapeHtml(formatCurrency(total))}</strong>.<br>השירות מותנה בתשלום. נבקשכם להסדיר את החוב בהקדם.</div><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#eef3f7"><th style="padding:8px;border:1px solid #d8e1e8">מספר מסמך</th><th style="padding:8px;border:1px solid #d8e1e8">מועד פירעון</th><th style="padding:8px;border:1px solid #d8e1e8">תיאור השירות</th><th style="padding:8px;border:1px solid #d8e1e8">סכום</th><th style="padding:8px;border:1px solid #d8e1e8">חשבונית מצורפת</th></tr></thead><tbody>${rowsHtml}<tr style="background:#eef3f7;font-weight:bold"><td colspan="3" style="padding:8px;border:1px solid #d8e1e8">סה״כ לתשלום</td><td style="padding:8px;border:1px solid #d8e1e8;text-align:right">${escapeHtml(formatCurrency(total))}</td><td></td></tr></tbody></table><p style="margin-top:20px">לתשלום החוב: <a href="https://ecom.gov.il/voucherspa/input/414">שרת התשלומים הממשלתי</a>.</p><p>אם ברשותכם אסמכתא שהחשבוניות שולמו, פנו אלינו בכתב.</p><p style="margin-top:28px">בכבוד רב,<br><strong>מחלקת שירות לקוחות וגבייה</strong><br>אגף טכנולוגיות דיגיטליות ומידע<br><a href="mailto:customer@mot.gov.il">customer@mot.gov.il</a></p>`);
         }
 
         async function pickDebtMailCopies(attachments){
@@ -7440,10 +7456,11 @@ function getClientProfileMetrics(orgName) {
             }
             const duplicates=[...groups].filter(([doc,items])=>items.length>1||getInvoiceFileEntries(doc).length>1);
             if(!duplicates.length)return attachments;
-            const dlg=document.createElement('dialog');dlg.dir='rtl';dlg.className='ui-dialog';
-            dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:16px;width:min(780px,94vw);max-height:90vh;overflow:auto';
+            const dlg=document.createElement('dialog');dlg.dir='rtl';dlg.className='ui-dialog mail-copies';
             dlg.setAttribute('aria-label','בחירת עותקים לצירוף');
-            dlg.innerHTML='<h2>בחירת עותקים לצירוף</h2><p>לכל חשבונית יש לבחור עותק אחד או לסמן „לא לצרף”.</p>';
+            dlg.innerHTML='<header class="ui-dialog__header"><h2>בחירת עותקים לצירוף</h2><button type="button" class="dialog-close" aria-label="סגירה">×</button></header><section class="ui-dialog__body"><p>לכל חשבונית יש לבחור עותק אחד או לסמן „לא לצרף”.</p></section><footer class="ui-dialog__footer"></footer>';
+            dlg.querySelector('.dialog-close').onclick=()=>dlg.close();
+            const body=dlg.querySelector('section');
             const choices=new Map(), preview=document.createElement('iframe');let url='';
             preview.title='תצוגה מקדימה של החשבונית';preview.style.cssText='width:100%;height:34vh';preview.hidden=true;
             const ok=document.createElement('button'),cancel=document.createElement('button');
@@ -7452,52 +7469,113 @@ function getClientProfileMetrics(orgName) {
                 items.concat(null).forEach(a=>{
                     const line=document.createElement('div'),label=document.createElement('label'),radio=document.createElement('input');
                     radio.type='radio';radio.name='copy-'+index;radio.onchange=()=>{choices.set(doc,a);ok.disabled=choices.size!==duplicates.length};
-                    label.append(radio,' '+(a?a.path||a.file.name:'לא לצרף חשבונית זו'));line.append(label);
+                    const words=document.createElement('span'),name=document.createElement('strong');name.textContent=a?a.file.name:'לא לצרף חשבונית זו';words.append(name);
+                    if(a?.path){const detail=document.createElement('small');detail.dir='auto';detail.textContent=a.path;words.append(detail);}
+                    label.append(radio,words);line.className='mail-copy-option';line.append(label);
                     if(a){const show=document.createElement('button');show.className='button-secondary';show.textContent='תצוגה מקדימה';
-                        show.onclick=()=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([a.file],{type:'application/pdf'}));preview.src=url;preview.hidden=false};line.append(' ',show)}
+                        show.onclick=()=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([a.file],{type:'application/pdf'}));preview.src=url;preview.hidden=false};line.append(show)}
                     box.append(line);
-                });dlg.append(box);
+                });body.append(box);
             }
             ok.className='button-primary';ok.textContent='אשר וצור טיוטה';ok.disabled=true;ok.onclick=()=>dlg.close('ok');
             cancel.className='button-secondary';cancel.textContent='ביטול';cancel.onclick=()=>dlg.close();
-            dlg.append(preview,ok,' ',cancel);document.body.append(dlg);
+            body.append(preview);dlg.querySelector('footer').append(ok,cancel);document.body.append(dlg);
             try{const closed=new Promise(resolve=>dlg.addEventListener('close',resolve,{once:true}));dlg.showModal();await closed;
                 return dlg.returnValue==='ok'?attachments.filter(a=>!choices.has(a.documentNumber)||choices.get(a.documentNumber)===a):null;
             }finally{dlg.remove();if(url)URL.revokeObjectURL(url)}
         }
-        async function createDebtEmailDraft(orgName, typeText, overdueRows, total, recipients=[]) {
-            const attachmentResult = invoiceMappingLoaded ? await collectDebtInvoiceAttachments(overdueRows) : {attachments:[],missingDocuments:[],inaccessibleFiles:[]};
-            attachmentResult.attachments=await pickDebtMailCopies(attachmentResult.attachments);
-            if(!attachmentResult.attachments)return;
-            const boundary = '----=_CollectingDashboard_' + Date.now().toString(36);
-            const subject = 'מכתב חוב - ' + orgName;
-            const mimeParts = ['X-Unsent: 1', 'Date: ' + new Date().toUTCString(), 'To: '+recipients.join(',\r\n '), 'Subject: =?UTF-8?B?' + textToBase64(subject) + '?=', 'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="' + boundary + '"', '', '--' + boundary, 'Content-Type: text/html; charset="UTF-8"', 'Content-Transfer-Encoding: base64', '', wrapBase64(textToBase64(buildDebtEmailBody(orgName, typeText, overdueRows, total)))];
-            const usedNames = new Map();
-            for (const attachment of attachmentResult.attachments) {
-                const invoice=overdueRows.find(r=>normalizeInvoiceDocumentNumber(r.doc)===attachment.documentNumber);
-                const originalName = buildDownloadedInvoiceFileName(invoice||{doc:attachment.documentNumber,name:orgName},attachment.file.name);
-                const seenCount = usedNames.get(originalName) || 0;
-                usedNames.set(originalName, seenCount + 1);
-                const dotIndex = originalName.lastIndexOf('.');
-                const uniqueName = seenCount === 0 ? originalName : (dotIndex > 0 ? originalName.slice(0, dotIndex) + ' (' + (seenCount + 1) + ')' + originalName.slice(dotIndex) : originalName + ' (' + (seenCount + 1) + ')');
-                const encodedName = encodeURIComponent(uniqueName).replace(/'/g, '%27');
-                const mimeEncodedName = '=?UTF-8?B?' + textToBase64(uniqueName) + '?=';
-                const base64Data = bytesToBase64(new Uint8Array(await attachment.file.arrayBuffer()));
-                mimeParts.push('--' + boundary, 'Content-Type: ' + (attachment.file.type || 'application/pdf') + '; name="' + mimeEncodedName + '"; name*=UTF-8\'\'' + encodedName, 'Content-Transfer-Encoding: base64', 'Content-Disposition: attachment; filename="' + mimeEncodedName + '"; filename*=UTF-8\'\'' + encodedName, '', wrapBase64(base64Data));
-            }
-            mimeParts.push('--' + boundary + '--', '');
-            const downloadUrl = URL.createObjectURL(new Blob([mimeParts.join('\r\n')], { type: 'message/rfc822' }));
-            const link = document.createElement('a');
-            link.href = downloadUrl;
-            link.download = safeDownloadFileName('מכתב חוב - ' + orgName) + '.eml';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 120000);
-            const notes = ['נוצרה טיוטת דוא״ל עם ' + attachmentResult.attachments.length + ' קובצי חשבונית. יש לפתוח את קובץ ה-EML שהורד כדי להמשיך ב-Outlook.'];
-            if (attachmentResult.missingDocuments.length) notes.push('לא נמצא מיפוי עבור ' + attachmentResult.missingDocuments.length + ' חשבוניות.');
-            if (attachmentResult.inaccessibleFiles.length) notes.push('לא ניתן היה לקרוא ' + attachmentResult.inaccessibleFiles.length + ' קבצים מהרשת.');
-            alert(notes.join('\n'));
+        function rtlDraftBody(fragment) {
+            const inner=fragment.replace(/<(p|div|table|th|td)(?=[\s>])/g,'<$1 dir="rtl" align="right"');
+            return '<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"></head><body dir="rtl" style="direction:rtl;text-align:right;font:14px/1.65 Arial,sans-serif;color:#24384b"><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0"><tr><td dir="rtl" align="right" style="direction:rtl;text-align:right;font-family:Arial,sans-serif">'+inner+'</td></tr></table></body></html>';
+        }
+
+        // Lay out the same document used for printing, keeping rows intact and repeating table headers.
+        async function customerDocumentPdf(html) {
+            if(!window.jspdf?.jsPDF || typeof html2canvas!=='function') throw Error('רכיב הפקת PDF אינו זמין.');
+            const template=document.createElement('template');template.innerHTML=html;
+            const source=template.content, frame=document.createElement('iframe');
+            frame.title='הכנת מסמך להורדה';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
+            frame.style.cssText='position:fixed;left:-20000px;top:0;width:794px;height:1123px;border:0;pointer-events:none';
+            document.body.append(frame);
+            try{
+                const d=frame.contentDocument;
+                d.documentElement.dir='rtl';d.documentElement.lang='he';
+                for(const style of source.querySelectorAll('style'))d.head.append(d.importNode(style,true));
+                const css=d.createElement('style');css.textContent='body{padding:0}.sheet{width:794px;height:1122px;padding:36px 58px 28px;display:flex;flex-direction:column;background:white}.sheet .print-content{flex:1;min-height:0;margin:12px 0 6px;display:flow-root}.sheet .print-footer{margin:0}.sheet .page-no{text-align:center;color:#52677a;font-size:10px;height:18px}.sheet table{overflow-wrap:anywhere}';d.head.append(css);
+                const pages=[];let main;
+                function newPage(){
+                    const page=d.createElement('section');page.className='sheet';
+                    main=d.createElement('main');main.className='print-content';
+                    const no=d.createElement('div');no.className='page-no';
+                    page.append(d.importNode(source.querySelector('.print-header'),true),main,d.importNode(source.querySelector('.print-footer'),true),no);
+                    d.body.replaceChildren(page);pages.push(page);
+                }
+                const fits=()=>main.scrollHeight<=main.clientHeight+1;
+                function requireFit(){if(!fits())throw Error('אחד מפריטי הדוח גדול מעמוד PDF.');}
+                function add(node){
+                    if(node.matches('.report-summary') && node.querySelector('table')){Array.from(node.children).forEach(add);return;}
+                    if(node.tagName==='TABLE'){
+                        const shell=()=>{const t=d.importNode(node,false);if(node.tHead)t.append(d.importNode(node.tHead,true));t.createTBody();main.append(t);return t};
+                        let table=shell();
+                        for(const original of Array.from(node.tBodies).flatMap(b=>Array.from(b.rows))){
+                            const row=d.importNode(original,true);table.tBodies[0].append(row);
+                            if(!fits()){row.remove();if(!table.tBodies[0].rows.length)table.remove();
+                                if(!main.childElementCount)throw Error('שורת חשבונית גדולה מעמוד PDF.');
+                                newPage();table=shell();table.tBodies[0].append(row);requireFit();}
+                        }
+                    }else{
+                        const copy=d.importNode(node,true);main.append(copy);
+                        if(!fits()){copy.remove();if(!main.childElementCount)throw Error('פריט גדול מעמוד PDF.');newPage();main.append(copy);requireFit();}
+                    }
+                }
+                newPage();Array.from(source.querySelector('.print-content').children).forEach(add);
+                const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+                for(const [i,page] of pages.entries()){
+                    d.body.replaceChildren(page);page.querySelector('.page-no').textContent='עמוד '+(i+1)+' מתוך '+pages.length+' עמודים';
+                    const canvas=await html2canvas(page,{scale:1.65,windowWidth:794,windowHeight:1123,backgroundColor:'#fff',useCORS:true,imageTimeout:5000,logging:false});
+                    if(i)pdf.addPage();pdf.addImage(canvas.toDataURL('image/jpeg',0.94),'JPEG',0,0,210,297);
+                    const area=page.getBoundingClientRect();
+                    for(const link of page.querySelectorAll('a[href]')){
+                        if(!/^(https:\/\/|mailto:)/i.test(link.getAttribute('href')))continue;
+                        for(const box of link.getClientRects())pdf.link((box.left-area.left)*210/area.width,(box.top-area.top)*297/area.height,box.width*210/area.width,box.height*297/area.height,{url:link.href});
+                    }
+                    canvas.width=canvas.height=1;
+                }
+                return pdf.output('blob');
+            }finally{frame.remove();}
+        }
+
+        async function customerMailDraft(html,orgName,debt){
+            toggleExportModal(false);
+            const recipients=clientRecipients(orgName), subject=(debt?'מכתב חוב':'דוח ללקוח')+' - '+orgName;
+            try{
+                const result=debt&&invoiceMappingLoaded?await collectDebtInvoiceAttachments(debt.overdueRows):{attachments:[],inaccessibleFiles:[]};
+                const selected=await pickDebtMailCopies(result.attachments);
+                if(!selected)return;
+                const attached=new Set(), parts=[];
+                const addPdf=async(name,blob)=>{
+                    const data=new Uint8Array(await blob.arrayBuffer());if(!data.length)throw Error('קובץ ריק');
+                    parts.push({name,data:wrapBase64(bytesToBase64(data))});
+                };
+                await addPdf(safeDownloadFileName(subject)+'.pdf',await customerDocumentPdf(html));
+                for(const a of selected){
+                    const row=debt.overdueRows.find(r=>normalizeInvoiceDocumentNumber(r.doc)===a.documentNumber);
+                    try{await addPdf(buildDownloadedInvoiceFileName(row,a.file.name),a.file);attached.add(a.documentNumber);}
+                    catch{result.inaccessibleFiles.push(a.file.name);}
+                }
+                const body=debt?buildDebtEmailBody(orgName,debt.typeText,debt.overdueRows,debt.total,attached):rtlDraftBody('<p>לכבוד '+escapeHtml(orgName)+',</p><p>שלום רב,</p><p>מצורף הדוח ללקוח לשנת '+CURRENT_YEAR+', ובו פירוט החיובים והגבייה.</p><p>בכבוד רב,<br>מחלקת שירות לקוחות וגבייה<br>אגף טכנולוגיות דיגיטליות ומידע<br><a href="mailto:customer@mot.gov.il">customer@mot.gov.il</a></p>');
+                const boundary='----=_CollectingDashboard_'+Date.now().toString(36);
+                const mime=['X-Unsent: 1','Date: '+new Date().toUTCString(),'To: '+recipients.join(',\r\n '),'Subject: =?UTF-8?B?'+textToBase64(subject)+'?=','MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+boundary+'"','','--'+boundary,'Content-Type: text/html; charset=UTF-8','Content-Transfer-Encoding: base64','',wrapBase64(textToBase64(body))];
+                for(const {name,data} of parts){
+                    const enc='=?UTF-8?B?'+textToBase64(name)+'?=',extended="UTF-8''"+encodeURIComponent(name).replace(/'/g,'%27');
+                    mime.push('--'+boundary,'Content-Type: application/pdf; name="'+enc+'"','Content-Transfer-Encoding: base64','Content-Disposition: attachment; filename="'+enc+'";',' filename*='+extended,'',data);
+                }
+                mime.push('--'+boundary+'--','');
+                const url=URL.createObjectURL(new Blob([mime.join('\r\n')],{type:'message/rfc822'}));
+                const link=document.createElement('a');link.href=url;link.download=safeDownloadFileName(subject)+'.eml';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+                const omitted=debt?new Set(debt.overdueRows.map(r=>normalizeInvoiceDocumentNumber(r.doc)).filter(doc=>!attached.has(doc))).size:0;
+                alert('נוצרה טיוטת דוא״ל עם '+(debt?'מכתב החוב':'הדוח ללקוח')+' כ־PDF.'+(debt?' חשבוניות שצורפו: '+attached.size+'. חשבוניות שלא צורפו: '+omitted+'.':'')+' יש לפתוח את קובץ ה־EML כדי לעיין בטיוטה לפני השליחה.');
+            }catch(err){console.error(err);alert('לא נוצרה טיוטת דוא״ל. '+(err.message||'לא ניתן להכין את הקבצים.'));}
         }
 
         async function generateAction(mode) {
@@ -7561,9 +7639,9 @@ function getClientProfileMetrics(orgName) {
                                 <tbody>
                                     ${pastYearsDebts.map(r => `
                                         <tr>
-                                            <td>${r.doc}</td>
+                                            <td>${escapeHtml(r.doc)}</td>
                                             <td>${formatInvoiceDueDate(r)}</td>
-                                            <td>${r.desc}</td>
+                                            <td>${escapeHtml(r.desc)}</td>
                                             <td style="text-align:left; font-bold; color:#b91c1c;">${formatCurrency(r.amount)}</td>
                                         </tr>
                                     `).join('')}
@@ -7577,36 +7655,8 @@ function getClientProfileMetrics(orgName) {
                     `;
                 }
 
-                const mailtoUrlAnnual = `mailto:${clientRecipients(path.orgName).map(a=>a.split('@').map(encodeURIComponent).join('@')).join(',')}?subject=${encodeURIComponent('דוח שנתי ללקוח - ' + path.orgName)}&body=${encodeURIComponent('אנו מתכבדים להציג לכם סיכום של החיובים לשנה זו:\n\n[הדבק כאן את הטבלה השנתית שמועתקת בלוח (Ctrl+V)]\n\nבכבוד רב,\nמחלקת שירות לקוחות וגבייה\nאגף טכנולוגיות דיגיטליות ומידע\ncustomer@mot.gov.il')}`;
-
-                if (mode === 'email') {
-                    toggleExportModal(false);
-                    const captureArea = document.getElementById('capture-area');
-                    if (captureArea) {
-                        try {
-                            const canvas = await html2canvas(captureArea);
-                            canvas.toBlob(async (blob) => {
-                                try {
-                                    const item = new ClipboardItem({ "image/png": blob });
-                                    await navigator.clipboard.write([item]);
-                                    alert("דוח ההכנסות והחשבוניות הועתקה ללוח בהצלחה!\nכעת תיפתח תוכנת הדוא\"ל החדשה ותוכל להדביק בה (Ctrl+V).");
-                                } catch (clipErr) {
-                                    console.warn(clipErr);
-                                    alert("לא ניתן היה להעתיק את הטבלה אוטומטית עקב הגדרות האבטחה.\nתוכנת הדוא\"ל תיפתח כעת.");
-                                }
-                                window.location.href = mailtoUrlAnnual;
-                            });
-                        } catch (err) {
-                            window.location.href = mailtoUrlAnnual;
-                        }
-                    } else {
-                        window.location.href = mailtoUrlAnnual;
-                    }
-                    return;
-                }
-
-                const win = window.open('', '_blank');
-                if (!win) {
+                const win = mode === 'email' ? null : window.open('', '_blank');
+                if (mode !== 'email' && !win) {
                     alert("פתיחת החלון החדש נחסמה."); return;
                 }
 
@@ -7624,7 +7674,7 @@ function getClientProfileMetrics(orgName) {
                     paymentLinkHtml = `
                         <div style="margin-top: 30px; font-size: 14px; color: #333; line-height: 1.8;">
                             <p style="margin-bottom: 8px;">להלן הקישור לתשלום החוב בשרת התשלומים: <a href="https://ecom.gov.il/voucherspa/input/414" target="_blank" style="color: #0B3C5D; font-bold; text-decoration: underline;">https://ecom.gov.il/voucherspa/input/414</a></p>
-                            <p style="margin-bottom: 16px;">מספר לקוח במרכבה: <b>${clientCode}</b></p>
+                            <p style="margin-bottom: 16px;">מספר לקוח במרכבה: <b>${escapeHtml(clientCode)}</b></p>
                             
                             <p style="margin-top: 16px; margin-bottom: 8px;">השירות מותנה בתשלום. נבקשכם להסדיר את החוב בהקדם.</p>
                             <p>אם ברשותכם אסמכתא שהחשבוניות שולמו, פנו אלינו בכתב.</p>
@@ -7632,13 +7682,13 @@ function getClientProfileMetrics(orgName) {
                     `;
                 }
 
-                win.document.write(`
-                    <html dir="rtl" lang="he"><head><title>דוח שנתי ללקוח - ${path.orgName}</title>
+                const documentHTML = `
+                    <html dir="rtl" lang="he"><head><title>דוח שנתי ללקוח - ${escapeHtml(path.orgName)}</title>
                     ${getClientDocumentPrintStyles()}
                     </head>
                     <body>
                         ${getClientDocumentPageStart('דוח שנתי ללקוח - שנת ' + CURRENT_YEAR)}
-                        <p class="document-recipient">לכבוד: <br><b style="font-size:18px">${path.orgName}</b></p>
+                        <p class="document-recipient">לכבוד: <br><b style="font-size:18px">${escapeHtml(path.orgName)}</b></p>
                         <h2 class="document-title">דוח שנתי ללקוח - שנת ${CURRENT_YEAR}</h2>
                         <p>אנו מתכבדים להציג לכם סיכום של החיובים לשנה זו:</p>
                         <div class="kpis">
@@ -7672,9 +7722,9 @@ function getClientProfileMetrics(orgName) {
                                         : 'שולם';
                                     return `
                                         <tr style="${isUnpaid ? 'background-color:#fef2f2;' : ''}">
-                                            <td>${r.doc}${futureLabel}</td>
+                                            <td>${escapeHtml(r.doc)}${futureLabel}</td>
                                             <td>${r.regDate.toLocaleDateString('he-IL')}</td>
-                                            <td>${r.desc}</td>
+                                            <td>${escapeHtml(r.desc)}</td>
                                             <td>${statusText}</td>
                                             <td style="text-align:left; font-bold;">${formatCurrency(r.amount)}</td>
                                         </tr>
@@ -7707,7 +7757,9 @@ function getClientProfileMetrics(orgName) {
                         ${getClientDocumentPageEnd()}
                         ${autoPrintScript}
                     </body></html>
-                `);
+                `;
+                if (mode === 'email') return customerMailDraft(documentHTML, path.orgName, null);
+                win.document.write(documentHTML);
                 win.document.close();
                 toggleExportModal(false);
                 return;
@@ -7717,14 +7769,8 @@ function getClientProfileMetrics(orgName) {
             overdueRows.sort((a, b) => a.dueDate - b.dueDate);
             const total = overdueRows.reduce((s, r) => s + r.amount, 0);
 
-            if (mode === 'email') {
-                toggleExportModal(false);
-                await createDebtEmailDraft(path.orgName, typeText, overdueRows, total,clientRecipients(path.orgName));
-                return;
-            }
-
-            const win = window.open('', '_blank');
-            if (!win) {
+            const win = mode === 'email' ? null : window.open('', '_blank');
+            if (mode !== 'email' && !win) {
                 alert("פתיחת החלון החדש נחסמה.");
                 return;
             }
@@ -7738,13 +7784,13 @@ function getClientProfileMetrics(orgName) {
                 <\/script>
             ` : '';
 
-            win.document.write(`
-                <html dir="rtl" lang="he"><head><title>ריכוז חשבוניות פתוחות - ${path.orgName}</title>
+            const documentHTML = `
+                <html dir="rtl" lang="he"><head><title>ריכוז חשבוניות פתוחות - ${escapeHtml(path.orgName)}</title>
                 ${getClientDocumentPrintStyles()}
                 </head>
                 <body>
                     ${getClientDocumentPageStart('מכתב חוב - ריכוז חשבוניות פתוחות')}
-                    <p class="document-recipient">לכבוד: <br><b style="font-size:18px">${path.orgName}</b></p>
+                    <p class="document-recipient">לכבוד: <br><b style="font-size:18px">${escapeHtml(path.orgName)}</b></p>
                     <h2 class="document-title">ריכוז חשבוניות פתוחות עבור ${typeText}</h2>
                     <p>שלום רב,<br>להלן פירוט החשבוניות והחיובים הפתוחים במערכותינו שטרם הותאמו:</p>
 
@@ -7757,13 +7803,13 @@ function getClientProfileMetrics(orgName) {
                     </section>
                     
                     <table><thead><tr><th>מספר מסמך</th><th>מועד פירעון</th><th>תיאור השירות</th><th style="text-align:left">סכום בש"ח</th></tr></thead>
-                    <tbody>${overdueRows.map(r => `<tr><td>${r.doc}</td><td>${formatInvoiceDueDate(r)}</td><td>${r.desc}</td><td style="text-align:left">${formatCurrency(r.amount)}</td></tr>`).join('')}
+                    <tbody>${overdueRows.map(r => `<tr><td>${escapeHtml(r.doc)}</td><td>${formatInvoiceDueDate(r)}</td><td>${escapeHtml(r.desc)}</td><td style="text-align:left">${formatCurrency(r.amount)}</td></tr>`).join('')}
                     <tr style="font-bold; background:#eee"><td colspan="3">סה"כ לתשלום</td><td style="text-align:left">${formatCurrency(total)}</td></tr></tbody></table>
                     
                     <div class="payment-section" style="page-break-inside: avoid; break-inside: avoid; margin-top: 30px;">
                         <div style="font-size: 14px; color: #333; line-height: 1.8;">
                             <p style="margin-bottom: 8px;">להלן הקישור לתשלום החוב בשרת התשלומים: <a href="https://ecom.gov.il/voucherspa/input/414" target="_blank" style="color: #0B3C5D; font-bold; text-decoration: underline;">https://ecom.gov.il/voucherspa/input/414</a></p>
-                            <p style="margin-bottom: 16px;">מספר לקוח במרכבה: <b>${clientCode}</b></p>
+                            <p style="margin-bottom: 16px;">מספר לקוח במרכבה: <b>${escapeHtml(clientCode)}</b></p>
                             
                             <p style="margin-top: 16px; margin-bottom: 8px;">השירות מותנה בתשלום. נבקשכם להסדיר את החוב בהקדם.</p>
                             <p>אם ברשותכם אסמכתא שהחשבוניות שולמו, פנו אלינו בכתב.</p>
@@ -7783,7 +7829,9 @@ function getClientProfileMetrics(orgName) {
                     </div>
                     ${getClientDocumentPageEnd()}
                     ${autoPrintScript}
-                </body></html>`);
+                </body></html>`;
+            if (mode === 'email') return customerMailDraft(documentHTML, path.orgName, {typeText, overdueRows, total});
+            win.document.write(documentHTML);
             win.document.close();
             toggleExportModal(false);
         }
@@ -11025,7 +11073,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
         }
 
         function markDataSourceManualRequired(type) {
-            if(type==='contacts'){contactReadId++;contactEmails=new Map()}
+            if(type==='contacts'){contactReadId++;contactEmails=new Map();document.getElementById('contacts-count').textContent=''}
             const source = DATA_SOURCE_UI[type];
             if (!source) return;
             const action = document.getElementById(source.action);
@@ -11194,6 +11242,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 card.classList.add('is-loaded');
             }
             if (status) status.textContent = fileName || 'הקובץ נטען';
+            if(type==='contacts')document.getElementById('contacts-count').textContent='לקוחות עם איש קשר לדוא״ל: '+contactEmails.size.toLocaleString('he-IL');
             updateDashboardAccessState();
         }
 
