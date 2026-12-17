@@ -2122,7 +2122,7 @@
                     <div><strong>ניהול הכנסות וגבייה</strong><div class="control-label" style="margin-top:4px;">משרד התחבורה והבטיחות בדרכים</div></div>
                 </div>
                 <div class="about-copy">
-                    <p><strong>גרסת מערכת: 1.8.46 · 17 בדצמבר 2026</strong> · BETA</p>
+                    <p><strong>גרסת מערכת: 1.8.47 · 17 בדצמבר 2026</strong> · BETA</p>
                     <p>מערכת זו נמצאת בגרסת בטא. ייתכנו טעויות, תקלות או תוצאות לא מדויקות. מומלץ לבדוק מידע מהותי לפני הסתמכות עליו.</p>
                     <p>המערכת תוכננה ופותחה על ידי אביב מצא, בסיוע כלי בינה מלאכותית.</p>
                     <p>© 2026 אביב מצא</p>
@@ -2417,7 +2417,7 @@
                 <article id="invoice-mapping-source-card" class="source-card source-card--mapping">
                     <div class="source-card__heading">
                         <span class="source-card__icon"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></span>
-                        <div><h3>מיפוי חשבוניות ברשת</h3><p>קישורים לקבצים לפי מספר המסמך. לפתיחה נדרשת הרשאה לכל כונן <bdi>S:\</bdi> כתיקיית השורש.</p></div>
+                        <div><h3>מיפוי חשבוניות ברשת</h3><p>קישורים לקבצים לפי מסמך לחיוב. העמודות הנדרשות במיפוי: „מספר חשבון מכירה” ו„קישור לפתיחת הקובץ”. לפתיחה נדרשת הרשאה לכל כונן <bdi>S:\</bdi> כתיקיית השורש.</p></div>
                         <span class="source-card__badge source-card__badge--optional">רשות</span>
                     </div>
                     <input type="file" id="invoice-mapping-uploader" class="hidden" accept=".xlsx,.xls" onchange="processInvoiceMappingExcel(event)">
@@ -3477,7 +3477,7 @@
         let sortMode = 'amount';
         let listFilter = 'debts'; 
         let lvl2View = 'debt'; 
-        let clientInvoiceSort = { key: 'document', direction: 'asc' };
+        let clientInvoiceSort = { key: 'billingDocument', direction: 'asc' };
         let exportContext = 'debt'; 
         let path = { sector: null, orgName: null };
         let myChart = null;
@@ -4898,8 +4898,8 @@
                     : row;
                 const dueDateRow = matchingDebt || row;
                 return `<tr class="${clientInvoiceRowClass(row, view, effectiveOpenRows)}">
-                    <td class="p-4 font-bold text-slate-700" style="font-family:Arial,Helvetica,sans-serif!important"><span class="invoice-document-cell"><bdi dir="ltr">${row.doc}</bdi>${invoiceFileIndicator(row.doc)}</span></td>
-                    <td class="p-4 font-bold text-slate-600" style="font-family:Arial,Helvetica,sans-serif!important"><bdi dir="ltr">${row.billingDocument || '—'}</bdi></td>
+                    <td class="p-4 font-bold text-slate-700" style="font-family:Arial,Helvetica,sans-serif!important"><span class="invoice-document-cell"><bdi dir="ltr">${escapeHtml(billingReference(row))}</bdi>${invoiceFileIndicator(invoiceBillingKey(row))}</span></td>
+                    <td class="p-4 font-bold text-slate-600" style="font-family:Arial,Helvetica,sans-serif!important"><bdi dir="ltr">${escapeHtml(row.doc || '—')}</bdi></td>
                     <td class="p-4" style="font-family:Arial,Helvetica,sans-serif!important">${isValidDate(row.regDate) ? row.regDate.toLocaleDateString('he-IL') : '—'}</td>
                     <td class="p-4" style="font-family:Arial,Helvetica,sans-serif!important">${formatInvoiceDueDate(dueDateRow)}</td>
                     <td class="p-4" style="font-family:Arial,Helvetica,sans-serif!important">${row.desc || '—'}</td>
@@ -4909,7 +4909,7 @@
             }).join('');
             const total = rows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
             return `<div id="capture-area"><table class="w-full text-right border-collapse rounded-2xl overflow-hidden border border-slate-200 shadow-sm" style="font-family:Arial,Helvetica,sans-serif!important">
-                <thead class="bg-slate-100 text-xs font-bold border-b text-slate-500 uppercase"><tr>${clientInvoiceSortHeader('document', 'מספר מסמך חשבונאי')}${clientInvoiceSortHeader('billingDocument', 'מסמך לחיוב')}${clientInvoiceSortHeader('registration', 'תאריך רישום')}${clientInvoiceSortHeader('due', 'מועד פירעון')}${clientInvoiceSortHeader('description', 'תיאור השירות')}${clientInvoiceSortHeader('status', 'סטטוס')}${clientInvoiceSortHeader('amount', 'סכום בש"ח', 'text-left')}</tr></thead>
+                <thead class="bg-slate-100 text-xs font-bold border-b text-slate-500 uppercase"><tr>${clientInvoiceSortHeader('billingDocument', 'מסמך לחיוב')}${clientInvoiceSortHeader('document', 'מספר מסמך חשבונאי')}${clientInvoiceSortHeader('registration', 'תאריך רישום')}${clientInvoiceSortHeader('due', 'מועד פירעון')}${clientInvoiceSortHeader('description', 'תיאור השירות')}${clientInvoiceSortHeader('status', 'סטטוס')}${clientInvoiceSortHeader('amount', 'סכום בש"ח', 'text-left')}</tr></thead>
                 <tbody class="divide-y divide-slate-100 bg-white">${body || '<tr><td colspan="7" class="p-8 text-center text-slate-500">לא נמצאו חשבוניות להצגה.</td></tr>'}</tbody>
                 <tfoot><tr class="bg-slate-100 border-t border-slate-300 font-bold"><td colspan="5" class="p-4" style="font-family:Arial,Helvetica,sans-serif!important">סה"כ</td><td class="p-4" style="font-family:Arial,Helvetica,sans-serif!important">${rows.length.toLocaleString('he-IL')} חשבוניות</td><td class="p-4 text-left" style="font-family:Arial,Helvetica,sans-serif!important">${formatCurrency(total)}</td></tr></tfoot>
             </table></div>`;
@@ -4984,10 +4984,10 @@
             }
             const isDebtView = lvl2View === 'debt';
             const reportName = isDebtView ? 'חשבוניות חוב' : `חיובי שנה נוכחית ${CURRENT_YEAR}`;
-            const headers = ['מספר מסמך חשבונאי', 'מסמך לחיוב', 'תאריך רישום', 'תאריך פירעון', 'תיאור השירות', 'סטטוס', 'סכום בש"ח'];
+            const headers = ['מסמך לחיוב', 'מספר מסמך חשבונאי', 'תאריך רישום', 'תאריך פירעון', 'תיאור השירות', 'סטטוס', 'סכום בש"ח'];
             const dataRows = rows.map(row => [
+                invoiceBillingKey(row),
                 normalizeInvoiceDocumentNumber(row.doc),
-                normalizeInvoiceDocumentNumber(row.billingDocument),
                 isValidDate(row.regDate) ? row.regDate : '',
                 isValidDate(row.dueDate) ? row.dueDate : '',
                 row.desc || '',
@@ -5911,7 +5911,7 @@
             path.orgName = client.name;
             currentLevel = 2;
             lvl2View = 'debt';
-            clientInvoiceSort = { key: 'document', direction: 'asc' };
+            clientInvoiceSort = { key: 'billingDocument', direction: 'asc' };
             debtorFinderDetailOpening = true;
             navigateToScreen('debt');
             debtorFinderDetailOpening = false;
@@ -6606,7 +6606,7 @@ function getClientProfileMetrics(orgName) {
                 window.scrollTo({top:saved?.page||0,behavior:'instant'});
             });
         }
-        function selectOrg(name) { clientListPosition=currentLevel===1 ? {page:window.scrollY,table:document.getElementById('drilldown-viewport').scrollTop} : null; path.orgName = name; currentLevel = 2; clientInvoiceSort = { key: 'document', direction: 'asc' }; renderView(); }
+        function selectOrg(name) { clientListPosition=currentLevel===1 ? {page:window.scrollY,table:document.getElementById('drilldown-viewport').scrollTop} : null; path.orgName = name; currentLevel = 2; clientInvoiceSort = { key: 'billingDocument', direction: 'asc' }; renderView(); }
         function navigateBack() { if(currentLevel > 0) { currentLevel--; renderView(); } }
 
         function updateAnalytics(data) {
@@ -6914,7 +6914,7 @@ function getClientProfileMetrics(orgName) {
                         <thead>
                             <tr>
                                 <th>שם הלקוח</th>
-                                <th>מספר מסמך</th>
+                                <th>מסמך לחיוב</th>
                                 <th>מועד פירעון</th>
                                 <th>תיאור השירות</th>
                                 <th style="text-align: left;">סכום בש"ח</th>
@@ -6929,7 +6929,7 @@ function getClientProfileMetrics(orgName) {
                                 return `
                                     <tr>
                                         <td>${r.name}</td>
-                                        <td>${r.doc}${futureLabel}</td>
+                                        <td>${escapeHtml(billingReference(r))}${futureLabel}</td>
                                         <td>${formatInvoiceDueDate(r)}</td>
                                         <td>${r.desc}</td>
                                         <td style="text-align: left; font-weight: bold;">${formatCurrency(r.amount)}</td>
@@ -7207,7 +7207,8 @@ function getClientProfileMetrics(orgName) {
         }
 
         function buildDownloadedInvoiceFileName(row, sourceFileName, copyIndex = null) {
-            const documentNumber = normalizeInvoiceDocumentNumber(row.doc) || 'ללא מספר';
+            const documentNumber = invoiceBillingKey(row);
+            if (!documentNumber) throw new Error('לא ניתן לשמור חשבונית ללא מסמך לחיוב.');
             const clientName = safeDownloadFileName(row.name || path.orgName || 'לקוח');
             const description = safeDownloadFileName(row.desc || 'ללא תיאור');
             const copySuffix = Number.isInteger(copyIndex) ? ` (${copyIndex})` : '';
@@ -7219,10 +7220,10 @@ function getClientProfileMetrics(orgName) {
         function getInvoiceRowForDownload(documentNumber) {
             const normalizedDocument = normalizeInvoiceDocumentNumber(documentNumber);
             const rows = [...db, ...revenueDb, ...historicalRevenueDb].filter(row =>
-                normalizeInvoiceDocumentNumber(row.doc) === normalizedDocument
+                invoiceBillingKey(row) === normalizedDocument
             );
             return rows.find(row => path.orgName && row.name === path.orgName) || rows[0] || {
-                doc: normalizedDocument,
+                billingDocument: normalizedDocument,
                 name: 'לקוח',
                 desc: 'ללא תיאור'
             };
@@ -7256,8 +7257,8 @@ function getClientProfileMetrics(orgName) {
                     <h1 class="document-title">${title}</h1>
                     <p class="report-client">${escapeHtml(clientName)}</p>
                     ${pageIndex === 0 ? `<div class="debt-download-summary"><div><span>חשבוניות שנמצאו</span><strong>${foundCount}</strong></div><div><span>חשבוניות עם עותקים כפולים</span><strong>${duplicateCount}</strong></div><div><span>חשבוניות חסרות</span><strong>${missingCount}</strong></div></div>` : ''}
-                    <table><thead><tr><th>מספר מסמך</th><th>שם הלקוח</th><th>תיאור השירות</th><th>סטטוס</th><th>מספר עותקים</th><th>שמות הקבצים שנכללו</th></tr></thead><tbody>
-                    ${chunk.map(row => `<tr><td><bdi dir="ltr">${escapeHtml(row.documentNumber)}</bdi></td><td>${escapeHtml(row.clientName)}</td><td>${escapeHtml(row.description)}</td><td style="text-align:center"><span class="download-status-text">${row.resolvedCount === 0 ? 'חסר' : (row.resolvedCount > 1 ? 'כפול' : 'נמצא')}</span></td><td style="text-align:center">${row.resolvedCount}</td><td>${row.fileNames.length ? row.fileNames.map(escapeHtml).join('<br>') : 'לא צורף קובץ'}</td></tr>`).join('')}
+                    <table><thead><tr><th>מסמך לחיוב</th><th>שם הלקוח</th><th>תיאור השירות</th><th>סטטוס</th><th>מספר עותקים</th><th>שמות הקבצים שנכללו</th></tr></thead><tbody>
+                    ${chunk.map(row => `<tr><td><bdi dir="ltr">${escapeHtml(row.documentNumber || 'חסר מסמך לחיוב')}</bdi></td><td>${escapeHtml(row.clientName)}</td><td>${escapeHtml(row.description)}</td><td style="text-align:center"><span class="download-status-text">${row.resolvedCount === 0 ? 'חסר' : (row.resolvedCount > 1 ? 'כפול' : 'נמצא')}</span></td><td style="text-align:center">${row.resolvedCount}</td><td>${row.fileNames.length ? row.fileNames.map(escapeHtml).join('<br>') : 'לא צורף קובץ'}</td></tr>`).join('')}
                     </tbody></table>
                     ${getClientDocumentPageEnd()}
                     <div dir="rtl" style="margin-top:auto;padding-top:8px;text-align:center;color:#52677a;font:12px Arial,sans-serif">עמוד ${pageIndex+1} מתוך ${chunks.length} עמודים</div>
@@ -7297,9 +7298,10 @@ function getClientProfileMetrics(orgName) {
             const uniqueRows = [];
             const seenDocuments = new Set();
             rows.forEach(row => {
-                const documentNumber = normalizeInvoiceDocumentNumber(row.doc);
-                if (!documentNumber || seenDocuments.has(documentNumber)) return;
-                seenDocuments.add(documentNumber);
+                const documentNumber = invoiceBillingKey(row);
+                const rowKey = documentNumber && !ambiguousBillingKeys().has(documentNumber) ? 'bill:'+documentNumber : 'unmapped:'+String(row.code)+'|'+(row.doc && row.doc !== '-' ? row.doc : uniqueRows.length);
+                if (seenDocuments.has(rowKey)) return;
+                seenDocuments.add(rowKey);
                 uniqueRows.push(row);
             });
             const originalButtonHtml = button?.innerHTML || '';
@@ -7313,12 +7315,12 @@ function getClientProfileMetrics(orgName) {
                 groupTrigger.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>מכין קובץ ZIP...';
             }
             try {
-                const directoryHandle = await getAuthorizedInvoiceFolderHandle(true);
-                if (!directoryHandle) throw new Error('לא אושרה גישה לתיקיית השורש של קובצי החשבוניות.');
+                const directoryHandle = uniqueRows.some(row=>getInvoiceFileEntries(invoiceBillingKey(row)).length) ? await getAuthorizedInvoiceFolderHandle(true) : null;
+                if (!directoryHandle && uniqueRows.some(row=>getInvoiceFileEntries(invoiceBillingKey(row)).length)) throw new Error('לא אושרה גישה לתיקיית השורש של קובצי החשבוניות.');
                 const zip = new JSZip();
                 const statusRows = [];
                 for (const row of uniqueRows) {
-                    const documentNumber = normalizeInvoiceDocumentNumber(row.doc);
+                    const documentNumber = invoiceBillingKey(row);
                     const entries = getInvoiceFileEntries(documentNumber);
                     const resolvedFiles = [];
                     const seenPaths = new Set();
@@ -7401,7 +7403,7 @@ function getClientProfileMetrics(orgName) {
         function downloadAllClientInvoiceFiles() {
             const rows = [...db, ...revenueDb, ...historicalRevenueDb]
                 .filter(row => row.name === path.orgName)
-                .sort((first, second) => String(normalizeInvoiceDocumentNumber(first.doc) || '').localeCompare(String(normalizeInvoiceDocumentNumber(second.doc) || ''), 'he', { numeric: true }));
+                .sort((first, second) => String(invoiceBillingKey(first) || '').localeCompare(String(invoiceBillingKey(second) || ''), 'he', { numeric: true }));
             return downloadClientInvoiceFiles({
                 buttonId: 'btn-download-all-client-invoices',
                 rows,
@@ -7415,7 +7417,7 @@ function getClientProfileMetrics(orgName) {
             const result = { attachments: [], missingDocuments: [], inaccessibleFiles: [] };
             const requestedEntries = [];
             const seenPaths = new Set();
-            const uniqueDocuments = [...new Set(overdueRows.map(row => normalizeInvoiceDocumentNumber(row.doc)).filter(Boolean))];
+            const uniqueDocuments = [...new Set(overdueRows.map(invoiceBillingKey).filter(Boolean))];
             uniqueDocuments.forEach(documentNumber => {
                 const entries = getInvoiceFileEntries(documentNumber);
                 if (!entries.length) { result.missingDocuments.push(documentNumber); return; }
@@ -7445,8 +7447,8 @@ function getClientProfileMetrics(orgName) {
         }
 
         function buildDebtEmailBody(orgName, typeText, overdueRows, total, attached) {
-            const rowsHtml = overdueRows.map(row => `<tr><td style="padding:8px;border:1px solid #d8e1e8"><bdi dir="ltr">${escapeHtml(row.doc)}</bdi></td><td style="padding:8px;border:1px solid #d8e1e8">${escapeHtml(formatInvoiceDueDate(row, { plainText:true }))}</td><td style="padding:8px;border:1px solid #d8e1e8">${escapeHtml(row.desc)}</td><td style="padding:8px;border:1px solid #d8e1e8;text-align:right">${escapeHtml(formatCurrency(row.amount))}</td><td style="padding:8px;border:1px solid #d8e1e8">${attached.has(normalizeInvoiceDocumentNumber(row.doc)) ? 'כן' : 'לא'}</td></tr>`).join('');
-            return rtlDraftBody(`<p>לכבוד:<br><strong style="font-size:18px">${escapeHtml(orgName)}</strong></p><p>שלום רב,</p><p>להלן פירוט החשבוניות והחיובים הפתוחים עבור ${escapeHtml(typeText)} שטרם הותאמו.</p><div style="margin:18px 0;padding:13px 16px;border:1px solid #ef9a9a;border-right:5px solid #c62828;border-radius:8px;background:#fff7f7;color:#8d1d1d">נכון למועד הפקת מכתב זה טרם הוסדר חוב בסך <strong>${escapeHtml(formatCurrency(total))}</strong>.<br>השירות מותנה בתשלום. נבקשכם להסדיר את החוב בהקדם.</div><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#eef3f7"><th style="padding:8px;border:1px solid #d8e1e8">מספר מסמך</th><th style="padding:8px;border:1px solid #d8e1e8">מועד פירעון</th><th style="padding:8px;border:1px solid #d8e1e8">תיאור השירות</th><th style="padding:8px;border:1px solid #d8e1e8">סכום</th><th style="padding:8px;border:1px solid #d8e1e8">חשבונית מצורפת</th></tr></thead><tbody>${rowsHtml}<tr style="background:#eef3f7;font-weight:bold"><td colspan="3" style="padding:8px;border:1px solid #d8e1e8">סה״כ לתשלום</td><td style="padding:8px;border:1px solid #d8e1e8;text-align:right">${escapeHtml(formatCurrency(total))}</td><td></td></tr></tbody></table><p style="margin-top:20px">לתשלום החוב: <a href="https://ecom.gov.il/voucherspa/input/414">שרת התשלומים הממשלתי</a>.</p><p>אם ברשותכם אסמכתא שהחשבוניות שולמו, פנו אלינו בכתב.</p><p style="margin-top:28px">בכבוד רב,<br><strong>מחלקת שירות לקוחות וגבייה</strong><br>אגף טכנולוגיות דיגיטליות ומידע<br><a href="mailto:customer@mot.gov.il">customer@mot.gov.il</a></p>`);
+            const rowsHtml = overdueRows.map(row => `<tr><td style="padding:8px;border:1px solid #d8e1e8"><bdi dir="ltr">${escapeHtml(billingReference(row))}</bdi></td><td style="padding:8px;border:1px solid #d8e1e8">${escapeHtml(formatInvoiceDueDate(row, { plainText:true }))}</td><td style="padding:8px;border:1px solid #d8e1e8">${escapeHtml(row.desc)}</td><td style="padding:8px;border:1px solid #d8e1e8;text-align:right">${escapeHtml(formatCurrency(row.amount))}</td><td style="padding:8px;border:1px solid #d8e1e8">${attached.has(invoiceBillingKey(row)) ? 'כן' : 'לא'}</td></tr>`).join('');
+            return rtlDraftBody(`<p>לכבוד:<br><strong style="font-size:18px">${escapeHtml(orgName)}</strong></p><p>שלום רב,</p><p>להלן פירוט החשבוניות והחיובים הפתוחים עבור ${escapeHtml(typeText)} שטרם הותאמו.</p><div style="margin:18px 0;padding:13px 16px;border:1px solid #ef9a9a;border-right:5px solid #c62828;border-radius:8px;background:#fff7f7;color:#8d1d1d">נכון למועד הפקת מכתב זה טרם הוסדר חוב בסך <strong>${escapeHtml(formatCurrency(total))}</strong>.<br>השירות מותנה בתשלום. נבקשכם להסדיר את החוב בהקדם.</div><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#eef3f7"><th style="padding:8px;border:1px solid #d8e1e8">מסמך לחיוב</th><th style="padding:8px;border:1px solid #d8e1e8">מועד פירעון</th><th style="padding:8px;border:1px solid #d8e1e8">תיאור השירות</th><th style="padding:8px;border:1px solid #d8e1e8">סכום</th><th style="padding:8px;border:1px solid #d8e1e8">חשבונית מצורפת</th></tr></thead><tbody>${rowsHtml}<tr style="background:#eef3f7;font-weight:bold"><td colspan="3" style="padding:8px;border:1px solid #d8e1e8">סה״כ לתשלום</td><td style="padding:8px;border:1px solid #d8e1e8;text-align:right">${escapeHtml(formatCurrency(total))}</td><td></td></tr></tbody></table><p style="margin-top:20px">לתשלום החוב: <a href="https://ecom.gov.il/voucherspa/input/414">שרת התשלומים הממשלתי</a>.</p><p>אם ברשותכם אסמכתא שהחשבוניות שולמו, פנו אלינו בכתב.</p><p style="margin-top:28px">בכבוד רב,<br><strong>מחלקת שירות לקוחות וגבייה</strong><br>אגף טכנולוגיות דיגיטליות ומידע<br><a href="mailto:customer@mot.gov.il">customer@mot.gov.il</a></p>`);
         }
 
         async function pickDebtMailCopies(attachments){
@@ -7466,7 +7468,7 @@ function getClientProfileMetrics(orgName) {
             preview.title='תצוגה מקדימה של החשבונית';preview.style.cssText='width:100%;height:34vh';preview.hidden=true;
             const ok=document.createElement('button'),cancel=document.createElement('button');
             for(const [index,[doc,items]] of duplicates.entries()){
-                const box=document.createElement('fieldset'),title=document.createElement('legend');title.textContent='מסמך '+doc;box.append(title);
+                const box=document.createElement('fieldset'),title=document.createElement('legend');title.textContent='מסמך לחיוב '+doc;box.append(title);
                 items.concat(null).forEach(a=>{
                     const line=document.createElement('div'),label=document.createElement('label'),radio=document.createElement('input');
                     radio.type='radio';radio.name='copy-'+index;radio.onchange=()=>{choices.set(doc,a);ok.disabled=choices.size!==duplicates.length};
@@ -7560,7 +7562,7 @@ function getClientProfileMetrics(orgName) {
                 };
                 await addPdf(safeDownloadFileName(subject)+'.pdf',await customerDocumentPdf(html));
                 for(const a of selected){
-                    const row=debt.overdueRows.find(r=>normalizeInvoiceDocumentNumber(r.doc)===a.documentNumber);
+                    const row=debt.overdueRows.find(r=>invoiceBillingKey(r)===a.documentNumber);
                     try{await addPdf(buildDownloadedInvoiceFileName(row,a.file.name),a.file);attached.add(a.documentNumber);}
                     catch{result.inaccessibleFiles.push(a.file.name);}
                 }
@@ -7574,7 +7576,7 @@ function getClientProfileMetrics(orgName) {
                 mime.push('--'+boundary+'--','');
                 const url=URL.createObjectURL(new Blob([mime.join('\r\n')],{type:'message/rfc822'}));
                 const link=document.createElement('a');link.href=url;link.download=safeDownloadFileName(subject)+'.eml';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
-                const omitted=debt?new Set(debt.overdueRows.map(r=>normalizeInvoiceDocumentNumber(r.doc)).filter(doc=>!attached.has(doc))).size:0;
+                const omitted=debt?debt.overdueRows.filter(r=>!attached.has(invoiceBillingKey(r))).length:0;
                 alert('נוצרה טיוטת דוא״ל עם '+(debt?'מכתב החוב':'הדוח ללקוח')+' כ־PDF.'+(debt?' חשבוניות שצורפו: '+attached.size+'. חשבוניות שלא צורפו: '+omitted+'.':'')+' יש לפתוח את קובץ ה־EML כדי לעיין בטיוטה לפני השליחה.');
             }catch(err){console.error(err);alert('לא נוצרה טיוטת דוא״ל. '+(err.message||'לא ניתן להכין את הקבצים.'));}
         }
@@ -7635,12 +7637,12 @@ function getClientProfileMetrics(orgName) {
                             <h3 style="border-bottom: 2px solid #ef4444; padding-bottom: 5px; font-size:15px; color:#b91c1c; font-bold;">ריכוז חובות פתוחים משנים קודמות</h3>
                             <table>
                                 <thead>
-                                    <tr><th>מספר מסמך</th><th>מועד פירעון</th><th>תיאור השירות</th><th style="text-align:left">סכום בש"ח</th></tr>
+                                    <tr><th>מסמך לחיוב</th><th>מועד פירעון</th><th>תיאור השירות</th><th style="text-align:left">סכום בש"ח</th></tr>
                                 </thead>
                                 <tbody>
                                     ${pastYearsDebts.map(r => `
                                         <tr>
-                                            <td>${escapeHtml(r.doc)}</td>
+                                            <td>${escapeHtml(billingReference(r))}</td>
                                             <td>${formatInvoiceDueDate(r)}</td>
                                             <td>${escapeHtml(r.desc)}</td>
                                             <td style="text-align:left; font-bold; color:#b91c1c;">${formatCurrency(r.amount)}</td>
@@ -7700,7 +7702,7 @@ function getClientProfileMetrics(orgName) {
                         
                         <table>
                             <thead>
-                                <tr><th>מספר מסמך</th><th>תאריך רישום</th><th>תיאור השירות</th><th>סטטוס</th><th style="text-align:left">סכום בש"ח</th></tr>
+                                <tr><th>מסמך לחיוב</th><th>תאריך רישום</th><th>תיאור השירות</th><th>סטטוס</th><th style="text-align:left">סכום בש"ח</th></tr>
                             </thead>
                             <tbody>
                                 ${currentYearInvoices.map(r => {
@@ -7723,7 +7725,7 @@ function getClientProfileMetrics(orgName) {
                                         : 'שולם';
                                     return `
                                         <tr style="${isUnpaid ? 'background-color:#fef2f2;' : ''}">
-                                            <td>${escapeHtml(r.doc)}${futureLabel}</td>
+                                            <td>${escapeHtml(billingReference(r))}${futureLabel}</td>
                                             <td>${r.regDate.toLocaleDateString('he-IL')}</td>
                                             <td>${escapeHtml(r.desc)}</td>
                                             <td>${statusText}</td>
@@ -7803,8 +7805,8 @@ function getClientProfileMetrics(orgName) {
                         </div>
                     </section>
                     
-                    <table><thead><tr><th>מספר מסמך</th><th>מועד פירעון</th><th>תיאור השירות</th><th style="text-align:left">סכום בש"ח</th></tr></thead>
-                    <tbody>${overdueRows.map(r => `<tr><td>${escapeHtml(r.doc)}</td><td>${formatInvoiceDueDate(r)}</td><td>${escapeHtml(r.desc)}</td><td style="text-align:left">${formatCurrency(r.amount)}</td></tr>`).join('')}
+                    <table><thead><tr><th>מסמך לחיוב</th><th>מועד פירעון</th><th>תיאור השירות</th><th style="text-align:left">סכום בש"ח</th></tr></thead>
+                    <tbody>${overdueRows.map(r => `<tr><td>${escapeHtml(billingReference(r))}</td><td>${formatInvoiceDueDate(r)}</td><td>${escapeHtml(r.desc)}</td><td style="text-align:left">${formatCurrency(r.amount)}</td></tr>`).join('')}
                     <tr style="font-bold; background:#eee"><td colspan="3">סה"כ לתשלום</td><td style="text-align:left">${formatCurrency(total)}</td></tr></tbody></table>
                     
                     <div class="payment-section" style="page-break-inside: avoid; break-inside: avoid; margin-top: 30px;">
@@ -8085,7 +8087,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                     <td>${formatDisplayDate(row.documentDate)}</td>
                     <td><bdi dir="ltr">${escapeHtml(row.code)}</bdi></td>
                     <td>${escapeHtml(row.name)}</td>
-                    <td>${escapeHtml(row.doc)}</td>
+                    <td>${escapeHtml(includeBillingDocument ? row.doc : billingReference(row))}</td>
                     ${includeBillingDocument ? `<td><bdi dir="ltr">${escapeHtml(row.billingDocument || '—')}</bdi></td>` : ''}
                     <td>${escapeHtml(row.sector)}</td>
                     <td>${row.isFee ? 'אגרות העברת בעלות' : 'שירותי מידע'}</td>
@@ -8147,7 +8149,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                     </div>
                     <section class="report-section">
                         <table>
-                            <thead><tr><th>תאריך התאמה</th><th>תאריך הפקה</th><th>מספר לקוח</th><th>שם לקוח</th><th>מספר חשבונית</th><th>סקטור</th><th>תחום</th><th>סכום</th></tr></thead>
+                            <thead><tr><th>תאריך התאמה</th><th>תאריך הפקה</th><th>מספר לקוח</th><th>שם לקוח</th><th>מסמך לחיוב</th><th>סקטור</th><th>תחום</th><th>סכום</th></tr></thead>
                             <tbody>${buildHistoricalDetailTableRows(rows, false)}</tbody>
                         </table>
                     </section>
@@ -8351,7 +8353,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                     </div>
                     <section class="report-section">
                         <table>
-                            <thead><tr><th>תאריך התאמה</th><th>תאריך הפקה</th><th>מספר לקוח</th><th>שם לקוח</th><th>מספר חשבונית</th><th>סקטור</th><th>תחום</th><th>סכום שנגבה</th></tr></thead>
+                            <thead><tr><th>תאריך התאמה</th><th>תאריך הפקה</th><th>מספר לקוח</th><th>שם לקוח</th><th>מסמך לחיוב</th><th>סקטור</th><th>תחום</th><th>סכום שנגבה</th></tr></thead>
                             <tbody>
                                 ${rows.map(row => `
                                     <tr>
@@ -8359,7 +8361,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                                         <td>${formatDisplayDate(row.documentDate)}</td>
                                         <td><bdi dir="ltr">${escapeHtml(row.code)}</bdi></td>
                                         <td>${escapeHtml(row.name)}</td>
-                                        <td>${escapeHtml(row.doc)}</td>
+                                        <td>${escapeHtml(billingReference(row))}</td>
                                         <td>${escapeHtml(row.sector)}</td>
                                         <td>${row.isFee ? 'אגרות העברת בעלות' : 'שירותי מידע'}</td>
                                         <td>${formatCurrency(row.amount)}</td>
@@ -9082,7 +9084,7 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
         }
 
         function getBillingDocumentValue(row) {
-            return row?.['מסמך לחיוב'] ?? row?.['מסמך חיוב'] ?? '';
+            return normalizeBillingKey(row?.['מסמך לחיוב']) || normalizeBillingKey(row?.['מסמך חיוב']) || normalizeBillingKey(row?.['מספר חשבון מכירה']);
         }
 
         function getInvoiceSearchMatches(query) {
@@ -9160,9 +9162,9 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
 
         function buildInvoiceSearchResult(result, index) {
             const mappedEntries = result.documentType === 'RV' && invoiceMappingLoaded
-                ? getInvoiceFileEntries(result.accountingDocument)
+                ? getInvoiceFileEntries(invoiceBillingKey(result))
                 : [];
-            const encodedDocument = encodeURIComponent(normalizeInvoiceDocumentNumber(result.accountingDocument));
+            const encodedDocument = encodeInvoiceBillingKey(invoiceBillingKey(result));
             const encodedClient = encodeURIComponent(normalizeClientCodeValue(result.clientCode) || result.clientName || '');
             const hasClientCard = [...db, ...revenueDb].some(row => normalizeClientCodeValue(row.code) === normalizeClientCodeValue(result.clientCode) || row.name === result.clientName);
             const fileButton = mappedEntries.length ? `<button type="button" class="invoice-search-open-file" onclick="openInvoiceSearchFile('${escapeHtml(encodedDocument)}')"><i class="fa-regular fa-file-pdf" aria-hidden="true"></i> פתיחת קובץ החשבונית${mappedEntries.length > 1 ? ` (${mappedEntries.length} עותקים)` : ''}</button>` : '';
@@ -9241,19 +9243,19 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
                 for (let columnIndex = range.s.c; columnIndex <= range.e.c; columnIndex += 1) {
                     const cell = sheet[XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex })];
                     const header = String(cell?.v ?? '').replace(/\u00a0/g, ' ').trim();
-                    if (header === 'מספר המסמך החשבונאי') documentColumn = columnIndex;
+                    if (['מספר חשבון מכירה','מסמך לחיוב','מסמך חיוב'].includes(header)) documentColumn = columnIndex;
                     if (header === 'קישור לפתיחת הקובץ') linkColumn = columnIndex;
                 }
                 if (documentColumn >= 0 && linkColumn >= 0) { headerRow = rowIndex; break; }
                 documentColumn = -1;
                 linkColumn = -1;
             }
-            if (headerRow < 0) throw new Error('חסרות העמודות "מספר המסמך החשבונאי" או "קישור לפתיחת הקובץ".');
+            if (headerRow < 0) throw new Error('חסרות העמודות "מספר חשבון מכירה" או "קישור לפתיחת הקובץ".');
             const mapping = new Map();
             for (let rowIndex = headerRow + 1; rowIndex <= range.e.r; rowIndex += 1) {
                 const documentCell = sheet[XLSX.utils.encode_cell({ r: rowIndex, c: documentColumn })];
                 const linkCell = sheet[XLSX.utils.encode_cell({ r: rowIndex, c: linkColumn })];
-                const documentNumber = normalizeInvoiceDocumentNumber(documentCell?.v);
+                const documentNumber = normalizeBillingKey(documentCell?.v);
                 const rawPath = extractInvoiceFilePath(linkCell);
                 if (!documentNumber || !rawPath) continue;
                 const filePath = rawPath.replace(/^file:\/{2,3}/i, '').replace(/\//g, '\\');
@@ -10949,7 +10951,34 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
             closeUiDialog('invoice-mapping-updater-dialog');
         }
 
-        function getInvoiceFileEntries(documentNumber) { return invoiceFileMap.get(normalizeInvoiceDocumentNumber(documentNumber)) || []; }
+        function normalizeBillingKey(value) {
+            const key = normalizeInvoiceLookupValue(value);
+            return /^(?:-+|—|0+)$/.test(key) ? '' : key;
+        }
+        function invoiceBillingKey(row) { return normalizeBillingKey(row?.billingDocument); }
+        function billingReference(row) { return invoiceBillingKey(row) || '—'; }
+        function encodeInvoiceBillingKey(key) { return encodeURIComponent(key).replace(/'/g,'%27'); }
+
+        // An ambiguous billing reference must never expose another customer's PDF.
+        // The loaders replace their arrays atomically; rebuild only when a source changes.
+        let billingKeyCache;
+        function ambiguousBillingKeys() {
+            const sources=[db,revenueDb,historicalRevenueDb];
+            if(billingKeyCache && sources.every((src,i)=>src===billingKeyCache.sources[i]))return billingKeyCache.conflicts;
+            const owners=new Map(), conflicts=new Set();
+            for(const source of sources)for(const row of source){
+                const key=invoiceBillingKey(row);if(!key)continue;
+                const code=String(row.code??'').trim(), doc=normalizeInvoiceLookupValue(row.doc).replace(/^[-—]$/,'');
+                const prev=owners.get(key);
+                if(prev && ((code && prev.code && code!==prev.code)||(doc && prev.doc && doc!==prev.doc)))conflicts.add(key);
+                else owners.set(key,{code:code||prev?.code,doc:doc||prev?.doc});
+            }
+            billingKeyCache={sources,conflicts};return conflicts;
+        }
+        function getInvoiceFileEntries(key) {
+            key=normalizeBillingKey(key);
+            return !key || ambiguousBillingKeys().has(key) ? [] : invoiceFileMap.get(key) || [];
+        }
 
         function getRelativeInvoicePathParts(filePath, directoryHandle) {
             const parts = String(filePath || '').replace(/^file:\/{2,3}/i, '').replace(/\//g, '\\').split('\\').filter(Boolean);
@@ -11014,9 +11043,12 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
 
         function invoiceFileIndicator(documentNumber) {
             if (!invoiceMappingLoaded) return '';
-            const encodedDocument = encodeURIComponent(normalizeInvoiceDocumentNumber(documentNumber));
+            const encodedDocument = encodeInvoiceBillingKey(documentNumber);
             const entries = getInvoiceFileEntries(documentNumber);
-            if (!entries.length) return '<span class="invoice-file-indicator invoice-file-indicator--missing no-print" title="לא נמצא קובץ חשבונית ברשת" aria-label="לא נמצא קובץ חשבונית ברשת"><i class="fa-solid fa-file-circle-xmark" aria-hidden="true"></i></span>';
+            if (!entries.length) {
+                const reason=!documentNumber?'חסר מסמך לחיוב':ambiguousBillingKeys().has(documentNumber)?'מסמך לחיוב משויך ליותר מחשבונית אחת. יש לבדוק את נתוני המקור.':'לא נמצא קובץ חשבונית ברשת';
+                return '<span class="invoice-file-indicator invoice-file-indicator--missing no-print" title="'+reason+'" aria-label="'+reason+'"><i class="fa-solid fa-file-circle-xmark" aria-hidden="true"></i></span>';
+            }
             const countBadge = entries.length > 1 ? '<span class="invoice-file-indicator__count">' + entries.length + '</span>' : '';
             const label = entries.length > 1 ? 'פתיחת ' + entries.length + ' קובצי חשבונית' : 'פתיחת קובץ החשבונית';
             return '<button type="button" class="invoice-file-indicator invoice-file-indicator--available no-print" title="' + label + '" aria-label="' + label + '" onclick="event.stopPropagation();openInvoiceFiles(\'' + encodedDocument + '\')"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>' + countBadge + '</button>';
@@ -11025,8 +11057,8 @@ function getCollectionComposition(currentYearCollected, predicate = () => true) 
         function showInvoiceFilesDialog(documentNumber, entries) {
             const description = document.getElementById('invoice-files-description');
             const list = document.getElementById('invoice-files-list');
-            const encodedDocument = encodeURIComponent(documentNumber);
-            if (description) description.textContent = 'למסמך ' + documentNumber + ' נמצאו ' + entries.length + ' קבצים. בחרו קובץ לפתיחה.';
+            const encodedDocument = encodeInvoiceBillingKey(documentNumber);
+            if (description) description.textContent = 'למסמך לחיוב ' + documentNumber + ' נמצאו ' + entries.length + ' קבצים. בחרו קובץ לפתיחה.';
             if (list) list.innerHTML = entries.map((entry, index) => '<button type="button" onclick="openMappedInvoiceFile(\'' + encodedDocument + '\',' + index + ')"><span>' + escapeHtml(entry.name) + '</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button>').join('');
             openUiDialog('invoice-files-dialog');
         }
