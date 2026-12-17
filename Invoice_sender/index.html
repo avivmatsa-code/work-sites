@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>יישומון שליחת חשבוניות · משרד התחבורה והבטיחות בדרכים</title>
+  <title>משלוח חשבוניות ללקוחות · משרד התחבורה והבטיחות בדרכים</title>
   <style>
     /* Official MOT Design Tokens (mot-tokens.css v0.5) */
     :root {
@@ -121,15 +121,35 @@
     .menu-toggle, .menu-close { display: none; }
     .app-layout main { width: 100%; min-width: 0; }
     .panel-header h3 { color: var(--brand-active); }
-    .shortcut-dialog { width: min(640px, calc(100% - 32px)); }
-    .shortcut-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
-    .shortcut-card {
-      display: flex; align-items: center; gap: 12px; padding: 12px; color: var(--brand-active);
-      border: 1px solid var(--color-border); border-radius: var(--radius-md);
-      font-size: var(--font-size-sm); font-weight: 700; text-decoration: none;
+    #shortcuts-dialog { width: min(740px, calc(100% - 32px)); max-width: none; overflow: hidden; }
+    #shortcuts-dialog[open] { display: flex; flex-direction: column; }
+    #shortcuts-dialog::backdrop { background: rgba(19, 31, 42, .52); }
+    #shortcuts-dialog .dialog-header {
+      min-height: 60px; flex: none; padding: 0 var(--space-5); gap: var(--space-4);
+      color: white; background: var(--brand-active); border-bottom: 4px solid var(--brand-border);
     }
-    .shortcut-card a { color: inherit; }
-    .shortcut-card .link-button { display: block; margin-top: 6px; }
+    #shortcuts-title { display: flex; align-items: center; gap: var(--space-3); font-size: var(--font-size-xl); }
+    #shortcuts-title svg { width: 1em; height: 1em; }
+    #shortcuts-dialog .icon-button { display: grid; place-items: center; width: 36px; height: 36px; min-height: 36px; color: inherit; }
+    #shortcuts-dialog .icon-button svg { width: 16px; height: 16px; }
+    #shortcuts-dialog .icon-button:is(:hover,:focus-visible) { background: var(--brand-primary); outline: 2px solid white; }
+    #shortcuts-dialog .dialog-body { min-height: 0; overflow-y: auto; display: grid; gap: 14px; }
+    #shortcuts-dialog .dialog-body p { margin: 0; }
+    .shortcut-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 1fr; gap: var(--space-3); }
+    .shortcut-card {
+      display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); min-height: 70px;
+      color: var(--brand-active); background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); font-weight: 700; line-height: 1.4; text-decoration: none;
+    }
+    .shortcut-icon { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--brand-subtle); color: var(--brand-primary); }
+    .shortcut-icon svg { width: 1em; height: 1em; }
+    .shortcut-card:is(:hover,:focus-visible), .shortcut-token:focus-within { background: var(--brand-subtle); border-color: var(--brand-border); color: var(--brand-primary); }
+    .shortcut-card:focus-visible, .shortcut-token :focus-visible { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+    .shortcut-token { position: relative; }
+    .shortcut-token a { color: inherit; text-decoration: none; }
+    .shortcut-token a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }
+    .shortcut-token .link-button { display: block; position: relative; padding: 2px 0; border: 0; background: transparent; color: var(--brand-primary); font: inherit; font-size: var(--font-size-sm); text-decoration: underline; }
+    #shortcut-copy-status { color: var(--color-text-muted); }
     .shortcut-path { width: 100%; }
     #shortcut-copy-status:empty { display: none; }
     dialog.suite-dialog {
@@ -152,7 +172,7 @@
       .identity { grid-column: 1 / -1; }
       .official-logo-img { width: 58px; height: 44px; }
     }
-    @media (max-width: 540px) {
+    @media (max-width: 580px) {
       .shortcut-grid { grid-template-columns: 1fr; }
     }
     @media print {
@@ -384,7 +404,7 @@
         <p class="unit">אגף טכנולוגיות דיגיטליות ומידע · מחלקת שירות לקוחות וגבייה</p>
       </div>
     </div>
-    <div class="system-title-row"><h1 class="system-name">משלוח חשבוניות</h1><span class="beta-pill">Beta</span></div>
+    <div class="system-title-row"><h1 class="system-name">משלוח חשבוניות ללקוחות</h1><span class="beta-pill">Beta</span></div>
     <p class="system-date" id="system-date"></p>
   </header>
   <button id="menu-toggle" class="menu-toggle" type="button" popovertarget="invoice-sidebar"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>תפריט המערכת</button>
@@ -425,6 +445,7 @@
         <p class="metric-label">מאגר אנשי קשר פעיל</p>
         <p class="metric-value" id="metric-contacts">0 לקוחות</p>
         <p class="field-help" id="contacts-origin" aria-live="polite">טרם נטען קובץ.</p>
+        <button id="grant-contacts-access" class="link-button" type="button" hidden>אישור קריאה מתיקיית אנשי הקשר</button>
       </div>
       <div class="metric-box">
         <p class="metric-label">בחירה ממתינה להפקה</p>
@@ -432,7 +453,7 @@
       </div>
       <div class="metric-box">
         <p class="metric-label">אופן הפקה צפוי</p>
-        <p class="metric-value" id="metric-mode">—</p>
+        <p class="metric-value" id="metric-mode">-</p>
       </div>
       <div class="metric-box">
         <p class="metric-label">טיוטות שהופקו בסשן</p>
@@ -450,10 +471,10 @@
           </div>
           <div class="panel-body">
             <div id="pdf-dropzone" class="dropzone" aria-label="אזור יחיד לבחירה או גרירה של חשבוניות">
-              <p class="dropzone-title">בחר קובץ, קבצים או תיקייה — או גרור קובצי PDF לכאן</p>
+              <p class="dropzone-title">בחר קובץ, כמה קבצים או תיקייה, או גרור לכאן קובצי PDF</p>
               <p class="dropzone-hint">
                 <strong>בחירה בכפתורים:</strong> מעבירה חשבוניות ל-"הוכנו טיוטות מיילים", שומרת טיוטות EML ב-"מיילים לשליחה" ומפיקה דוח PDF מסכם.<br>
-                <strong>גרירה למסך:</strong> ללא העברת קבצים וללא דוח מסכם — קובצי ה-EML יורדים לתיקיית "הורדות".
+                <strong>גרירה למסך:</strong> קובצי ה-EML יורדים לתיקיית "הורדות". החשבוניות נשארות במקומן ולא מופק דוח מסכם.
               </p>
               <div class="intake-buttons-grid">
                 <button class="btn-secondary" id="btn-pick-single" type="button">בחירת קובץ</button>
@@ -495,19 +516,19 @@
                 <dl class="meta-list">
                   <div>
                     <dt>מספר חשבון מכירה</dt>
-                    <dd id="meta-sale-account">—</dd>
+                    <dd id="meta-sale-account">-</dd>
                   </div>
                   <div>
                     <dt>מס' המסמך החשבונאי</dt>
-                    <dd id="meta-accounting-doc">—</dd>
+                    <dd id="meta-accounting-doc">-</dd>
                   </div>
                   <div>
                     <dt>סה"כ לתשלום (ש"ח)</dt>
-                    <dd id="meta-total-amount">—</dd>
+                    <dd id="meta-total-amount">-</dd>
                   </div>
                   <div>
                     <dt>מספר עמודים בקובץ</dt>
-                    <dd id="meta-page-count">—</dd>
+                    <dd id="meta-page-count">-</dd>
                   </div>
                 </dl>
               </div>
@@ -547,7 +568,7 @@
           <div class="panel-body">
             <div class="form-stack">
               <div id="single-to-field-group" class="field-group" hidden>
-                <label for="to-emails-input">אל (נמענים מתוך קובץ אנשי הקשר – ללא העתקים)</label>
+                <label for="to-emails-input">אל (נמענים מקובץ אנשי הקשר, ללא העתקים)</label>
                 <input id="to-emails-input" class="text-input ltr-input" type="text" value="" autocomplete="off" aria-describedby="to-help to-error">
                 <p id="to-help" class="field-help">מתמלא אוטומטית מקובץ אנשי הקשר לפי מספר מקבל החשבון. אם לא נמצא נמען השדה נשאר ריק.</p>
                 <p id="to-error" class="field-error" hidden>אחת או יותר מכתובות הדוא"ל שהוזנו בשדה "אל" אינה תקינה.</p>
@@ -698,23 +719,24 @@
   </main>
   </div>
 
+  <!-- Shortcut icons: Font Awesome Free 6.4.0 by Fonticons, Inc. (https://fontawesome.com), CC BY 4.0. -->
   <dialog id="shortcuts-dialog" class="suite-dialog shortcut-dialog" aria-labelledby="shortcuts-title">
-    <div class="dialog-header"><h2 id="shortcuts-title">קיצורי דרך</h2><button class="icon-button" type="button" data-close="shortcuts-dialog" aria-label="סגירה">×</button></div>
+    <div class="dialog-header"><h2 id="shortcuts-title"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></svg>קיצורי דרך</h2><button class="icon-button" type="button" data-close="shortcuts-dialog" aria-label="סגירת קיצורי דרך"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg></button></div>
     <div class="dialog-body">
       <p>בחרו מערכת לפתיחה בלשונית חדשה.</p>
       <div class="shortcut-grid">
-        <a class="shortcut-card" href="https://avivmatsa-code.github.io/work-sites/Pre_Charge_App/" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span>תכנון ובקרת חיובים ללקוחות</span></a>
-        <a class="shortcut-card" href="../customer-relations/debt-collection/Collecting_Dashboard.html" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-4M12 16V7M17 16v-6"/></svg><span>ניהול הכנסות וגבייה</span></a>
-        <a class="shortcut-card" href="https://mot.lightning.force.com/lightning/page/home" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 4a4 4 0 0 1 0 7M18 15a4 4 0 0 1 3 4v2"/></svg><span>ניהול קשרי לקוחות – CRM</span></a>
-        <a class="shortcut-card" href="https://itsm-is.mot.gov.il/helix/index.html#/com.bmc.dsm.itsm-applications" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15v-3a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-3M3 12h4v6H3zM17 12h4v6h-4z"/></svg><span>ניהול פניות – ITSM</span></a>
+        <a class="shortcut-card" href="https://avivmatsa-code.github.io/work-sites/Pre_Charge_App/" target="_blank" rel="noopener noreferrer"><span class="shortcut-icon"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zM256 0V128H384L256 0zM80 64h64c8.8 0 16 7.2 16 16s-7.2 16-16 16H80c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64h64c8.8 0 16 7.2 16 16s-7.2 16-16 16H80c-8.8 0-16-7.2-16-16s7.2-16 16-16zm16 96H288c17.7 0 32 14.3 32 32v64c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V256c0-17.7 14.3-32 32-32zm0 32v64H288V256H96zM240 416h64c8.8 0 16 7.2 16 16s-7.2 16-16 16H240c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></svg></span><span>תכנון ובקרת חיובים ללקוחות</span></a>
+        <a class="shortcut-card" href="../customer-relations/debt-collection/Collecting_Dashboard.html" target="_blank" rel="noopener noreferrer"><span class="shortcut-icon"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zM256 0V128H384L256 0zM64 80c0-8.8 7.2-16 16-16h64c8.8 0 16 7.2 16 16s-7.2 16-16 16H80c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16h64c8.8 0 16 7.2 16 16s-7.2 16-16 16H80c-8.8 0-16-7.2-16-16zm128 72c8.8 0 16 7.2 16 16v17.3c8.5 1.2 16.7 3.1 24.1 5.1c8.5 2.3 13.6 11 11.3 19.6s-11 13.6-19.6 11.3c-11.1-3-22-5.2-32.1-5.3c-8.4-.1-17.4 1.8-23.6 5.5c-5.7 3.4-8.1 7.3-8.1 12.8c0 3.7 1.3 6.5 7.3 10.1c6.9 4.1 16.6 7.1 29.2 10.9l.5 .1 0 0 0 0c11.3 3.4 25.3 7.6 36.3 14.6c12.1 7.6 22.4 19.7 22.7 38.2c.3 19.3-9.6 33.3-22.9 41.6c-7.7 4.8-16.4 7.6-25.1 9.1V440c0 8.8-7.2 16-16 16s-16-7.2-16-16V422.2c-11.2-2.1-21.7-5.7-30.9-8.9l0 0c-2.1-.7-4.2-1.4-6.2-2.1c-8.4-2.8-12.9-11.9-10.1-20.2s11.9-12.9 20.2-10.1c2.5 .8 4.8 1.6 7.1 2.4l0 0 0 0 0 0c13.6 4.6 24.6 8.4 36.3 8.7c9.1 .3 17.9-1.7 23.7-5.3c5.1-3.2 7.9-7.3 7.8-14c-.1-4.6-1.8-7.8-7.7-11.6c-6.8-4.3-16.5-7.4-29-11.2l-1.6-.5 0 0c-11-3.3-24.3-7.3-34.8-13.7c-12-7.2-22.6-18.9-22.7-37.3c-.1-19.4 10.8-32.8 23.8-40.5c7.5-4.4 15.8-7.2 24.1-8.7V232c0-8.8 7.2-16 16-16z"/></svg></span><span>ניהול הכנסות וגבייה</span></a>
+        <a class="shortcut-card" href="https://mot.lightning.force.com/lightning/page/home" target="_blank" rel="noopener noreferrer"><span class="shortcut-icon"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M96 0C60.7 0 32 28.7 32 64V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V64c0-35.3-28.7-64-64-64H96zM208 288h64c44.2 0 80 35.8 80 80c0 8.8-7.2 16-16 16H144c-8.8 0-16-7.2-16-16c0-44.2 35.8-80 80-80zm-32-96a64 64 0 1 1 128 0 64 64 0 1 1 -128 0zM512 80c0-8.8-7.2-16-16-16s-16 7.2-16 16v64c0 8.8 7.2 16 16 16s16-7.2 16-16V80zM496 192c-8.8 0-16 7.2-16 16v64c0 8.8 7.2 16 16 16s16-7.2 16-16V208c0-8.8-7.2-16-16-16zm16 144c0-8.8-7.2-16-16-16s-16 7.2-16 16v64c0 8.8 7.2 16 16 16s16-7.2 16-16V336z"/></svg></span><span>ניהול קשרי לקוחות (CRM)</span></a>
+        <a class="shortcut-card" href="https://itsm-is.mot.gov.il/helix/index.html#/com.bmc.dsm.itsm-applications" target="_blank" rel="noopener noreferrer"><span class="shortcut-icon"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 48C141.1 48 48 141.1 48 256v40c0 13.3-10.7 24-24 24s-24-10.7-24-24V256C0 114.6 114.6 0 256 0S512 114.6 512 256V400.1c0 48.6-39.4 88-88.1 88L313.6 488c-8.3 14.3-23.8 24-41.6 24H240c-26.5 0-48-21.5-48-48s21.5-48 48-48h32c17.8 0 33.3 9.7 41.6 24l110.4 .1c22.1 0 40-17.9 40-40V256c0-114.9-93.1-208-208-208zM144 208h16c17.7 0 32 14.3 32 32V352c0 17.7-14.3 32-32 32H144c-35.3 0-64-28.7-64-64V272c0-35.3 28.7-64 64-64zm224 0c35.3 0 64 28.7 64 64v48c0 35.3-28.7 64-64 64H352c-17.7 0-32-14.3-32-32V240c0-17.7 14.3-32 32-32h16z"/></svg></span><span>ניהול פניות (ITSM)</span></a>
         <div class="shortcut-card shortcut-token">
-        <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 13a5 5 0 1 0-3-3l-8 8v3h4v-3h3z"/></svg>
+        <span class="shortcut-icon"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M336 352c97.2 0 176-78.8 176-176S433.2 0 336 0S160 78.8 160 176c0 18.7 2.9 36.8 8.3 53.7L7 391c-4.5 4.5-7 10.6-7 17v80c0 13.3 10.7 24 24 24h80c13.3 0 24-10.7 24-24V448h40c13.3 0 24-10.7 24-24V384h40c6.4 0 12.5-2.5 17-7l33.3-33.3c16.9 5.4 35 8.3 53.7 8.3zM376 96a40 40 0 1 1 0 80 40 40 0 1 1 0-80z"/></svg></span>
         <div><a href="file:///S:/Token_Allocation_Application/Token_Application" target="_blank" rel="noopener noreferrer">ניהול בקשות לטוקנים</a>
         <button type="button" class="link-button" id="copy-token-path">העתקת נתיב הרשת</button></div>
         </div>
-        <a class="shortcut-card" href="https://cheetah.digital.gov.il/CHEETA/Dashboard" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h16l-4-4M21 17H5l4 4"/></svg><span>מערכת צ'יטה להעברת מידע בין גופים ממשלתיים</span></a>
-        <a class="shortcut-card" href="https://mot.monday.com/boards/9480215728" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM9 4v16M15 4v16"/></svg><span>ניהול הוועדות להעברת מידע – Monday</span></a>
-        <a class="shortcut-card" href="https://bi-cgns-p.mot.dom/ibmcognos/bi/?perspective=content&amp;tab=favorites&amp;folder=favorites" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9h4v10zM10 19V4h4v15zM16 19v-7h4v7z"/></svg><span>דוחות IBM Cognos Analytics</span></a>
+        <a class="shortcut-card" href="https://cheetah.digital.gov.il/CHEETA/Dashboard" target="_blank" rel="noopener noreferrer"><span class="shortcut-icon"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M32 96l320 0V32c0-12.9 7.8-24.6 19.8-29.6s25.7-2.2 34.9 6.9l96 96c6 6 9.4 14.1 9.4 22.6s-3.4 16.6-9.4 22.6l-96 96c-9.2 9.2-22.9 11.9-34.9 6.9s-19.8-16.6-19.8-29.6V160L32 160c-17.7 0-32-14.3-32-32s14.3-32 32-32zM480 352c17.7 0 32 14.3 32 32s-14.3 32-32 32H160v64c0 12.9-7.8 24.6-19.8 29.6s-25.7 2.2-34.9-6.9l-96-96c-6-6-9.4-14.1-9.4-22.6s3.4-16.6 9.4-22.6l96-96c9.2-9.2 22.9-11.9 34.9-6.9s19.8 16.6 19.8 29.6l0 64H480z"/></svg></span><span>מערכת צ'יטה להעברת מידע בין גופים ממשלתיים</span></a>
+        <a class="shortcut-card" href="https://mot.monday.com/boards/9480215728" target="_blank" rel="noopener noreferrer"><span class="shortcut-icon"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M0 96C0 60.7 28.7 32 64 32H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96zm64 64V416H224V160H64zm384 0H288V416H448V160z"/></svg></span><span>ניהול הוועדות להעברת מידע (Monday)</span></a>
+        <a class="shortcut-card" href="https://bi-cgns-p.mot.dom/ibmcognos/bi/?perspective=content&amp;tab=favorites&amp;folder=favorites" target="_blank" rel="noopener noreferrer"><span class="shortcut-icon"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M32 32c17.7 0 32 14.3 32 32V400c0 8.8 7.2 16 16 16H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H80c-44.2 0-80-35.8-80-80V64C0 46.3 14.3 32 32 32zM160 224c17.7 0 32 14.3 32 32v64c0 17.7-14.3 32-32 32s-32-14.3-32-32V256c0-17.7 14.3-32 32-32zm128-64V320c0 17.7-14.3 32-32 32s-32-14.3-32-32V160c0-17.7 14.3-32 32-32s32 14.3 32 32zm64 32c17.7 0 32 14.3 32 32v96c0 17.7-14.3 32-32 32s-32-14.3-32-32V224c0-17.7 14.3-32 32-32zM480 96V320c0 17.7-14.3 32-32 32s-32-14.3-32-32V96c0-17.7 14.3-32 32-32s32 14.3 32 32z"/></svg></span><span>דוחות IBM Cognos Analytics</span></a>
       </div>
       <p id="shortcut-copy-status" role="status"></p>
       <input id="token-shortcut-path" class="text-input shortcut-path" aria-label="נתיב מערכת הטוקנים" dir="ltr" hidden readonly value="S:\Token_Allocation_Application\Token_Application">
@@ -785,7 +807,7 @@
         <button class="icon-button" type="button" data-close="about-dialog" aria-label="סגירה">×</button>
       </div>
       <div class="dialog-body">
-        <p><strong>יישומון שליחת חשבוניות</strong> · <span class="status-badge status-loading">גרסת Beta</span></p>
+        <p><strong>משלוח חשבוניות ללקוחות</strong> · <span class="status-badge status-loading">גרסת Beta</span></p>
         <p>גרסת מערכת: 2.1.0 · 17 בדצמבר 2026</p>
         <p>מערכת עזר תפעולית לקליטת חשבוניות PDF מאזור קליטה אחוד (קובץ, קבצים, תיקייה או גרירה), תיקון כיווניות סוגריים וראשי תיבות בשמות לקוחות, בדיקת ועריכת נוסח ההודעה לפני ההפקה, הצלבת נמענים מול קובץ אנשי הקשר, ניהול תת-תיקיות אוטומטי והפקת דוח PDF מרובה-עמודים.</p>
         <p>משרד התחבורה והבטיחות בדרכים · מחלקת שירות לקוחות וגבייה · אגף טכנולוגיות דיגיטליות ומידע</p>
@@ -1091,6 +1113,7 @@
       var contactsSourceSummary = document.getElementById('contacts-source-summary');
       const folderStatus = document.getElementById('folder-status');
       const grantFolder = document.getElementById('grant-folder');
+      const grantContactsAccess = document.getElementById('grant-contacts-access');
       const useCollectionFolder = document.getElementById('use-collection-folder');
       let activeFolder = null;
       let contactsAttempt = 0;
@@ -1209,10 +1232,10 @@
         customerInput.value = '';
         titleInput.value = '';
         toEmailsInput.value = '';
-        metaSaleAccount.textContent = '—';
-        metaAccountingDoc.textContent = '—';
-        metaTotalAmount.textContent = '—';
-        metaPageCount.textContent = '—';
+        metaSaleAccount.textContent = '-';
+        metaAccountingDoc.textContent = '-';
+        metaTotalAmount.textContent = '-';
+        metaPageCount.textContent = '-';
 
         contactLookupStrip.hidden = true;
         toggleCustomerBtn.hidden = true;
@@ -1420,6 +1443,7 @@
       }
 
       async function handleContactsExcelFileObject(file) {
+        stopAutomaticContactsLoad();
         const attempt = ++contactsAttempt;
         if (folderStatus.getAttribute('aria-busy') === 'true') {
           folderStatus.textContent = 'טעינת התיקייה הופסקה בעקבות בחירת קובץ ידנית.';
@@ -1429,6 +1453,7 @@
         try {
           await readContacts(file, 'נטען ידנית', attempt, recipientEdits);
           if (attempt !== contactsAttempt) return;
+          grantContactsAccess.hidden = true;
           contactsMessage.textContent = '';
           if (!contactsDialog.open) showBanner('success', 'אנשי הקשר נטענו:', file.name);
         } catch (error) {
@@ -1450,9 +1475,38 @@
         return files.sort((a, b) => b.lastModified - a.lastModified || b.name.localeCompare(a.name, 'he'))[0];
       }
 
+      // The dashboard may finish saving its folder or receiving permission after this tab opens.
+      // A manual source choice always takes precedence over any pending automatic read.
+      const retryDelays = [1000, 3000, 8000, 20000];
+      let automaticLoadPending = false;
+      let automaticLoadRunning = false;
+      let retryIndex = 0;
+      let retryTimer;
+
+      function stopAutomaticContactsLoad() {
+        automaticLoadPending = false;
+        clearTimeout(retryTimer);
+      }
+
+      async function retryAutomaticContactsLoad() {
+        if (!automaticLoadPending || automaticLoadRunning || document.hidden || state.isProcessing) return;
+        clearTimeout(retryTimer);
+        automaticLoadRunning = true;
+        try {
+          const loaded = await loadContactsFolder('startup');
+          if (loaded) stopAutomaticContactsLoad();
+        } finally {
+          automaticLoadRunning = false;
+          if (automaticLoadPending && retryIndex < retryDelays.length) {
+            retryTimer = setTimeout(retryAutomaticContactsLoad, retryDelays[retryIndex++]);
+          }
+        }
+      }
+
       async function loadContactsFolder(mode) {
+        if (mode !== 'startup') stopAutomaticContactsLoad();
         const attempt = ++contactsAttempt;
-        const edits = recipientEdits;
+        const edits = mode === 'startup' ? 0 : recipientEdits;
         contactsMessage.textContent = '';
         let stage = 'גישה לתיקייה';
         let saved = true;
@@ -1478,16 +1532,16 @@
           if (attempt !== contactsAttempt) return;
           activeFolder = folder;
           useCollectionFolder.hidden = !local;
-          grantFolder.hidden = true;
           if (!folder) {
+            grantContactsAccess.hidden = grantFolder.hidden = true;
             folderStatus.textContent = 'טרם נבחרה תיקיית נתונים. אפשר לבחור תיקייה או לטעון קובץ ידנית.';
             return;
           }
           const label = (local ? 'תיקיית משלוח חשבוניות' : 'תיקיית הגבייה') + ' (' + folder.name + ')';
           const permission = await folder.queryPermission({ mode: 'read' });
           if (attempt !== contactsAttempt) return;
+          grantContactsAccess.hidden = grantFolder.hidden = permission !== 'prompt';
           if (permission !== 'granted') {
-            grantFolder.hidden = permission !== 'prompt';
             folderStatus.textContent = label + ' · נדרש אישור קריאה. אפשר גם לבחור תיקייה או קובץ ידנית.';
             return;
           }
@@ -1499,6 +1553,7 @@
           await readContacts(file, label, attempt, edits);
           if (attempt !== contactsAttempt) return;
           folderStatus.textContent = saved ? 'הקובץ נטען מהתיקייה.' : 'הקובץ נטען. שמירת בחירת התיקייה לפעם הבאה נכשלה.';
+          return true;
         } catch (error) {
           if (attempt !== contactsAttempt || (error.name === 'AbortError' && mode === 'choose')) return;
           folderStatus.textContent = stage + ' · ' + (error.message || 'הפעולה נכשלה.') + ' ניתן לטעון קובץ ידנית.';
@@ -1550,7 +1605,7 @@
         }
         toEmailsInput.value = '';
         contactLookupStrip.className = 'lookup-result-strip lookup-missing';
-        contactLookupStrip.textContent = res.reason + ' – שדה הנמענים הושאר ריק.';
+        contactLookupStrip.textContent = res.reason + '. שדה הנמענים הושאר ריק.';
         contactLookupStrip.hidden = false;
         return { found: res.recordFound, hasEmails: false, company: res.company };
       }
@@ -1671,7 +1726,7 @@
 
         if (!hasStaged) {
           metricStaged.textContent = 'טרם נבחרו קבצים';
-          metricMode.textContent = '—';
+          metricMode.textContent = '-';
           stagedSummaryBox.hidden = true;
           singleInvoiceFieldsWrap.hidden = true;
           singleToFieldGroup.hidden = true;
@@ -1705,7 +1760,7 @@
           singleInvoiceFieldsWrap.hidden = false;
           singleToFieldGroup.hidden = false;
           multiInvoiceNotice.hidden = true;
-          emailBodyLabel.innerHTML = 'נוסח ההודעה לחשבונית זו (כולל הפרטים שזוהו – ניתן לעריכה)<span class="required-mark" aria-hidden="true">*</span>';
+          emailBodyLabel.innerHTML = 'נוסח ההודעה לחשבונית זו (הפרטים שזוהו ניתנים לעריכה)<span class="required-mark" aria-hidden="true">*</span>';
           primaryActionBtn.textContent = isDrag ? 'הפקת טיוטת מייל להורדות (.eml)' : 'הפקת טיוטה ל-"מיילים לשליחה" ודוח מסכם';
         } else {
           singleInvoiceFieldsWrap.hidden = true;
@@ -1718,7 +1773,7 @@
         primaryActionBtn.disabled = state.isProcessing;
       }
 
-      /* 6. MOT SAP Invoice PDF Parser — FIXED v2.1.0 (Bracket Mirroring + Exact Gap Spacing) */
+      /* 6. MOT SAP Invoice PDF Parser - FIXED v2.1.0 (Bracket Mirroring + Exact Gap Spacing) */
       function reverseStringChars(s) {
         var arr = [];
         for (var i = s.length - 1; i >= 0; i -= 1) arr.push(s.charAt(i));
@@ -2163,7 +2218,7 @@
           if (isFirstPage) {
             ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.fillStyle = '#1f2933';
             ctx.font = 'bold 29px Arial, sans-serif';
-            ctx.fillText('דוח מסכם – הכנת טיוטות שליחת חשבוניות', PAGE_W / 2, curY);
+            ctx.fillText('דוח מסכם להכנת טיוטות משלוח חשבוניות', PAGE_W / 2, curY);
             curY += 38;
             ctx.fillStyle = '#607080'; ctx.font = '17px Arial, sans-serif';
             ctx.fillText('מקור החשבוניות: ' + rep.sourceTitle, PAGE_W / 2, curY);
@@ -2308,7 +2363,7 @@
           rep.failedList.map(function (f, idx) {
             return { num: String(idx + 1), fileName: f.fileName, accountId: f.accountId, customerName: f.customerName, invoiceTitle: f.invoiceTitle, reason: f.reason };
           }),
-          'כל החשבוניות שזוהו בריצה זו טופלו בהצלחה – אין חשבוניות שנכשלו.',
+          'כל החשבוניות שזוהו בסבב זה טופלו בהצלחה.',
           '#16834f'
         );
 
@@ -2463,9 +2518,9 @@
               toggleCustomerBtn.hidden = true;
             }
 
-            metaSaleAccount.textContent = parsed.saleAccount || '—';
-            metaAccountingDoc.textContent = parsed.accountingDoc || '—';
-            metaTotalAmount.textContent = parsed.totalAmount || '—';
+            metaSaleAccount.textContent = parsed.saleAccount || '-';
+            metaAccountingDoc.textContent = parsed.accountingDoc || '-';
+            metaTotalAmount.textContent = parsed.totalAmount || '-';
             metaPageCount.textContent = String(parsed.pageCount || 1);
             detectedMetaBox.hidden = false;
 
@@ -2556,6 +2611,7 @@
             state.isProcessing = false;
             resetWorkspaceForNewRound({ keepReportVisible: isSelectMode, keepBanner: true, keepStatusBadge: true });
             renderHistoryTable();
+            retryAutomaticContactsLoad();
 
             if (isDragMode) {
               setStatusBadge('ready', '✓ הופקו להורדות · מוכן לסבב הבא');
@@ -2593,7 +2649,7 @@
           updateProgressUi(0, singleIt.name);
 
           if (isSelectMode && capturedToList.length === 0) {
-            report.failedList.push({ fileName: singleIt.name, accountId: capturedAccount || 'לא זוהה', customerName: capturedCustomer || '—', invoiceTitle: capturedTitle || '—', reason: 'לא נמצאה או הוזנה כתובת מייל לנמען' });
+            report.failedList.push({ fileName: singleIt.name, accountId: capturedAccount || 'לא זוהה', customerName: capturedCustomer || '-', invoiceTitle: capturedTitle || '-', reason: 'לא נמצאה או הוזנה כתובת מייל לנמען' });
             updateProgressUi(1, '');
             finishExecution();
             return;
@@ -2647,7 +2703,7 @@
 
           readItemBytesAsync(currentItem, function (readErr, pdfBytes) {
             if (readErr || !pdfBytes) {
-              report.failedList.push({ fileName: currentItem.name, accountId: '—', customerName: '—', invoiceTitle: '—', reason: 'לא ניתן לקרוא את קובץ ה-PDF' });
+              report.failedList.push({ fileName: currentItem.name, accountId: '-', customerName: '-', invoiceTitle: '-', reason: 'לא ניתן לקרוא את קובץ ה-PDF' });
               setTimeout(function () { processNextMulti(idx + 1); }, 15);
               return;
             }
@@ -2665,12 +2721,12 @@
               var invoiceTitle = parsed.invoiceTitle || '';
 
               if (!parsed.recipientAccountId) {
-                report.failedList.push({ fileName: currentItem.name, accountId: 'לא זוהה', customerName: customerName || '—', invoiceTitle: invoiceTitle || '—', reason: 'לא זוהה מספר מקבל חשבון במסמך החשבונית' });
+                report.failedList.push({ fileName: currentItem.name, accountId: 'לא זוהה', customerName: customerName || '-', invoiceTitle: invoiceTitle || '-', reason: 'לא זוהה מספר מקבל חשבון במסמך החשבונית' });
                 setTimeout(function () { processNextMulti(idx + 1); }, 15);
                 return;
               }
               if (lookup.emails.length === 0) {
-                report.failedList.push({ fileName: currentItem.name, accountId: lookup.normKey, customerName: customerName || '—', invoiceTitle: invoiceTitle || '—', reason: lookup.reason });
+                report.failedList.push({ fileName: currentItem.name, accountId: lookup.normKey, customerName: customerName || '-', invoiceTitle: invoiceTitle || '-', reason: lookup.reason });
                 setTimeout(function () { processNextMulti(idx + 1); }, 15);
                 return;
               }
@@ -2703,7 +2759,7 @@
                 });
               });
             }, function () {
-              report.failedList.push({ fileName: currentItem.name, accountId: '—', customerName: '—', invoiceTitle: '—', reason: 'שגיאה בפענוח קובץ ה-PDF' });
+              report.failedList.push({ fileName: currentItem.name, accountId: '-', customerName: '-', invoiceTitle: '-', reason: 'שגיאה בפענוח קובץ ה-PDF' });
               setTimeout(function () { processNextMulti(idx + 1); }, 15);
             });
           });
@@ -2905,7 +2961,7 @@
           tr.innerHTML =
             '<td>' + escapeHtml(entry.timeFormatted) + '</td>' +
             '<td><span class="status-badge status-ready">' + escapeHtml(entry.methodLabel) + '</span></td>' +
-            '<td class="ltr-value">' + escapeHtml(entry.accountId || '—') + '</td>' +
+            '<td class="ltr-value">' + escapeHtml(entry.accountId || '-') + '</td>' +
             '<td class="ltr-value">' + escapeHtml(entry.toDisplay || '(ללא נמען)') + '</td>' +
             '<td>' + escapeHtml(entry.customerName) + '</td>' +
             '<td>' + escapeHtml(entry.emailSubject) + '</td>';
@@ -3086,10 +3142,14 @@
       headerNewRoundBtn.addEventListener('click', handleManualNewRoundClick);
       reportNewRoundBtn.addEventListener('click', handleManualNewRoundClick);
 
-      document.getElementById('open-sources').addEventListener('click', () => openModal('sources-dialog'));
+      document.getElementById('open-sources').addEventListener('click', () => {
+        openModal('sources-dialog');
+        retryAutomaticContactsLoad();
+      });
       document.getElementById('refresh-folder').addEventListener('click', () => loadContactsFolder('refresh'));
       document.getElementById('choose-folder').addEventListener('click', () => loadContactsFolder('choose'));
       grantFolder.addEventListener('click', () => loadContactsFolder('grant'));
+      grantContactsAccess.addEventListener('click', () => loadContactsFolder('grant'));
       useCollectionFolder.addEventListener('click', () => loadContactsFolder('shared'));
       toEmailsInput.addEventListener('input', () => { recipientEdits++; });
       connectPathBtn.addEventListener('click', function () {
@@ -3150,7 +3210,12 @@
       cacheContactsChk.checked = safeStorageGet('invoice-remember-contacts') !== 'false';
       if (cacheContactsChk.checked) tryRestoreCachedContacts();
       if (hasBrowserDirectoryPicker && window.indexedDB) {
-        loadContactsFolder('startup');
+        automaticLoadPending = true;
+        window.addEventListener('focus', retryAutomaticContactsLoad);
+        window.addEventListener('pageshow', retryAutomaticContactsLoad);
+        window.addEventListener('online', retryAutomaticContactsLoad);
+        document.addEventListener('visibilitychange', retryAutomaticContactsLoad);
+        retryAutomaticContactsLoad();
       } else {
         document.getElementById('choose-folder').hidden = true;
         document.getElementById('refresh-folder').hidden = true;

@@ -2,7 +2,7 @@
 
 ```yaml
 profile: mot
-system_name_he: "משלוח חשבוניות"
+system_name_he: "משלוח חשבוניות ללקוחות"
 organization_name_he: "משרד התחבורה והבטיחות בדרכים"
 unit_name_he: "אגף טכנולוגיות דיגיטליות ומידע · מחלקת שירות לקוחות וגבייה"
 logo_mode: official_supplied
