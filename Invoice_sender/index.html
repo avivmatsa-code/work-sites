@@ -137,6 +137,9 @@
       border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-floating);
     }
     .suite-dialog:not(.shortcut-dialog) { width: min(540px, calc(100% - 32px)); }
+    dialog#sources-dialog { width: min(820px, calc(100% - 32px)); }
+    #sources-dialog h3 { margin: 0 0 8px; color: var(--brand-active); }
+    #contacts-message:empty { display: none; }
     .suite-dialog::backdrop, .sidebar::backdrop { background: rgba(15,35,55,.45); }
     @media (max-width: 1080px) {
       .app-layout { display: block; }
@@ -393,6 +396,7 @@
         <button id="header-new-round-btn" class="nav-item" type="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></svg>ניקוי לסבב חדש</button>
         <button id="open-shortcuts" class="nav-item" type="button" aria-haspopup="dialog" aria-controls="shortcuts-dialog"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3l-11 11M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>קיצורי דרך</button>
         <p class="nav-group">הגדרות</p>
+        <button id="open-sources" class="nav-item" type="button" aria-haspopup="dialog" aria-controls="sources-dialog"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg>מקורות הנתונים</button>
         <button id="open-theme" class="nav-item" type="button" aria-haspopup="dialog" aria-controls="theme-dialog"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5m4 0h7M4 12h10m4 0h2M4 19h3m4 0h9M9 3v4M15 10v4M8 17v4"/></svg>הגדרות תצוגה</button>
         <button id="open-about" class="nav-item" type="button" aria-haspopup="dialog" aria-controls="about-dialog"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 11v6M12 7h.01"/></svg>אודות</button>
       </nav>
@@ -415,50 +419,12 @@
       </div>
     </div>
 
-    <!-- Contacts Excel Data Source Connection Panel -->
-    <section class="panel panel-spaced" aria-labelledby="contacts-panel-title">
-      <div class="panel-header">
-        <div class="status-cluster">
-          <h3 id="contacts-panel-title">חיבור לקובץ אנשי קשר (אנשי קשר.xlsx)</h3>
-          <span id="contacts-status-badge" class="status-badge status-waiting">● לא מחובר</span>
-        </div>
-        <div class="contacts-header-actions">
-          <span id="contacts-source-summary" class="field-help"></span>
-          <button id="toggle-contacts-panel-btn" class="btn-secondary btn-compact" type="button">הגדרות חיבור / טעינת קובץ</button>
-        </div>
-      </div>
-      <div id="contacts-panel-body" class="panel-body">
-        <div class="contacts-config-grid">
-          <div class="form-stack">
-            <div class="field-group">
-              <label for="contacts-path-input">נתיב הקובץ ברשת / במחשב (תיקייה או נתיב מלא לקובץ)</label>
-              <div class="path-connect-row">
-                <input id="contacts-path-input" class="text-input ltr-input" type="text" value="S:\Collecting_Data_Files\אנשי קשר.xlsx" autocomplete="off">
-                <button id="connect-path-btn" class="btn-primary" type="button">בחר מהנתיב</button>
-              </div>
-              <p class="field-help">הלחיצה מעתיקה את הנתיב ופותחת חלון בחירת קובץ (או גרור את הקובץ אנשי קשר.xlsx לתיבה משמאל).</p>
-            </div>
-            <div class="checkbox-row">
-              <input id="cache-contacts-chk" type="checkbox" checked>
-              <label for="cache-contacts-chk">זכור את טבלת אנשי הקשר שנטענה בזיכרון המקומי של הדפדפן לטעינות הבאות</label>
-            </div>
-          </div>
-
-          <div id="contacts-dropzone" class="contacts-dropzone" tabindex="0" role="button" aria-label="אזור גרירת קובץ אנשי קשר Excel או לחיצה לבחירת קובץ">
-            <p class="contacts-dropzone-title">גרור לכאן את הקובץ אנשי קשר.xlsx</p>
-            <p class="contacts-dropzone-sub">או לחץ לבחירת קובץ Excel / CSV ידנית מהמחשב</p>
-            <button id="browse-contacts-btn" class="btn-secondary btn-compact" type="button">בחירת קובץ אנשי קשר...</button>
-            <input id="contacts-file-input" class="sr-only" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Operational KPIs -->
     <section class="summary-strip" aria-label="נתוני עבודה פעילים">
       <div class="metric-box">
         <p class="metric-label">מאגר אנשי קשר פעיל</p>
         <p class="metric-value" id="metric-contacts">0 לקוחות</p>
+        <p class="field-help" id="contacts-origin" aria-live="polite">טרם נטען קובץ.</p>
       </div>
       <div class="metric-box">
         <p class="metric-label">בחירה ממתינה להפקה</p>
@@ -752,6 +718,53 @@
       </div>
       <p id="shortcut-copy-status" role="status"></p>
       <input id="token-shortcut-path" class="text-input shortcut-path" aria-label="נתיב מערכת הטוקנים" dir="ltr" hidden readonly value="S:\Token_Allocation_Application\Token_Application">
+    </div>
+  </dialog>
+
+  <dialog id="sources-dialog" class="suite-dialog" aria-labelledby="sources-title">
+    <div class="dialog-header">
+      <h2 id="sources-title">מקורות הנתונים</h2>
+      <button type="button" class="icon-button" data-close="sources-dialog" aria-label="סגירת מקורות הנתונים">×</button>
+    </div>
+    <div class="dialog-body form-stack">
+      <section aria-labelledby="contacts-panel-title">
+        <h3 id="contacts-panel-title">קובץ אנשי קשר</h3>
+        <p id="contacts-source-summary" role="status">טרם נטען קובץ.</p>
+        <p id="folder-status" class="field-help" role="status"></p>
+        <div class="path-connect-row">
+          <button class="btn-primary" type="button" id="grant-folder" hidden>אישור גישה לתיקייה</button>
+          <button class="btn-secondary" type="button" id="refresh-folder">רענון מהתיקייה</button>
+          <button class="btn-secondary" type="button" id="choose-folder">בחירת תיקייה למשלוח חשבוניות</button>
+          <button class="btn-secondary" type="button" id="use-collection-folder" hidden>שימוש בתיקיית הגבייה</button>
+        </div>
+      </section>
+      <section aria-labelledby="manual-title">
+        <h3 id="manual-title">טעינה ידנית</h3>
+        <div class="contacts-config-grid">
+          <div class="form-stack">
+            <div class="field-group">
+              <label for="contacts-path-input">נתיב הקובץ ברשת / במחשב (תיקייה או נתיב מלא לקובץ)</label>
+              <div class="path-connect-row">
+                <input id="contacts-path-input" class="text-input ltr-input" type="text" value="S:\Collecting_Data_Files\אנשי קשר.xlsx" autocomplete="off">
+                <button id="connect-path-btn" class="btn-primary" type="button">בחר מהנתיב</button>
+              </div>
+              <p class="field-help">הלחיצה מעתיקה את הנתיב ופותחת חלון בחירת קובץ (או גרור את הקובץ אנשי קשר.xlsx לתיבה משמאל).</p>
+            </div>
+            <div class="checkbox-row">
+              <input id="cache-contacts-chk" type="checkbox" checked>
+              <label for="cache-contacts-chk">זכור את טבלת אנשי הקשר שנטענה בזיכרון המקומי של הדפדפן לטעינות הבאות</label>
+            </div>
+          </div>
+
+          <div id="contacts-dropzone" class="contacts-dropzone" tabindex="0" role="button" aria-label="אזור גרירת קובץ אנשי קשר Excel או לחיצה לבחירת קובץ">
+            <p class="contacts-dropzone-title">גרור לכאן את הקובץ אנשי קשר.xlsx</p>
+            <p class="contacts-dropzone-sub">או לחץ לבחירת קובץ Excel / CSV ידנית מהמחשב</p>
+            <button id="browse-contacts-btn" class="btn-secondary btn-compact" type="button">בחירת קובץ אנשי קשר...</button>
+            <input id="contacts-file-input" class="sr-only" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+          </div>
+        </div>
+      </section>
+      <p id="contacts-message" role="status"></p>
     </div>
   </dialog>
 
@@ -1073,10 +1086,15 @@
       var headerNewRoundBtn = document.getElementById('header-new-round-btn');
       var reportNewRoundBtn = document.getElementById('report-new-round-btn');
 
-      var contactsStatusBadge = document.getElementById('contacts-status-badge');
+      const contactsDialog = document.getElementById('sources-dialog');
+      const contactsMessage = document.getElementById('contacts-message');
       var contactsSourceSummary = document.getElementById('contacts-source-summary');
-      var toggleContactsPanelBtn = document.getElementById('toggle-contacts-panel-btn');
-      var contactsPanelBody = document.getElementById('contacts-panel-body');
+      const folderStatus = document.getElementById('folder-status');
+      const grantFolder = document.getElementById('grant-folder');
+      const useCollectionFolder = document.getElementById('use-collection-folder');
+      let activeFolder = null;
+      let contactsAttempt = 0;
+      let recipientEdits = 0;
       var contactsPathInput = document.getElementById('contacts-path-input');
       var connectPathBtn = document.getElementById('connect-path-btn');
       var cacheContactsChk = document.getElementById('cache-contacts-chk');
@@ -1344,48 +1362,149 @@
         return { map: map, count: uniqueCount };
       }
 
-      function activateContactsDictionary(contactsMap, count, sourceLabel, persistCache) {
+      function activateContactsDictionary(contactsMap, count, sourceLabel, persistCache, updateRecipient = true) {
         state.contactsMap = contactsMap;
         state.contactsCount = count;
         state.contactsLoaded = true;
-        contactsStatusBadge.className = 'status-badge status-ready';
-        contactsStatusBadge.textContent = '✓ מחובר (' + count + ' לקוחות)';
-        contactsSourceSummary.textContent = sourceLabel;
+        contactsSourceSummary.textContent = count + ' לקוחות · ' + sourceLabel;
+        document.getElementById('contacts-origin').textContent = sourceLabel;
         metricContacts.textContent = count + ' לקוחות';
-        contactsPanelBody.hidden = true;
-        toggleContactsPanelBtn.textContent = 'הגדרות חיבור / החלפת קובץ';
 
         if (persistCache && cacheContactsChk.checked) {
           safeStorageSet('mot-contacts-cached-v1', JSON.stringify({
             savedAt: formatDisplayDateTimeHe(new Date()), sourceLabel: sourceLabel, count: count, map: contactsMap
           }));
         }
-        if (state.isSingleMode && trimStr(recipientAccountInput.value)) {
+        if (updateRecipient && state.isSingleMode && trimStr(recipientAccountInput.value)) {
           applyRecipientLookupForAccount(recipientAccountInput.value);
         }
       }
 
-      function handleContactsExcelFileObject(file) {
-        if (!file || !/\.(xlsx|xls|csv)$/i.test(file.name)) {
-          showBanner('danger', 'סוג קובץ שגוי:', 'יש לבחור קובץ Excel (.xlsx / .xls) או CSV.');
-          return;
+      // The collections dashboard owns this record. Only read it; store invoice-specific
+      // folder selections in a separate database so choosing a folder here is independent.
+      function contactsFolderRecord(shared, action = 'get', handle) {
+        const dbName = shared ? 'collecting-dashboard-file-access' : 'invoice-sender-file-access';
+        const key = shared ? 'collecting-data-folder' : 'contacts-folder';
+        return new Promise((resolve, reject) => {
+          const open = indexedDB.open(dbName);
+          let missing = false;
+          open.onupgradeneeded = () => {
+            if (action === 'put') open.result.createObjectStore('handles');
+            else { missing = true; open.transaction.abort(); }
+          };
+          open.onerror = () => missing ? resolve(null) : reject(open.error);
+          open.onblocked = () => reject(new Error('אחסון התיקיות תפוס. נסו לרענן את העמוד.'));
+          open.onsuccess = () => {
+            const db = open.result;
+            if (!db.objectStoreNames.contains('handles')) { db.close(); resolve(null); return; }
+            const tx = db.transaction('handles', action === 'get' ? 'readonly' : 'readwrite');
+            const records = tx.objectStore('handles');
+            const request = action === 'put' ? records.put(handle, key) : records[action](key);
+            tx.oncomplete = () => { db.close(); resolve(request.result); };
+            tx.onabort = () => { db.close(); reject(tx.error || new Error('שמירת התיקייה נכשלה.')); };
+          };
+        });
+      }
+
+      async function readContacts(file, label, attempt, edits) {
+        if (!file || !/\.(xlsx|xls|csv)$/i.test(file.name)) throw new Error('יש לבחור קובץ Excel או CSV.');
+        if (!window.XLSX) throw new Error('ספריית Excel אינה זמינה.');
+        const bytes = await file.arrayBuffer();
+        if (attempt !== contactsAttempt) return;
+        if (state.isProcessing) throw new Error('ניתן לרענן את אנשי הקשר בסיום ההפקה.');
+        const workbook = XLSX.read(new Uint8Array(bytes), { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1, defval: '' });
+        const parsed = buildContactsMapFromRows(rows);
+        const source = label + ' · ' + file.name + ' · ' + formatDisplayDateTimeHe(new Date());
+        activateContactsDictionary(parsed.map, parsed.count, source, true, edits === recipientEdits);
+      }
+
+      async function handleContactsExcelFileObject(file) {
+        const attempt = ++contactsAttempt;
+        if (folderStatus.getAttribute('aria-busy') === 'true') {
+          folderStatus.textContent = 'טעינת התיקייה הופסקה בעקבות בחירת קובץ ידנית.';
+          folderStatus.removeAttribute('aria-busy');
         }
-        var reader = new FileReader();
-        reader.onload = function () {
-          try {
-            if (!window.XLSX) throw new Error('ספריית Excel אינה זמינה.');
-            var wb = window.XLSX.read(new Uint8Array(reader.result), { type: 'array' });
-            var rows2D = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
-            var parsed = buildContactsMapFromRows(rows2D);
-            activateContactsDictionary(parsed.map, parsed.count, 'נטען מקובץ: ' + file.name, true);
-            showBanner('success', 'קובץ אנשי הקשר נטען:', 'נטענו ' + parsed.count + ' לקוחות מתוך "' + file.name + '".');
-          } catch (err) {
-            contactsStatusBadge.className = 'status-badge status-error';
-            contactsStatusBadge.textContent = '✕ שגיאה בקובץ';
-            showBanner('danger', 'שגיאה בפענוח אנשי הקשר:', err && err.message ? err.message : 'שגיאת מבנה.');
+        contactsMessage.textContent = 'קורא את הקובץ…';
+        try {
+          await readContacts(file, 'נטען ידנית', attempt, recipientEdits);
+          if (attempt !== contactsAttempt) return;
+          contactsMessage.textContent = '';
+          if (!contactsDialog.open) showBanner('success', 'אנשי הקשר נטענו:', file.name);
+        } catch (error) {
+          if (attempt !== contactsAttempt) return;
+          contactsMessage.textContent = error.message;
+          if (!contactsDialog.open) showBanner('danger', 'טעינת אנשי הקשר נכשלה:', error.message);
+        }
+      }
+
+      async function findContactsFile(folder) {
+        const files = [];
+        for await (const [name, handle] of folder.entries()) {
+          const stem = name.replace(/\.xlsx?$/i, '').replace(/[-_\s]+/g, ' ').trim();
+          if (handle.kind === 'file' && /\.xlsx?$/i.test(name) && stem === 'אנשי קשר') {
+            files.push(await handle.getFile());
           }
-        };
-        reader.readAsArrayBuffer(file);
+        }
+        if (!files.length) throw new Error('קובץ אנשי קשר לא נמצא בתיקייה.');
+        return files.sort((a, b) => b.lastModified - a.lastModified || b.name.localeCompare(a.name, 'he'))[0];
+      }
+
+      async function loadContactsFolder(mode) {
+        const attempt = ++contactsAttempt;
+        const edits = recipientEdits;
+        contactsMessage.textContent = '';
+        let stage = 'גישה לתיקייה';
+        let saved = true;
+        try {
+          let folder;
+          let local = false;
+          if (mode === 'choose') {
+            folder = await window.showDirectoryPicker({ id: 'invoice-sender-contacts', mode: 'read' });
+            if (attempt !== contactsAttempt) return;
+            local = true;
+            try { await contactsFolderRecord(false, 'put', folder); } catch { saved = false; }
+          } else if (mode === 'grant' && activeFolder) {
+            folder = activeFolder;
+            local = !useCollectionFolder.hidden;
+            const permission = await folder.requestPermission({ mode: 'read' });
+            if (permission !== 'granted') throw new Error('הרשאת הקריאה לא אושרה. אפשר לבחור קובץ ידנית.');
+          } else {
+            if (mode === 'shared') await contactsFolderRecord(false, 'delete');
+            folder = await contactsFolderRecord(false);
+            local = Boolean(folder);
+            if (!folder) folder = await contactsFolderRecord(true);
+          }
+          if (attempt !== contactsAttempt) return;
+          activeFolder = folder;
+          useCollectionFolder.hidden = !local;
+          grantFolder.hidden = true;
+          if (!folder) {
+            folderStatus.textContent = 'טרם נבחרה תיקיית נתונים. אפשר לבחור תיקייה או לטעון קובץ ידנית.';
+            return;
+          }
+          const label = (local ? 'תיקיית משלוח חשבוניות' : 'תיקיית הגבייה') + ' (' + folder.name + ')';
+          const permission = await folder.queryPermission({ mode: 'read' });
+          if (attempt !== contactsAttempt) return;
+          if (permission !== 'granted') {
+            grantFolder.hidden = permission !== 'prompt';
+            folderStatus.textContent = label + ' · נדרש אישור קריאה. אפשר גם לבחור תיקייה או קובץ ידנית.';
+            return;
+          }
+          folderStatus.textContent = 'מחפש אנשי קשר · ' + label;
+          folderStatus.setAttribute('aria-busy', 'true');
+          stage = 'קריאת קובץ אנשי הקשר';
+          const file = await findContactsFile(folder);
+          if (attempt !== contactsAttempt) return;
+          await readContacts(file, label, attempt, edits);
+          if (attempt !== contactsAttempt) return;
+          folderStatus.textContent = saved ? 'הקובץ נטען מהתיקייה.' : 'הקובץ נטען. שמירת בחירת התיקייה לפעם הבאה נכשלה.';
+        } catch (error) {
+          if (attempt !== contactsAttempt || (error.name === 'AbortError' && mode === 'choose')) return;
+          folderStatus.textContent = stage + ' · ' + (error.message || 'הפעולה נכשלה.') + ' ניתן לטעון קובץ ידנית.';
+        } finally {
+          if (attempt === contactsAttempt) folderStatus.removeAttribute('aria-busy');
+        }
       }
 
       function tryRestoreCachedContacts() {
@@ -1394,7 +1513,7 @@
         try {
           var c = JSON.parse(rawCache);
           if (c && c.map && c.count > 0) {
-            activateContactsDictionary(c.map, c.count, (c.sourceLabel || 'אנשי קשר.xlsx') + ' (נשמר מקומית ב-' + (c.savedAt || '') + ')', false);
+            activateContactsDictionary(c.map, c.count, 'עותק שמור · ' + (c.savedAt || c.sourceLabel || 'אנשי קשר.xlsx'), false);
             return true;
           }
         } catch (_) {}
@@ -2745,7 +2864,8 @@
           return false;
         }
         if (!state.contactsLoaded && !state.isSingleMode) {
-          contactsPanelBody.hidden = false;
+          openModal('sources-dialog');
+          contactsMessage.textContent = 'להפקת טיוטות למספר חשבוניות יש לטעון תחילה קובץ אנשי קשר.';
           showBanner('danger', 'קובץ אנשי הקשר אינו מחובר:', 'בעיבוד מרובה קבצים יש לחבר תחילה את אנשי קשר.xlsx.');
           return false;
         }
@@ -2966,17 +3086,22 @@
       headerNewRoundBtn.addEventListener('click', handleManualNewRoundClick);
       reportNewRoundBtn.addEventListener('click', handleManualNewRoundClick);
 
-      toggleContactsPanelBtn.addEventListener('click', function () { contactsPanelBody.hidden = !contactsPanelBody.hidden; });
+      document.getElementById('open-sources').addEventListener('click', () => openModal('sources-dialog'));
+      document.getElementById('refresh-folder').addEventListener('click', () => loadContactsFolder('refresh'));
+      document.getElementById('choose-folder').addEventListener('click', () => loadContactsFolder('choose'));
+      grantFolder.addEventListener('click', () => loadContactsFolder('grant'));
+      useCollectionFolder.addEventListener('click', () => loadContactsFolder('shared'));
+      toEmailsInput.addEventListener('input', () => { recipientEdits++; });
       connectPathBtn.addEventListener('click', function () {
         var resolvedPath = resolveContactsFilePath(contactsPathInput.value);
         contactsPathInput.value = resolvedPath;
         safeStorageSet('mot-contacts-path', resolvedPath);
         try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(resolvedPath); } catch (_) {}
-        showBanner('info', 'בחירת קובץ אנשי קשר:', 'הנתיב "' + resolvedPath + '" הועתק – הדבק אותו בחלון הבחירה שנפתח (או גרור את הקובץ לתיבה).');
+        contactsMessage.textContent = 'בחרו את הקובץ בחלון שנפתח. אפשר להדביק את הנתיב בשדה שם הקובץ.';
         contactsFileInput.value = '';
         contactsFileInput.click();
       });
-      cacheContactsChk.addEventListener('change', function () { if (!cacheContactsChk.checked) safeStorageRemove('mot-contacts-cached-v1'); });
+      cacheContactsChk.addEventListener('change', function () { safeStorageSet('invoice-remember-contacts', String(cacheContactsChk.checked)); if (!cacheContactsChk.checked) safeStorageRemove('mot-contacts-cached-v1'); });
       browseContactsBtn.addEventListener('click', function (e) { e.stopPropagation(); contactsFileInput.value = ''; contactsFileInput.click(); });
       contactsDropzone.addEventListener('click', function () { contactsFileInput.value = ''; contactsFileInput.click(); });
       contactsFileInput.addEventListener('change', function (e) {
@@ -3022,7 +3147,15 @@
 
       /* 13. Startup */
       contactsPathInput.value = safeStorageGet('mot-contacts-path') || DEFAULT_CONTACTS_PATH;
-      if (!tryRestoreCachedContacts()) contactsPanelBody.hidden = false;
+      cacheContactsChk.checked = safeStorageGet('invoice-remember-contacts') !== 'false';
+      if (cacheContactsChk.checked) tryRestoreCachedContacts();
+      if (hasBrowserDirectoryPicker && window.indexedDB) {
+        loadContactsFolder('startup');
+      } else {
+        document.getElementById('choose-folder').hidden = true;
+        document.getElementById('refresh-folder').hidden = true;
+        folderStatus.textContent = 'הדפדפן מאפשר טעינה ידנית של קובץ אנשי קשר.';
+      }
       syncComposerBodyWithMode();
       updateWorkspaceUi();
       renderHistoryTable();
