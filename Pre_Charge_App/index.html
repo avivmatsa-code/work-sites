@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>תכנון ובקרת חיובים ללקוחות | משרד התחבורה והבטיחות בדרכים</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
 /* AMIS Clear UI - Design Tokens v0.4 */
@@ -1492,6 +1493,21 @@
     .logo-box { width: 40px !important; height: 40px !important; }
     .workspace-context, .status-banner { display: none !important; }
   }
+/* Invoice files - same compact viewer pattern as Collecting Dashboard */
+.invoice-source-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.invoice-source-status { display:block; margin-top:10px; color:var(--color-text-muted); font-size:13px; }
+.invoice-file-indicator { display:inline-flex; align-items:center; justify-content:center; position:relative; width:30px; height:30px; padding:0; border:1px solid #86d6aa; border-radius:8px; background:#ecfdf5; color:#047857; cursor:pointer; vertical-align:middle; }
+.invoice-file-indicator:hover { background:#d1fae5; border-color:#34d399; }
+.invoice-file-indicator__count { position:absolute; inset-inline-start:-5px; top:-6px; min-width:16px; height:16px; padding:0 4px; border-radius:9px; background:#047857; color:white; font-size:10px; font-weight:700; line-height:16px; }
+.invoice-files-list { display:grid; gap:9px; max-height:55vh; overflow:auto; }
+.invoice-files-list button { display:flex; justify-content:space-between; gap:12px; width:100%; padding:11px 13px; border:1px solid var(--color-border); border-radius:8px; background:white; color:var(--color-text); text-align:right; cursor:pointer; }
+.invoice-files-list button:hover { border-color:#86d6aa; background:#f0fdf4; }
+.invoice-preview-dialog { width:min(1180px,96vw); max-width:1180px; height:min(900px,92vh); max-height:92vh; display:flex; flex-direction:column; }
+.invoice-preview-dialog .dialog-body { flex:1; min-height:0; padding:0; background:#eef2f6; }
+.invoice-preview-frame { display:block; width:100%; height:100%; min-height:55vh; border:0; background:white; }
+.invoice-preview-footer { display:flex; gap:10px; flex-wrap:wrap; padding:12px 16px; border-top:1px solid var(--color-border); }
+.invoice-preview-footer a { text-decoration:none; }
+@media print { .invoice-file-indicator, .invoice-source-actions, #invoiceFilesModal, #invoicePreviewModal { display:none!important; } }
 </style>
 </head>
 <body>
@@ -1664,6 +1680,24 @@
       </section>
 
       <div class="kpi-grid" id="dataSourcesKpiGrid"></div>
+
+      <section class="card" aria-labelledby="invoiceMappingSourceTitle">
+        <div class="card-header"><div>
+          <div class="card-title" id="invoiceMappingSourceTitle">מיפוי חשבוניות ברשת</div>
+          <div class="card-subtitle">קישור חשבוניות לפי „מספר חשבון מכירה”. קובץ המיפוי נמצא בתיקיית S:\Collecting_Data_Files. לצפייה יש לאשר גישה לכל כונן S:\.</div>
+        </div></div>
+        <div style="padding:16px;">
+          <input type="file" id="invoiceMappingFileInput" accept=".xlsx,.xls" hidden onchange="loadInvoiceMappingFile(this.files[0]);this.value=''">
+          <div class="invoice-source-actions">
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('invoiceMappingFileInput').click()">📄 בחירת קובץ מיפוי</button>
+            <button type="button" class="btn" onclick="chooseInvoiceDataFolder()">📂 טעינת המיפוי מ-S:\Collecting_Data_Files</button>
+            <button type="button" class="btn" onclick="authorizeInvoiceRootFolder()">🔓 אישור גישה לכונן S:\</button>
+            <button type="button" class="btn" onclick="showInvoiceMappingUpdater()">🔄 עדכון מיפוי החשבוניות</button>
+          </div>
+          <small id="invoiceMappingStatus" class="invoice-source-status" role="status" aria-live="polite">קובץ המיפוי טרם נטען.</small>
+          <small id="invoiceRootStatus" class="invoice-source-status" role="status" aria-live="polite">תיקיית השורש הנדרשת: כל כונן S:\.</small>
+        </div>
+      </section>
 
       <div class="card">
         <div class="card-header">
@@ -3602,6 +3636,21 @@
 </div>
 
 <!-- Theme Settings Modal (Mandatory #themeSettingsModal) -->
+<div id="invoiceFilesModal" class="modal-backdrop" onclick="if(event.target===this) closeInvoiceFilesModal()">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="invoiceFilesTitle">
+    <div class="dialog-header"><h2 id="invoiceFilesTitle">קובצי החשבונית ברשת</h2><button class="dialog-close-btn" onclick="closeInvoiceFilesModal()" aria-label="סגור">✕</button></div>
+    <div class="dialog-body"><p id="invoiceFilesDescription"></p><div id="invoiceFilesList" class="invoice-files-list"></div></div>
+  </div>
+</div>
+<div id="invoicePreviewModal" class="modal-backdrop" onclick="if(event.target===this) closeInvoicePreviewModal()">
+  <div class="modal-dialog invoice-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="invoicePreviewTitle">
+    <div class="dialog-header"><h2 id="invoicePreviewTitle">קובץ החשבונית</h2><button class="dialog-close-btn" onclick="closeInvoicePreviewModal()" aria-label="סגור">✕</button></div>
+    <div class="dialog-body"><iframe id="invoicePreviewFrame" class="invoice-preview-frame" title="תצוגת קובץ החשבונית"></iframe></div>
+    <div class="invoice-preview-footer"><a id="invoicePreviewOpen" class="btn btn-primary" href="#" target="_blank" rel="noopener">פתיחה בכרטיסייה חדשה</a><a id="invoicePreviewDownload" class="btn" href="#" download>הורדה</a><button class="btn" onclick="closeInvoicePreviewModal()">סגור</button></div>
+  </div>
+</div>
+
+<!-- Theme Settings Modal (Mandatory #themeSettingsModal) -->
 <div id="themeSettingsModal" class="modal-backdrop" onclick="if(event.target===this) closeThemeModal()">
   <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
     <div class="dialog-header">
@@ -3652,6 +3701,7 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const APPROVED_THEMES = [
   { key: "azure", name: "כחול חי", primary: "#0969c3" },
@@ -4171,6 +4221,8 @@ function closeAboutModal() {
 
 window.addEventListener("keydown", e => {
   if (e.key === "Escape") {
+    if (document.getElementById("invoicePreviewModal").classList.contains("active")) { closeInvoicePreviewModal(); return; }
+    if (document.getElementById("invoiceFilesModal").classList.contains("active")) { closeInvoiceFilesModal(); return; }
     if (document.getElementById("themeSettingsModal").classList.contains("active")) closeThemeModal();
     if (document.getElementById("aboutModal").classList.contains("active")) closeAboutModal();
     if (document.getElementById("drillModal").classList.contains("active")) closeDrillModal();
@@ -9952,6 +10004,9 @@ function clearAllSystemData() {
   missingInvoicesState.fileNames = [];
   missingInvoicesState.invoices = [];
   missingInvoicesState.filters = { activityMonth: "ALL", invoiceMonth: "AUTO_NEXT", domain: "ALL", viewMode: "MISSING_ONLY", search: "" };
+  invoiceFileMap = new Map();
+  invoiceMappingLoaded = false;
+  setInvoiceMappingStatus("קובץ המיפוי טרם נטען.");
 
   loadedFilesLog = [];
 
@@ -11107,7 +11162,7 @@ function parseInvoicesSheetRows(sheetRows, fileName) {
     else if (t === "שנה/חודש") colMap.yearMonth = colLet;
     else if (t.includes("שנת כספים")) colMap.fiscalYear = colLet;
     else if (t.includes("שורה נגדית")) colMap.budgetItem = colLet;
-    else if (t === "מסמך חיוב") colMap.billingDoc = colLet;
+    else if (t === "מספר חשבון מכירה" || t === "מסמך לחיוב" || t === "מסמך חיוב") colMap.billingDoc = colLet;
   }
 
   const parsed = [];
@@ -12270,6 +12325,274 @@ function renderMissingChargesScreens() {
   if (t2) t2.innerHTML = tbHtml;
 }
 
+/* Invoice file access shares the browser's saved S: handle with Collecting Dashboard. */
+const INVOICE_DB_NAME = "collecting-dashboard-file-access";
+const INVOICE_DB_STORE = "handles";
+const INVOICE_ROOT_KEY = "invoice-files-root-folder";
+const INVOICE_DATA_KEY = "collecting-data-folder";
+const INVOICE_MAPPING_UPDATER_PATH = "S:\\Collecting_Data_Files\\Invoice_Mapping_App\\Invoice_Mapping_App.exe";
+let invoiceFileMap = new Map();
+let invoiceMappingLoaded = false;
+let invoiceRootHandle = null;
+let invoicePreviewObjectUrl = "";
+
+function normalizeInvoiceBillingKey(value) {
+  const text = typeof value === "number" && Number.isFinite(value) ? String(Math.trunc(value)) : String(value ?? "");
+  const key = text.replace(/\u00a0/g, " ").trim().replace(/\.0+$/, "").replace(/\s+/g, "");
+  return /^(?:-+|—|0+)$/.test(key) ? "" : key;
+}
+
+function setInvoiceMappingStatus(message) {
+  const element = document.getElementById("invoiceMappingStatus");
+  if (element) element.textContent = message;
+}
+
+function setInvoiceRootStatus(message) {
+  const element = document.getElementById("invoiceRootStatus");
+  if (element) element.textContent = message;
+}
+
+function invoiceDb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error("IndexedDB אינו זמין"));
+    const request = indexedDB.open(INVOICE_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(INVOICE_DB_STORE)) request.result.createObjectStore(INVOICE_DB_STORE);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function savedInvoiceHandle(key, handleToSave) {
+  const db = await invoiceDb();
+  try {
+    return await new Promise((resolve, reject) => {
+      const transaction = db.transaction(INVOICE_DB_STORE, handleToSave ? "readwrite" : "readonly");
+      const request = handleToSave
+        ? transaction.objectStore(INVOICE_DB_STORE).put(handleToSave, key)
+        : transaction.objectStore(INVOICE_DB_STORE).get(key);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+  } finally { db.close(); }
+}
+
+async function authorizeInvoiceRootFolder() {
+  if (!window.showDirectoryPicker) {
+    setInvoiceRootStatus("בחירת תיקייה זמינה בדפדפן Chrome או Edge בלבד.");
+    return null;
+  }
+  try {
+    const handle = await window.showDirectoryPicker({ id: "invoice-files-root", mode: "read" });
+    invoiceRootHandle = handle;
+    try { await savedInvoiceHandle(INVOICE_ROOT_KEY, handle); } catch (error) { console.info("שמירת הרשאת החשבוניות נכשלה", error); }
+    setInvoiceRootStatus("הגישה אושרה. יש לוודא שנבחר כל כונן S:\\ כתיקיית השורש.");
+    return handle;
+  } catch (error) {
+    if (error.name !== "AbortError") setInvoiceRootStatus("לא ניתן לאשר גישה לכונן S:\\.");
+    return null;
+  }
+}
+
+async function getAuthorizedInvoiceRoot() {
+  const handle = invoiceRootHandle || await savedInvoiceHandle(INVOICE_ROOT_KEY);
+  if (handle) invoiceRootHandle = handle;
+  if (handle?.queryPermission) {
+    let permission = await handle.queryPermission({ mode: "read" });
+    if (permission !== "granted" && handle.requestPermission) permission = await handle.requestPermission({ mode: "read" });
+    if (permission === "granted") return handle;
+  }
+  return authorizeInvoiceRootFolder();
+}
+
+async function refreshInvoiceRootStatus() {
+  try {
+    const handle = invoiceRootHandle || await savedInvoiceHandle(INVOICE_ROOT_KEY);
+    if (!handle) return;
+    invoiceRootHandle = handle;
+    const permission = await handle.queryPermission({ mode: "read" });
+    setInvoiceRootStatus(permission === "granted" ? "הגישה לתיקיית החשבוניות מאושרת." : "נמצאה הרשאה שמורה. ייתכן שיידרש אישור מחדש בעת פתיחת חשבונית.");
+  } catch (error) { setInvoiceRootStatus("יש לאשר גישה לכל כונן S:\\."); }
+}
+
+function extractMappedInvoicePath(cell) {
+  if (cell?.l?.Target) return String(cell.l.Target).trim();
+  const formula = String(cell?.f || cell?.v || "").trim().replace(/^=/, "");
+  const match = formula.match(/^HYPERLINK\(\s*"((?:[^"]|"")*)"/i);
+  if (match) return match[1].replace(/""/g, '"').trim();
+  const value = String(cell?.v || "").trim();
+  return /^(?:[a-z]:\\|\\\\|file:)/i.test(value) ? value : "";
+}
+
+function parseInvoiceMappingWorkbook(buffer) {
+  if (!window.XLSX) throw new Error("רכיב קריאת Excel אינו זמין. יש לבדוק חיבור לאינטרנט ולרענן את הדף.");
+  const workbook = XLSX.read(buffer, { type: "array", cellFormula: true });
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  if (!sheet?.["!ref"]) throw new Error("קובץ המיפוי ריק.");
+  const range = XLSX.utils.decode_range(sheet["!ref"]);
+  let headerRow = -1, billingColumn = -1, linkColumn = -1;
+  for (let row = range.s.r; row <= Math.min(range.e.r, range.s.r + 15); row++) {
+    billingColumn = -1; linkColumn = -1;
+    for (let col = range.s.c; col <= range.e.c; col++) {
+      const value = String(sheet[XLSX.utils.encode_cell({ r:row, c:col })]?.v ?? "").replace(/\u00a0/g, " ").trim();
+      if (value === "מספר חשבון מכירה") billingColumn = col;
+      if (value === "קישור לפתיחת הקובץ") linkColumn = col;
+    }
+    if (billingColumn >= 0 && linkColumn >= 0) { headerRow = row; break; }
+  }
+  if (headerRow < 0) throw new Error("נדרשות העמודות „מספר חשבון מכירה” ו„קישור לפתיחת הקובץ”.");
+  const mapping = new Map();
+  for (let row = headerRow + 1; row <= range.e.r; row++) {
+    const billing = normalizeInvoiceBillingKey(sheet[XLSX.utils.encode_cell({ r:row, c:billingColumn })]?.v);
+    const rawPath = extractMappedInvoicePath(sheet[XLSX.utils.encode_cell({ r:row, c:linkColumn })]);
+    if (!billing || !rawPath) continue;
+    const path = rawPath.replace(/^file:\/{2,3}/i, "").replace(/\//g, "\\");
+    if (!/^S:\\/i.test(path)) continue;
+    const entries = mapping.get(billing) || [];
+    if (!entries.some(entry => entry.path.toLocaleLowerCase("he") === path.toLocaleLowerCase("he")))
+      entries.push({ path, name: path.split("\\").filter(Boolean).pop() || `חשבונית ${billing}` });
+    mapping.set(billing, entries);
+  }
+  if (!mapping.size) throw new Error("לא נמצאו במיפוי קישורים תקינים לקובצי חשבוניות בכונן S:\\.");
+  return mapping;
+}
+
+async function loadInvoiceMappingFile(file) {
+  if (!file) return;
+  try {
+    const map = parseInvoiceMappingWorkbook(await file.arrayBuffer());
+    invoiceFileMap = map;
+    invoiceMappingLoaded = true;
+    setInvoiceMappingStatus(`נטען ${file.name}: ${fmtNum(map.size)} מספרי חשבון מכירה.`);
+    refreshInvoiceRootStatus();
+    updateStatusBanner(`מיפוי החשבוניות נטען: ${fmtNum(map.size)} מספרי חשבון מכירה.`, "success");
+    logAudit("UPLOAD_INVOICE_MAPPING", file.name, `${map.size} מספרי חשבון מכירה`);
+  } catch (error) {
+    invoiceFileMap = new Map();
+    invoiceMappingLoaded = false;
+    setInvoiceMappingStatus(`טעינת המיפוי נכשלה: ${error.message}`);
+    updateStatusBanner(`טעינת מיפוי החשבוניות נכשלה: ${error.message}`, "danger");
+  }
+}
+
+function isInvoiceMappingFile(name) {
+  return /מיפוי[ _-]*חשבוניות[ _-]*ברשת/i.test(name) && /\.xlsx?$/i.test(name);
+}
+
+async function loadInvoiceMappingFromDataFolder(handle) {
+  const candidates = [];
+  for await (const entry of handle.values()) {
+    if (entry.kind === "file" && isInvoiceMappingFile(entry.name)) candidates.push(await entry.getFile());
+  }
+  candidates.sort((a, b) => b.lastModified - a.lastModified || b.name.localeCompare(a.name, "he"));
+  if (!candidates.length) throw new Error("לא נמצא קובץ „מיפוי חשבוניות ברשת” בתיקייה שנבחרה.");
+  await loadInvoiceMappingFile(candidates[0]);
+}
+
+async function chooseInvoiceDataFolder() {
+  if (!window.showDirectoryPicker) return setInvoiceMappingStatus("בחירת תיקייה זמינה בדפדפן Chrome או Edge בלבד.");
+  try {
+    const handle = await window.showDirectoryPicker({ id: "collecting-data-files", mode: "read" });
+    try { await savedInvoiceHandle(INVOICE_DATA_KEY, handle); } catch (error) { console.info("שמירת תיקיית הנתונים נכשלה", error); }
+    await loadInvoiceMappingFromDataFolder(handle);
+  } catch (error) {
+    if (error.name !== "AbortError") setInvoiceMappingStatus(`טעינת המיפוי מתיקיית הנתונים נכשלה: ${error.message}`);
+  }
+}
+
+async function restoreInvoiceMappingFromDataFolder() {
+  try {
+    const handle = await savedInvoiceHandle(INVOICE_DATA_KEY);
+    if (handle && await handle.queryPermission({ mode: "read" }) === "granted") await loadInvoiceMappingFromDataFolder(handle);
+  } catch (error) { console.info("שחזור מיפוי החשבוניות נכשל", error); }
+}
+
+async function showInvoiceMappingUpdater() {
+  try { await navigator.clipboard.writeText(INVOICE_MAPPING_UPDATER_PATH); } catch (error) {}
+  alert("נתיב תוכנית עדכון המיפוי:\n" + INVOICE_MAPPING_UPDATER_PATH + "\n\nהפעילו אותה מחלון ההפעלה של Windows (Win + R). בסיום טענו שוב את קובץ המיפוי.");
+}
+
+function invoiceBillingConflict(key) {
+  const owners = new Set(missingInvoicesState.invoices.filter(inv => normalizeInvoiceBillingKey(inv.billingDoc) === key)
+    .map(inv => inv.normMerkava || inv.normName).filter(Boolean));
+  return owners.size > 1;
+}
+
+function invoiceFileIndicator(inv) {
+  if (!invoiceMappingLoaded) return "";
+  const key = normalizeInvoiceBillingKey(inv.billingDoc);
+  const entries = key && !invoiceBillingConflict(key) ? invoiceFileMap.get(key) || [] : [];
+  if (!entries.length) return '<span class="invoice-file-indicator no-print" style="color:#94a3b8;background:#f8fafc;border-color:#dbe3ea;cursor:default" title="לא נמצא קובץ חשבונית למספר חשבון המכירה או שהמזהה משויך ליותר מלקוח אחד">✕</span>';
+  const encoded = encodeURIComponent(key).replace(/'/g, "%27");
+  const count = entries.length > 1 ? `<span class="invoice-file-indicator__count">${entries.length}</span>` : "";
+  return `<button type="button" class="invoice-file-indicator no-print" title="צפייה בחשבונית לפי מספר חשבון מכירה ${escHtml(key)}" aria-label="צפייה בחשבונית לפי מספר חשבון מכירה ${escHtml(key)}" onclick="event.stopPropagation();openInvoiceFiles('${encoded}')"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>${count}</button>`;
+}
+
+function invoicePathParts(path, root) {
+  const parts = String(path).replace(/^file:\/{2,3}/i, "").replace(/\//g, "\\").split("\\").filter(Boolean);
+  const index = parts.findIndex(part => part.toLocaleLowerCase("he") === String(root?.name || "").toLocaleLowerCase("he"));
+  return index >= 0 ? parts.slice(index + 1) : /^[a-z]:$/i.test(parts[0] || "") ? parts.slice(1) : parts;
+}
+
+async function resolveMappedInvoiceFile(entry, root) {
+  const parts = invoicePathParts(entry.path, root);
+  if (!parts.length || parts.some(part => part === "." || part === "..")) throw new Error("נתיב החשבונית אינו תקין.");
+  let directory = root;
+  for (const folder of parts.slice(0, -1)) directory = await directory.getDirectoryHandle(folder);
+  return (await directory.getFileHandle(parts.at(-1))).getFile();
+}
+
+function closeInvoiceFilesModal() { document.getElementById("invoiceFilesModal").classList.remove("active"); }
+function closeInvoicePreviewModal() {
+  document.getElementById("invoicePreviewModal").classList.remove("active");
+  document.getElementById("invoicePreviewFrame").removeAttribute("src");
+  if (invoicePreviewObjectUrl) URL.revokeObjectURL(invoicePreviewObjectUrl);
+  invoicePreviewObjectUrl = "";
+}
+
+function showInvoicePreview(file) {
+  if (invoicePreviewObjectUrl) URL.revokeObjectURL(invoicePreviewObjectUrl);
+  invoicePreviewObjectUrl = URL.createObjectURL(file);
+  document.getElementById("invoicePreviewTitle").textContent = file.name || "קובץ החשבונית";
+  document.getElementById("invoicePreviewFrame").src = invoicePreviewObjectUrl;
+  document.getElementById("invoicePreviewOpen").href = invoicePreviewObjectUrl;
+  document.getElementById("invoicePreviewDownload").href = invoicePreviewObjectUrl;
+  document.getElementById("invoicePreviewDownload").download = file.name || "invoice.pdf";
+  document.getElementById("invoicePreviewModal").classList.add("active");
+}
+
+function openInvoiceFiles(encodedKey) {
+  const key = decodeURIComponent(encodedKey);
+  const entries = invoiceBillingConflict(key) ? [] : invoiceFileMap.get(key) || [];
+  if (!entries.length) return;
+  if (entries.length === 1) return openMappedInvoiceFile(encodedKey, 0);
+  document.getElementById("invoiceFilesDescription").textContent = `למספר חשבון מכירה ${key} נמצאו ${entries.length} קבצים. בחרו קובץ לפתיחה.`;
+  document.getElementById("invoiceFilesList").innerHTML = entries.map((entry, index) =>
+    `<button type="button" onclick="openMappedInvoiceFile('${encodedKey}',${index})"><span>${escHtml(entry.name)}</span><span>↗</span></button>`).join("");
+  document.getElementById("invoiceFilesModal").classList.add("active");
+}
+
+async function openMappedInvoiceFile(encodedKey, index) {
+  const key = decodeURIComponent(encodedKey);
+  const entry = invoiceBillingConflict(key) ? null : invoiceFileMap.get(key)?.[index];
+  if (!entry) return;
+  let root = null;
+  try {
+    root = await getAuthorizedInvoiceRoot();
+    if (!root) return;
+    const file = await resolveMappedInvoiceFile(entry, root);
+    closeInvoiceFilesModal();
+    showInvoicePreview(file);
+  } catch (error) {
+    const message = error?.name === "NotFoundError" || error?.name === "TypeMismatchError"
+      ? `הקובץ לא נמצא מתוך תיקיית השורש שנבחרה. יש לבחור את כל כונן S:\\ ולבדוק שהרשת זמינה.\n\nהנתיב במיפוי:\n${entry.path}`
+      : "לא ניתן לפתוח את החשבונית. יש לוודא שהרשת זמינה ולאשר מחדש גישה לכל כונן S:\\ במסך מקורות הנתונים.";
+    alert(message);
+    console.info("פתיחת קובץ החשבונית נכשלה", error);
+  }
+}
+
 function openMissingChargeDrilldown(itemId) {
   const allReconciled = runMissingChargesReconciliation();
   const item = allReconciled.find(x => x.itemId === itemId);
@@ -12283,7 +12606,7 @@ function openMissingChargeDrilldown(itemId) {
   if (item.clientInvoicesInMonth.length === 0) {
     monthInvsRowsHtml = `
       <tr>
-        <td colspan="6" style="text-align:center; padding:16px; color:var(--color-danger); font-weight:700;">
+        <td colspan="7" style="text-align:center; padding:16px; color:var(--color-danger); font-weight:700;">
           לא נמצאה אף חשבונית ללקוח זה בחודש הרישום ${escHtml(item.targetInvMonthKey)}
         </td>
       </tr>
@@ -12297,6 +12620,7 @@ function openMissingChargeDrilldown(itemId) {
         <tr ${rowStyle}>
           <td class="num">${idx + 1}</td>
           <td class="num" style="font-weight:700;">${escHtml(inv.docNumber)}</td>
+          <td class="num"><bdi dir="ltr">${escHtml(inv.billingDoc || "-")}</bdi> ${invoiceFileIndicator(inv)}</td>
           <td class="num">${escHtml(inv.regDateDisplay)} (${escHtml(inv.yearMonthRaw)})</td>
           <td class="num">${escHtml(inv.merkavaCode)} - ${escHtml(inv.accountName)}</td>
           <td class="num" style="font-weight:700; color:var(--color-success);">${fmtCurrency(inv.amount)}</td>
@@ -12310,7 +12634,7 @@ function openMissingChargeDrilldown(itemId) {
   if (item.clientInvoicesAllYear.length === 0) {
     yearInvsRowsHtml = `
       <tr>
-        <td colspan="6" style="text-align:center; padding:16px; color:var(--text-secondary);">
+        <td colspan="7" style="text-align:center; padding:16px; color:var(--text-secondary);">
           לא נמצאו חשבוניות ללקוח זה בכל קובץ ההכנסות השנתי
         </td>
       </tr>
@@ -12321,6 +12645,7 @@ function openMissingChargeDrilldown(itemId) {
         <tr>
           <td class="num">${idx + 1}</td>
           <td class="num" style="font-weight:700;">${escHtml(inv.docNumber)}</td>
+          <td class="num"><bdi dir="ltr">${escHtml(inv.billingDoc || "-")}</bdi> ${invoiceFileIndicator(inv)}</td>
           <td class="num">${escHtml(inv.regDateDisplay)} (${escHtml(inv.yearMonthRaw)})</td>
           <td class="num">${escHtml(inv.merkavaCode)}</td>
           <td class="num" style="font-weight:700;">${fmtCurrency(inv.amount)}</td>
@@ -12350,6 +12675,7 @@ function openMissingChargeDrilldown(itemId) {
           <tr>
             <th>#</th>
             <th>מספר מסמך (עמודה G)</th>
+            <th>מספר חשבון מכירה וצפייה בחשבונית</th>
             <th>תאריך רישום (עמודה F)</th>
             <th>לקוח ושם חשבון (עמודות D, E)</th>
             <th>סכום חשבונית (עמודה L)</th>
@@ -12367,6 +12693,7 @@ function openMissingChargeDrilldown(itemId) {
           <tr>
             <th>#</th>
             <th>מספר מסמך (עמודה G)</th>
+            <th>מספר חשבון מכירה וצפייה בחשבונית</th>
             <th>תאריך רישום (עמודה F)</th>
             <th>קוד לקוח במרכבה (D)</th>
             <th>סכום במטבע מסמך (L)</th>
@@ -12762,6 +13089,8 @@ function setupDropZone(zoneId, onFilesDropped) {
    STARTUP INITIALIZATION (EMPTY BY DEFAULT, OPENING ON "מקורות הנתונים")
    ========================================================================= */
 (function initApp() {
+  refreshInvoiceRootStatus();
+  restoreInvoiceMappingFromDataFolder();
   const header = document.querySelector(".app-header");
   const syncHeaderHeight = () => document.documentElement.style.setProperty("--measured-header-height", `${header.offsetHeight}px`);
   syncHeaderHeight();
