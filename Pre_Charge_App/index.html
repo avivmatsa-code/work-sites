@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>תכנון ובקרת חיובים ללקוחות | משרד התחבורה והבטיחות בדרכים</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
 /* AMIS Clear UI - Design Tokens v0.4 */
@@ -1493,21 +1492,6 @@
     .logo-box { width: 40px !important; height: 40px !important; }
     .workspace-context, .status-banner { display: none !important; }
   }
-/* Invoice files - same compact viewer pattern as Collecting Dashboard */
-.invoice-source-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-.invoice-source-status { display:block; margin-top:10px; color:var(--color-text-muted); font-size:13px; }
-.invoice-file-indicator { display:inline-flex; align-items:center; justify-content:center; position:relative; width:30px; height:30px; padding:0; border:1px solid #86d6aa; border-radius:8px; background:#ecfdf5; color:#047857; cursor:pointer; vertical-align:middle; }
-.invoice-file-indicator:hover { background:#d1fae5; border-color:#34d399; }
-.invoice-file-indicator__count { position:absolute; inset-inline-start:-5px; top:-6px; min-width:16px; height:16px; padding:0 4px; border-radius:9px; background:#047857; color:white; font-size:10px; font-weight:700; line-height:16px; }
-.invoice-files-list { display:grid; gap:9px; max-height:55vh; overflow:auto; }
-.invoice-files-list button { display:flex; justify-content:space-between; gap:12px; width:100%; padding:11px 13px; border:1px solid var(--color-border); border-radius:8px; background:white; color:var(--color-text); text-align:right; cursor:pointer; }
-.invoice-files-list button:hover { border-color:#86d6aa; background:#f0fdf4; }
-.invoice-preview-dialog { width:min(1180px,96vw); max-width:1180px; height:min(900px,92vh); max-height:92vh; display:flex; flex-direction:column; }
-.invoice-preview-dialog .dialog-body { flex:1; min-height:0; padding:0; background:#eef2f6; }
-.invoice-preview-frame { display:block; width:100%; height:100%; min-height:55vh; border:0; background:white; }
-.invoice-preview-footer { display:flex; gap:10px; flex-wrap:wrap; padding:12px 16px; border-top:1px solid var(--color-border); }
-.invoice-preview-footer a { text-decoration:none; }
-@media print { .invoice-file-indicator, .invoice-source-actions, #invoiceFilesModal, #invoicePreviewModal { display:none!important; } }
 </style>
 </head>
 <body>
@@ -1546,6 +1530,7 @@
     <input type="file" id="ownershipFilesInput" multiple accept=".xlsx" style="display:none">
     <input type="file" id="ownershipAddFilesInput" multiple accept=".xlsx" style="display:none">
     <input type="file" id="missingInvoicesFilesInput" multiple accept=".xlsx" style="display:none">
+    <input type="file" id="skuPricesFilesInput" multiple accept=".xlsx" style="display:none">
   </div>
 </header>
 
@@ -1596,9 +1581,9 @@
         <span>חיובים לביטוח הלאומי</span>
         <span class="badge badge-muted" id="navBadgeBtl">ממתין</span>
       </button>
-      <button id="navItemSpecial" class="nav-item disabled" disabled aria-disabled="true" title="תחום זה יופעל בשלב הבא">
-        <span>חיובים מיוחדים</span>
-        <span class="badge badge-muted">לא פעיל</span>
+      <button id="navItemSpecial" class="nav-item" data-screen="screenSkuPrices" onclick="navigateScreen('screenSkuPrices', this)" title="צפייה ועדכון מחירי מק״טים לחישובים במערכת וטעינת קובץ מחירים וחיובים מיוחדים">
+        <span>מחירים וחיובים מיוחדים</span>
+        <span class="badge badge-info" id="navBadgeSkuPrices">מחירון מק"טים</span>
       </button>
     </div>
 
@@ -1615,6 +1600,10 @@
       <button id="navItemDataSources" class="nav-item active" data-screen="screenDataSources" onclick="navigateScreen('screenDataSources', this)">
         <span>מקורות הנתונים</span>
         <span class="badge badge-info" id="navBadgeDataSources">ראשי</span>
+      </button>
+      <button id="navItemSkuCatalogSettings" class="nav-item" data-screen="screenSkuPrices" onclick="navigateScreen('screenSkuPrices', document.getElementById('navItemSpecial'))" title="כניסה למסך עדכון מחירי המק״טים לחישובים במערכת">
+        <span>עדכון מחירי מק"טים</span>
+        <span class="badge badge-success" id="navBadgeSkuSettings">פעיל</span>
       </button>
       <button id="btnThemeSettings" class="nav-item" onclick="openThemeModal()">
         <span>הגדרות תצוגה</span>
@@ -1680,24 +1669,6 @@
       </section>
 
       <div class="kpi-grid" id="dataSourcesKpiGrid"></div>
-
-      <section class="card" aria-labelledby="invoiceMappingSourceTitle">
-        <div class="card-header"><div>
-          <div class="card-title" id="invoiceMappingSourceTitle">מיפוי חשבוניות ברשת</div>
-          <div class="card-subtitle">קישור חשבוניות לפי „מספר חשבון מכירה”. קובץ המיפוי נמצא בתיקיית S:\Collecting_Data_Files. לצפייה יש לאשר גישה לכל כונן S:\.</div>
-        </div></div>
-        <div style="padding:16px;">
-          <input type="file" id="invoiceMappingFileInput" accept=".xlsx,.xls" hidden onchange="loadInvoiceMappingFile(this.files[0]);this.value=''">
-          <div class="invoice-source-actions">
-            <button type="button" class="btn btn-primary" onclick="document.getElementById('invoiceMappingFileInput').click()">📄 בחירת קובץ מיפוי</button>
-            <button type="button" class="btn" onclick="chooseInvoiceDataFolder()">📂 טעינת המיפוי מ-S:\Collecting_Data_Files</button>
-            <button type="button" class="btn" onclick="authorizeInvoiceRootFolder()">🔓 אישור גישה לכונן S:\</button>
-            <button type="button" class="btn" onclick="showInvoiceMappingUpdater()">🔄 עדכון מיפוי החשבוניות</button>
-          </div>
-          <small id="invoiceMappingStatus" class="invoice-source-status" role="status" aria-live="polite">קובץ המיפוי טרם נטען.</small>
-          <small id="invoiceRootStatus" class="invoice-source-status" role="status" aria-live="polite">תיקיית השורש הנדרשת: כל כונן S:\.</small>
-        </div>
-      </section>
 
       <div class="card">
         <div class="card-header">
@@ -3621,6 +3592,105 @@
       </div>
     </div>
 
+    <!-- ===================================================================
+         SCREEN 17: מחירים וחיובים מיוחדים - קטלוג ועדכון מחירי מק"טים לחישוב במערכת
+         =================================================================== -->
+    <div id="screenSkuPrices" class="screen-pane">
+      <div class="workspace-header-bar">
+        <div>
+          <h1 class="workspace-screen-title">מחירים וחיובים מיוחדים - ניהול ועדכון מחירי מק"טים (מספרים קטלוגיים)</h1>
+          <div class="workspace-screen-subtitle">כל המחירים במערכת מחושבים לפי מחירי המק"טים מתוך גיליון "ריכוז מקטים ומחירים". ניתן לטעון את קובץ "מחירים וחיובים מיוחדים.xlsx" או לעדכן מחירים ישירות בטבלה לצורך החישובים במערכת (ללא שינוי הקובץ המקורי).</div>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-primary" onclick="openSkuPricesFileBrowser()">📂 טעינת קובץ מחירים וחיובים מיוחדים (.xlsx)</button>
+          <button class="btn" onclick="resetSkuPricesToDefault()">🔄 איפוס למחירון ברירת מחדל (11/2026)</button>
+          <button class="btn btn-success" onclick="exportSkuPricesToExcel()">📊 ייצוא מחירון מק"טים לאקסל (.xlsx)</button>
+          <button class="btn" onclick="window.print()">🖨️ הדפס דוח</button>
+        </div>
+      </div>
+
+      <section class="dropzone-card" aria-label="איזור טעינת קובץ מחירים וחיובים מיוחדים">
+        <div id="skuPricesDropZone" class="dropzone-area" tabindex="0" role="button" aria-label="גרור קובץ מחירים וחיובים מיוחדים (.xlsx) לכאן או לחץ לבחירת הקובץ" onclick="if(event.target.tagName !== 'BUTTON') openSkuPricesFileBrowser()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSkuPricesFileBrowser();}">
+          <div class="dropzone-icon">🏷️</div>
+          <div class="dropzone-title">טעינת קובץ מחירים וחיובים מיוחדים (.xlsx) - גיליון "ריכוז מקטים ומחירים"</div>
+          <div class="dropzone-subtitle" id="skuPricesDropZoneSubtitle">
+            גרור לכאן את הקובץ "מחירים וחיובים מיוחדים.xlsx" (או "חיובים ועיבודים מיוחדים.xlsx"), או טען אותו דרך מסך "מקורות הנתונים".
+            עם טעינת הקובץ, המערכת מעדכנת אוטומטית את מחירי כל המק"טים ומחשבת מחדש את כל המסכים והדוחות.
+          </div>
+          <div class="dropzone-actions">
+            <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); openSkuPricesFileBrowser()">📂 בחירת קובץ מחירים וחיובים מיוחדים (.xlsx)</button>
+            <button type="button" class="btn" onclick="event.stopPropagation(); resetSkuPricesToDefault()">🔄 שחזור מחירון ברירת מחדל (11/2026)</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="filter-card" aria-label="סינון והוספת מק״טים למחירון המערכת">
+        <div class="filter-grid">
+          <div class="form-field">
+            <label for="txtSkuSearch">חיפוש מס' מק"ט / תיאור מק"ט / תחום</label>
+            <input type="text" id="txtSkuSearch" class="form-control" placeholder="הקלד מספר מק״ט (למשל 8001394, 8001419, 8002290) או תיאור..." oninput="renderSkuPricesScreen()">
+          </div>
+          <div class="form-field">
+            <label for="selSkuCategoryFilter">סינון לפי קטגוריה ושימוש</label>
+            <select id="selSkuCategoryFilter" class="form-control" onchange="renderSkuPricesScreen()">
+              <option value="ALL">כל המק"טים במחירון</option>
+              <option value="ACTIVE_SESSION">מק"טים פעילים בקבצים שנטענו בסשן בלבד</option>
+              <option value="INFO_SERVICES">מק"טים של שירותי מידע (תקנה 40-50-01-36)</option>
+              <option value="OWNERSHIP">מק"טים של אגרות העברת בעלות (8006661–8006663)</option>
+              <option value="MODIFIED">מק"טים שעודכנו ידנית בסשן</option>
+            </select>
+          </div>
+          <div class="form-field" style="grid-column: span 2;">
+            <label>הוספת / עדכון מהיר של מק"ט במחירון המערכת (לצורך חישובים במערכת בלבד)</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="inpNewSkuCode" class="form-control" style="max-width:130px;" placeholder="מס' מק״ט (800...)">
+              <input type="text" id="inpNewSkuDesc" class="form-control" style="flex:1; min-width:180px;" placeholder="תיאור מק״ט">
+              <input type="text" id="inpNewSkuUnit" class="form-control" style="max-width:90px;" placeholder="יח' מידה" value="יח">
+              <input type="number" id="inpNewSkuPrice" class="form-control" style="max-width:130px;" step="0.01" min="0" placeholder="מחיר (₪)">
+              <button type="button" class="btn btn-primary" onclick="addOrUpdateCustomSku()">💾 שמור ועדכן חישובים</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="kpi-grid" id="skuPricesKpiGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">טבלת ריכוז מק"טים ומחירים ליחידה (₪) - עריכה חיה לחישובים במערכת</div>
+            <div class="card-subtitle">שינוי המחיר בשדה "מחיר פעיל לחישוב במערכת (₪)" מעדכן באופן מיידי את כל החישובים בכל המסכים והדוחות במערכת (ללא שינוי בקובץ המקורי)</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-success" onclick="exportSkuPricesToExcel()">📥 ייצוא לאקסל (.xlsx)</button>
+            <button class="btn" onclick="window.print()">🖨️ הדפס דוח</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table id="tblSkuPricesCatalog">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>מס' מק"ט</th>
+                <th>תיאור מק"ט</th>
+                <th>יחידת מידה</th>
+                <th>שיוך לתחום חיוב במערכת</th>
+                <th>מחירים בגיליון המקור (₪)</th>
+                <th>מחיר פעיל לחישוב במערכת (₪)</th>
+                <th>כמות בקבצים שנטענו</th>
+                <th>סה"כ חיוב מחושב למק"ט (₪)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="report-control-footer">
+          <span id="skuPricesFooterSource">מקור המחירון: גיליון "ריכוז מקטים ומחירים" (11/2026)</span>
+          <span id="skuPricesFooterControl">הערה: עדכון המחירים במסך זה פועל בזיכרון המערכת לצורך חישובי החיובים והדוחות בלבד ואינו משנה את קובץ המקור</span>
+        </div>
+      </div>
+    </div>
+
   </main>
 </div>
 
@@ -3632,21 +3702,6 @@
       <button class="dialog-close-btn" onclick="closeDrillModal()" aria-label="סגור">✕</button>
     </div>
     <div class="dialog-body" id="drillModalBody"></div>
-  </div>
-</div>
-
-<!-- Theme Settings Modal (Mandatory #themeSettingsModal) -->
-<div id="invoiceFilesModal" class="modal-backdrop" onclick="if(event.target===this) closeInvoiceFilesModal()">
-  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="invoiceFilesTitle">
-    <div class="dialog-header"><h2 id="invoiceFilesTitle">קובצי החשבונית ברשת</h2><button class="dialog-close-btn" onclick="closeInvoiceFilesModal()" aria-label="סגור">✕</button></div>
-    <div class="dialog-body"><p id="invoiceFilesDescription"></p><div id="invoiceFilesList" class="invoice-files-list"></div></div>
-  </div>
-</div>
-<div id="invoicePreviewModal" class="modal-backdrop" onclick="if(event.target===this) closeInvoicePreviewModal()">
-  <div class="modal-dialog invoice-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="invoicePreviewTitle">
-    <div class="dialog-header"><h2 id="invoicePreviewTitle">קובץ החשבונית</h2><button class="dialog-close-btn" onclick="closeInvoicePreviewModal()" aria-label="סגור">✕</button></div>
-    <div class="dialog-body"><iframe id="invoicePreviewFrame" class="invoice-preview-frame" title="תצוגת קובץ החשבונית"></iframe></div>
-    <div class="invoice-preview-footer"><a id="invoicePreviewOpen" class="btn btn-primary" href="#" target="_blank" rel="noopener">פתיחה בכרטיסייה חדשה</a><a id="invoicePreviewDownload" class="btn" href="#" download>הורדה</a><button class="btn" onclick="closeInvoicePreviewModal()">סגור</button></div>
   </div>
 </div>
 
@@ -3701,7 +3756,6 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const APPROVED_THEMES = [
   { key: "azure", name: "כחול חי", primary: "#0969c3" },
@@ -3837,6 +3891,147 @@ let missingInvoicesState = {
     search: ""
   }
 };
+
+/* =========================================================================
+   CENTRAL SKU PRICE CATALOG (מחירון מק"טים מרכזי - ריכוז מקטים ומחירים)
+   ========================================================================= */
+const DEFAULT_SKU_CATALOG_ROWS = [
+  { sku: "8001252", desc: "שאילתה 03 -ח. ביטוח", unit: "יח", price: 6.93, domainHint: "שאילתות און ליין (חברות ביטוח)", isOwnership: false },
+  { sku: "8001379", desc: "שעת שימוש במחשב", unit: "שעה", price: 4935.95, domainHint: "חיובים ועיבודים מיוחדים", isOwnership: false },
+  { sku: "8001379", desc: "שעת שימוש במחשב", unit: "שעה", price: 4935.96, domainHint: "חיובים ועיבודים מיוחדים", isOwnership: false },
+  { sku: "8001384", desc: "עיקול רכב", unit: "יח", price: 6.93, domainHint: "שאילתות און ליין / תל אביב / ביטוח לאומי", isOwnership: false },
+  { sku: "8001394", desc: "שאילתה  (BATCH)-רכב", unit: "יח", price: 6.93, domainHint: "שאילתות אצוות / און ליין / תל אביב", isOwnership: false },
+  { sku: "8001397", desc: "שאילתה (ON LINE)-נהיגה", unit: "יח", price: 6.93, domainHint: "תחנות צילום / שאילתות נהיגה", isOwnership: false },
+  { sku: "8001398", desc: "שאילתה (LINE ON)-רכב", unit: "יח", price: 6.93, domainHint: "שאילתות און ליין / תל אביב", isOwnership: false },
+  { sku: "8001400", desc: "קורסי חובה - נהיגה נכונה", unit: "יח", price: 6.93, domainHint: "חיוב קורסים (נהיגה נכונה)", isOwnership: false },
+  { sku: "8001401", desc: "קורסי חובה - רענון", unit: "יח", price: 6.93, domainHint: "חיוב קורסים (רענון)", isOwnership: false },
+  { sku: "8001408", desc: "פניה לקובץ רכב", unit: "יח", price: 6.93, domainHint: "שאילתות און ליין / תל אביב", isOwnership: false },
+  { sku: "8001409", desc: "פניה לקובץ רכב - ת.ז.", unit: "יח", price: 6.93, domainHint: "שאילתות און ליין / תל אביב", isOwnership: false },
+  { sku: "8001410", desc: "רכב - עיבוד מיוחד", unit: "יח", price: 4347.77, domainHint: "חיובים ועיבודים מיוחדים", isOwnership: false },
+  { sku: "8001410", desc: "רכב - עיבוד מיוחד", unit: "יח", price: 4347.78, domainHint: "חיובים ועיבודים מיוחדים", isOwnership: false },
+  { sku: "8001410", desc: "רכב - עיבוד מיוחד", unit: "יח", price: 4935.95, domainHint: "חיובים ועיבודים מיוחדים", isOwnership: false },
+  { sku: "8001410", desc: "רכב - עיבוד מיוחד", unit: "יח", price: 4935.96, domainHint: "חיובים ועיבודים מיוחדים", isOwnership: false },
+  { sku: "8001413", desc: "שאילתה נהיגה-ח.ביטוח", unit: "יח", price: 6.93, domainHint: "שאילתות און ליין (חברות ביטוח)", isOwnership: false },
+  { sku: "8001419", desc: "ת.חודשי לתחזוקת מבואה", unit: "יח", price: 331.40, domainHint: "שאילתות און ליין (תחזוקת מבואה)", isOwnership: false },
+  { sku: "8001791", desc: "עיקול רכב - הב\"ה", unit: "יח", price: 6.93, domainHint: "שאילתות און ליין (מרכז קנסות)", isOwnership: false },
+  { sku: "8001792", desc: "שאילתה (ON LINE)-רכב-הב\"ה", unit: "יח", price: 6.93, domainHint: "שאילתות און ליין (מרכז קנסות)", isOwnership: false },
+  { sku: "8001793", desc: "שאילתה (BATCH)-רכב-הב\"ה", unit: "יח", price: 6.93, domainHint: "שאילתות און ליין (מרכז קנסות)", isOwnership: false },
+  { sku: "8001794", desc: "שאילתה (BATCH)-ת.ז.-רכב-", unit: "יח", price: 6.93, domainHint: "שאילתות און ליין (מרכז קנסות)", isOwnership: false },
+  { sku: "8001795", desc: "שאילתה (ON LINE)-נהיגה-הב\"ה", unit: "יח", price: 6.93, domainHint: "שאילתות און ליין (מרכז קנסות)", isOwnership: false },
+  { sku: "8002290", desc: "מבחן עיוני", unit: "יח", price: 4.20, domainHint: "מבחנים עיוניים", isOwnership: false },
+  { sku: "8002870", desc: "חיוב חודשי", unit: "יח", price: 3000.00, domainHint: "שאילתות און ליין (הנתיב המהיר)", isOwnership: false },
+  { sku: "8002872", desc: "שאילתה נתיב מהיר (עד 1500)", unit: "יח", price: 1.30, domainHint: "שאילתות און ליין (הנתיב המהיר)", isOwnership: false },
+  { sku: "8002873", desc: "שאילתה נתיב מהיר (מ-1501 עד 3000)", unit: "יח", price: 2.00, domainHint: "שאילתות און ליין (הנתיב המהיר)", isOwnership: false },
+  { sku: "8002874", desc: "שאילתה נתיב מהיר (מ-3001 עד 5000)", unit: "יח", price: 2.50, domainHint: "שאילתות און ליין (הנתיב המהיר)", isOwnership: false },
+  { sku: "8002875", desc: "שאילתה נתיב מהיר (מעל 5000)", unit: "יח", price: 6.00, domainHint: "שאילתות און ליין (הנתיב המהיר)", isOwnership: false },
+  { sku: "8006661", desc: "רכב מנועי מכל סוג , למעט אופנוע מכל סוג", unit: "יח", price: 257.00, domainHint: "אגרות העברת בעלות מציי רכב", isOwnership: true },
+  { sku: "8006662", desc: "רכב מנועי מכל סוג הנרשם על רישיון סחר", unit: "יח", price: 43.00, domainHint: "אגרות העברת בעלות מציי רכב", isOwnership: true },
+  { sku: "8006663", desc: "רכב לא מנועי מכל סוג", unit: "יח", price: 87.00, domainHint: "אגרות העברת בעלות מציי רכב", isOwnership: true },
+  { sku: "8007371", desc: "שאילתה דרך נוף מ-30,001 עד 80,000", unit: "יח", price: 0.50, domainHint: "שאילתות דרך נוף", isOwnership: false }
+];
+
+let skuPricesState = {
+  fileNames: [],
+  rawRows: [],
+  itemsBySku: new Map(),
+  activePriceBySku: {},
+  modifiedSkus: new Set()
+};
+
+function inferSkuDomainHint(sku, desc) {
+  const s = String(sku || "").trim();
+  const d = String(desc || "").trim();
+  const def = DEFAULT_SKU_CATALOG_ROWS.find(x => x.sku === s);
+  if (def) return { domainHint: def.domainHint, isOwnership: def.isOwnership };
+  if (s.startsWith("800666") || d.includes("רישיון סחר") || d.includes("רכב מנועי")) {
+    return { domainHint: "אגרות העברת בעלות מציי רכב", isOwnership: true };
+  }
+  if (s === "8002290" || d.includes("מבחן עיוני")) return { domainHint: "מבחנים עיוניים", isOwnership: false };
+  if (s === "8001400" || s === "8001401" || d.includes("קורס")) return { domainHint: "חיוב קורסים", isOwnership: false };
+  if (s === "8001394" || d.includes("BATCH")) return { domainHint: "שאילתות אצוות / און ליין", isOwnership: false };
+  if (s === "8001397") return { domainHint: "תחנות צילום / נהיגה", isOwnership: false };
+  return { domainHint: "שירותי מידע / חיובים מיוחדים", isOwnership: false };
+}
+
+function rebuildSkuCatalogMaps(rows, preserveManualOverrides = false) {
+  const prevOverrides = {};
+  if (preserveManualOverrides) {
+    for (const k of skuPricesState.modifiedSkus) {
+      prevOverrides[k] = skuPricesState.activePriceBySku[k];
+    }
+  } else {
+    skuPricesState.modifiedSkus.clear();
+  }
+
+  skuPricesState.rawRows = rows.map(r => ({
+    sku: String(r.sku || "").trim(),
+    desc: String(r.desc || "").trim(),
+    unit: String(r.unit || "יח").trim(),
+    price: Number(Number(r.price || 0).toFixed(2)),
+    ...inferSkuDomainHint(r.sku, r.desc)
+  }));
+
+  skuPricesState.itemsBySku = new Map();
+  skuPricesState.activePriceBySku = {};
+
+  for (const r of skuPricesState.rawRows) {
+    if (!r.sku) continue;
+    if (!skuPricesState.itemsBySku.has(r.sku)) {
+      skuPricesState.itemsBySku.set(r.sku, {
+        sku: r.sku,
+        desc: r.desc,
+        unit: r.unit,
+        domainHint: r.domainHint,
+        isOwnership: r.isOwnership,
+        sourcePrices: [r.price]
+      });
+      skuPricesState.activePriceBySku[r.sku] = r.price;
+    } else {
+      const entry = skuPricesState.itemsBySku.get(r.sku);
+      if (!entry.sourcePrices.includes(r.price)) {
+        entry.sourcePrices.push(r.price);
+      }
+      // Keep the first row's price as default active price unless overridden
+    }
+  }
+
+  if (preserveManualOverrides) {
+    for (const [k, val] of Object.entries(prevOverrides)) {
+      if (val !== undefined) {
+        skuPricesState.activePriceBySku[k] = val;
+        skuPricesState.modifiedSkus.add(k);
+      }
+    }
+  }
+}
+
+rebuildSkuCatalogMaps(DEFAULT_SKU_CATALOG_ROWS, false);
+
+function getSkuUnitPrice(skuCode, fallbackPrice = 6.93) {
+  const s = String(skuCode || "").trim();
+  if (s && skuPricesState.activePriceBySku[s] !== undefined) {
+    return Number(skuPricesState.activePriceBySku[s]);
+  }
+  if (s === "8007370") return 0;
+  if (s && skuPricesState.activePriceBySku["8001394"] !== undefined && fallbackPrice === 6.93) {
+    return Number(skuPricesState.activePriceBySku["8001394"]);
+  }
+  return Number(fallbackPrice);
+}
+
+function getSkuDescription(skuCode) {
+  const s = String(skuCode || "").trim();
+  const item = skuPricesState.itemsBySku.get(s);
+  return item ? item.desc : "";
+}
+
+function mapOwnershipFeeToSku(feeVal) {
+  const n = Math.round(Number(feeVal) || 0);
+  if (n === 257 || n === Math.round(getSkuUnitPrice("8006661", 257))) return "8006661";
+  if (n === 43 || n === Math.round(getSkuUnitPrice("8006662", 43))) return "8006662";
+  if (n === 87 || n === Math.round(getSkuUnitPrice("8006663", 87))) return "8006663";
+  return "8006661";
+}
 
 let loadedFilesLog = [];
 
@@ -3989,6 +4184,11 @@ function syncAllDropzonesMinimizedState() {
     missingInvoicesState.invoices.length > 0,
     document.getElementById("missingInvoicesDropZoneSubtitle")?.textContent || ""
   );
+  syncDropzoneMinimizedState(
+    "skuPricesDropZone",
+    skuPricesState.fileNames.length > 0,
+    document.getElementById("skuPricesDropZoneSubtitle")?.textContent || ""
+  );
 }
 
 function hasAnyLoadedSystemData() {
@@ -4023,9 +4223,11 @@ function syncSidebarMenuUnlockState() {
   const hasInvoices = missingInvoicesState.invoices.length > 0;
   const hasAny = hasAnyLoadedSystemData();
 
-  // מקורות הנתונים & זיהוי חיובים חסרים are enabled so user can load files
+  // מקורות הנתונים, זיהוי חיובים חסרים, ומחירון מק"טים וחיובים מיוחדים פתוחים תמיד
   setNavBtnEnabled("navItemDataSources", true);
   setNavBtnEnabled("navItemMissingCharges", true);
+  setNavBtnEnabled("navItemSpecial", true);
+  setNavBtnEnabled("navItemSkuCatalogSettings", true);
   setNavBtnEnabled("navRepMissingCharges", hasAny || hasInvoices);
   const navBtnExportMissing = document.getElementById("navBtnExportMissing");
   if (navBtnExportMissing) navBtnExportMissing.disabled = !(hasAny && hasInvoices);
@@ -4059,9 +4261,6 @@ function syncSidebarMenuUnlockState() {
   setNavBtnEnabled("navRepBtl", hasBtl);
 
   setNavBtnEnabled("navItemOwnership", hasOwnership);
-
-  // חיובים מיוחדים remains disabled as requested
-  setNavBtnEnabled("navItemSpecial", false);
 }
 
 function syncAllScreensAndNavigation() {
@@ -4070,6 +4269,7 @@ function syncAllScreensAndNavigation() {
   if (typeof renderUnifiedScreens === "function") renderUnifiedScreens();
   if (typeof populateMissingFilters === "function") populateMissingFilters();
   if (typeof renderMissingChargesScreens === "function") renderMissingChargesScreens();
+  if (typeof renderSkuPricesScreen === "function") renderSkuPricesScreen();
   if (typeof renderDataSourcesScreen === "function") renderDataSourcesScreen();
   syncAllDropzonesMinimizedState();
   syncHeaderExportButtonState();
@@ -4078,10 +4278,12 @@ function syncAllScreensAndNavigation() {
 function syncHeaderExportButtonState() {
   const btn = document.getElementById("btnHeaderExport");
   if (!btn) return;
-  if (currentScreenId === "screenDataSources" || currentScreenId === "screenUnified" || currentScreenId === "screenUnifiedReport") {
+  if (currentScreenId === "screenSkuPrices") {
+    btn.disabled = false;
+  } else if (currentScreenId === "screenDataSources" || currentScreenId === "screenUnified" || currentScreenId === "screenUnifiedReport") {
     btn.disabled = !hasAnyLoadedSystemData();
   } else if (currentScreenId === "screenMissingCharges" || currentScreenId === "screenMissingChargesReport") {
-    btn.disabled = !(hasAnyLoadedSystemData() && missingInvoicesState.invoices.length > 0);
+    btn.disabled = !(hasAnyLoadedSystemData() || missingInvoicesState.invoices.length > 0);
   } else if (currentScreenId === "screenOnline" || currentScreenId === "screenOnlineReport") {
     btn.disabled = onlineState.rawRows.length === 0;
   } else if (currentScreenId === "screenPhoto" || currentScreenId === "screenPhotoReport") {
@@ -4118,6 +4320,7 @@ function navigateScreen(screenId, btnEl) {
 
   const domainMap = {
     screenDataSources: "תחום פעיל: מקורות הנתונים (טעינה מרכזית)",
+    screenSkuPrices: "תחום פעיל: מחירים וחיובים מיוחדים · ניהול ועדכון מחירי מק\"טים",
     screenUnified: "תחום פעיל: מסך החיובים המאוחד (הפרדה בין שירותי מידע להעברת בעלות)",
     screenUnifiedReport: "דוח פעיל: בקרת החיובים המאוחד",
     screenMissingCharges: "תחום פעיל: זיהוי חיובים חסרים (הצלבה מול חשבוניות)",
@@ -4221,8 +4424,6 @@ function closeAboutModal() {
 
 window.addEventListener("keydown", e => {
   if (e.key === "Escape") {
-    if (document.getElementById("invoicePreviewModal").classList.contains("active")) { closeInvoicePreviewModal(); return; }
-    if (document.getElementById("invoiceFilesModal").classList.contains("active")) { closeInvoiceFilesModal(); return; }
     if (document.getElementById("themeSettingsModal").classList.contains("active")) closeThemeModal();
     if (document.getElementById("aboutModal").classList.contains("active")) closeAboutModal();
     if (document.getElementById("drillModal").classList.contains("active")) closeDrillModal();
@@ -4282,26 +4483,7 @@ async function readZipEntries(arrayBuffer) {
   return { entries, getEntryText };
 }
 
-async function parseXlsxFirstSheetRows(file) {
-  const ab = await file.arrayBuffer();
-  const zip = await readZipEntries(ab);
-  const domParser = new DOMParser();
-
-  const sharedStrings = [];
-  const ssXmlText = await zip.getEntryText("xl/sharedStrings.xml");
-  if (ssXmlText) {
-    const ssDoc = domParser.parseFromString(ssXmlText, "application/xml");
-    let siNodes = ssDoc.getElementsByTagName("si");
-    if (!siNodes || siNodes.length === 0) siNodes = ssDoc.getElementsByTagNameNS("*", "si");
-    for (let i = 0; i < siNodes.length; i++) {
-      sharedStrings.push(siNodes[i].textContent || "");
-    }
-  }
-
-  const sheetName = Object.keys(zip.entries).find(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k));
-  if (!sheetName) throw new Error("לא נמצא גיליון עבודה בקובץ האקסל");
-
-  const shXmlText = await zip.getEntryText(sheetName);
+function parseXmlWorksheetRows(shXmlText, sharedStrings, domParser) {
   const shDoc = domParser.parseFromString(shXmlText, "application/xml");
   let rowNodes = shDoc.getElementsByTagName("row");
   if (!rowNodes || rowNodes.length === 0) rowNodes = shDoc.getElementsByTagNameNS("*", "row");
@@ -4336,6 +4518,55 @@ async function parseXlsxFirstSheetRows(file) {
     sheetRows.push(cols);
   }
   return sheetRows;
+}
+
+async function parseXlsxAllSheets(file) {
+  const ab = await file.arrayBuffer();
+  const zip = await readZipEntries(ab);
+  const domParser = new DOMParser();
+
+  const sharedStrings = [];
+  const ssXmlText = await zip.getEntryText("xl/sharedStrings.xml");
+  if (ssXmlText) {
+    const ssDoc = domParser.parseFromString(ssXmlText, "application/xml");
+    let siNodes = ssDoc.getElementsByTagName("si");
+    if (!siNodes || siNodes.length === 0) siNodes = ssDoc.getElementsByTagNameNS("*", "si");
+    for (let i = 0; i < siNodes.length; i++) {
+      sharedStrings.push(siNodes[i].textContent || "");
+    }
+  }
+
+  const sheetNamesByEntry = {};
+  const wbXmlText = await zip.getEntryText("xl/workbook.xml");
+  if (wbXmlText) {
+    const wbDoc = domParser.parseFromString(wbXmlText, "application/xml");
+    let sNodes = wbDoc.getElementsByTagName("sheet");
+    if (!sNodes || sNodes.length === 0) sNodes = wbDoc.getElementsByTagNameNS("*", "sheet");
+    for (let i = 0; i < sNodes.length; i++) {
+      const nm = sNodes[i].getAttribute("name") || `Sheet${i + 1}`;
+      sheetNamesByEntry[`xl/worksheets/sheet${i + 1}.xml`] = nm;
+    }
+  }
+
+  const sheetEntryKeys = Object.keys(zip.entries)
+    .filter(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  if (sheetEntryKeys.length === 0) throw new Error("לא נמצא גיליון עבודה בקובץ האקסל");
+
+  const result = [];
+  for (const key of sheetEntryKeys) {
+    const shXmlText = await zip.getEntryText(key);
+    const rows = parseXmlWorksheetRows(shXmlText, sharedStrings, domParser);
+    const name = sheetNamesByEntry[key.toLowerCase()] || key;
+    result.push({ name, entryKey: key, rows });
+  }
+  return result;
+}
+
+async function parseXlsxFirstSheetRows(file) {
+  const sheets = await parseXlsxAllSheets(file);
+  return sheets[0]?.rows || [];
 }
 
 /* =========================================================================
@@ -4610,12 +4841,9 @@ function downloadNativeXlsx(filename, sheets) {
    ========================================================================= */
 const BATCH_SKU_UNIT_PRICE = 6.93;
 
-function getQueryTariffByYear(yearOrMonthKey) {
-  const s = String(yearOrMonthKey || "").trim();
-  const m = s.match(/(20\d{2})/);
-  const y = m ? parseInt(m[1], 10) : 2026;
-  if (y <= 2025) return 6.10;
-  return 6.93;
+function getQueryTariffByYear(yearOrMonthKey, skuCode) {
+  if (skuCode) return getSkuUnitPrice(skuCode, 6.93);
+  return getSkuUnitPrice("8001394", 6.93);
 }
 
 const HEB_MONTHS_NAMES = {
@@ -4773,7 +5001,7 @@ function getAggregatedBatchClients() {
         suspectPairs.push(`יום ${d1.day} ויום ${d2.day} (כמות: ${fmtNum(d1.quantity)})`);
       }
     }
-    const unitTariff = getQueryTariffByYear(item.year);
+    const unitTariff = getSkuUnitPrice(item.sku || "8001394", 6.93);
     return {
       ...item,
       unitTariff,
@@ -4997,7 +5225,7 @@ function openBatchClientDrilldown(payerCode, year, month) {
 
   if (rows.length === 0) return;
   const first = rows[0];
-  const unitTariff = getQueryTariffByYear(year);
+  const unitTariff = getSkuUnitPrice(first.sku || "8001394", 6.93);
   const totalQty = rows.reduce((acc, r) => acc + r.quantity, 0);
   const totalAmt = Number((totalQty * unitTariff).toFixed(2));
 
@@ -5273,7 +5501,7 @@ function parseOnlineSheetRows(sheetRows, fileName) {
     const monthKey = `${year}-${month}`;
     const quantity = parseInt(qtyRaw || "0", 10) || 0;
     const sku = (cols[colMap.sku] || "").trim() || "8001398";
-    const unitTariff = getQueryTariffByYear(year);
+    const unitTariff = getSkuUnitPrice(sku, 6.93);
     const amountToPay = Number((quantity * unitTariff).toFixed(2));
     rowSeq++;
 
@@ -5499,8 +5727,12 @@ function renderOnlineScreens() {
         ? `<span class="badge badge-warning" title="קוד מרכבה חסר / מאופס">${escHtml(r.merkavaCode || "00000000")}</span>`
         : `<span class="num">${escHtml(r.merkavaCode)}</span>`;
 
-      const rowTariff = r.unitTariff || getQueryTariffByYear(r.year);
-      const periodBadge = `<span class="badge badge-muted">${escHtml(r.month)}/${escHtml(r.year)} (${fmtCurrency(rowTariff)})</span>`;
+      const rowTariff = getSkuUnitPrice(r.sku, r.unitTariff || 6.93);
+      r.unitTariff = rowTariff;
+      r.amountToPay = Number((r.quantity * rowTariff).toFixed(2));
+      const skuDesc = getSkuDescription(r.sku);
+      const periodBadge = `<span class="badge badge-muted">${escHtml(r.month)}/${escHtml(r.year)}</span>`;
+      const skuCellHtml = `<span style="font-weight:700;">${escHtml(r.sku)}</span> <span class="badge badge-info" title="${escHtml(skuDesc || 'מק״ט לחיוב')}">${fmtCurrency(rowTariff)}</span>`;
 
       const rowHtml = `
         <tr class="clickable-row" onclick="openOnlineClientDrilldown('${escHtml(r.payerCode)}', '${escHtml(r.year)}', '${escHtml(r.month)}', '${escHtml(r.rowId)}')" title="לחיצה (קליק אחד) לפתיחת פירוט שורות החיוב של הלקוח">
@@ -5511,7 +5743,7 @@ function renderOnlineScreens() {
           <td>
             <span class="client-name-dbl" onclick="event.stopPropagation(); openOnlineClientDrilldown('${escHtml(r.payerCode)}', '${escHtml(r.year)}', '${escHtml(r.month)}', '${escHtml(r.rowId)}')">${escHtml(r.clientName)}</span>
           </td>
-          <td class="num">${escHtml(r.sku)}</td>
+          <td class="num">${skuCellHtml}</td>
           <td class="num" style="font-weight:700;">${fmtNum(r.quantity)}</td>
           <td class="num" style="font-weight:700; color:var(--color-success);">${fmtCurrency(r.amountToPay)}</td>
         </tr>
@@ -5895,13 +6127,8 @@ function getVendorBadge(v) {
   return `<span class="badge badge-info">${escHtml(v)}</span>`;
 }
 
-function photoAmt(queries, monthKey) {
-  let tariff = PHOTO_QUERY_UNIT_PRICE;
-  if (monthKey && monthKey !== "ALL") {
-    tariff = getQueryTariffByYear(monthKey);
-  } else if (photoState.rows.length > 0) {
-    tariff = getQueryTariffByYear(photoState.rows[0].monthKey || photoState.rows[0].year);
-  }
+function photoAmt(queries) {
+  const tariff = getSkuUnitPrice("8001397", 6.93);
   return Number((Number(queries || 0) * tariff).toFixed(2));
 }
 
@@ -6569,7 +6796,6 @@ async function parseSingleAutodchPdf(file) {
     if (mMonth) {
       reportMonthKey = `${mMonth[2]}-${mMonth[1]}`;
     }
-    const unitTariff = getQueryTariffByYear(reportMonthKey);
 
     // Check National Insurance (111000000550 ביטוח לאומי - אכיפה)
     if (pageText.includes("111000000550")) {
@@ -6586,6 +6812,7 @@ async function parseSingleAutodchPdf(file) {
           const action = mRow[2].trim();
           const qty = parseInt(mRow[3], 10) || 0;
           const meta = getBtlRowMetadata(system, action);
+          const rowTariff = meta.billable ? getSkuUnitPrice(meta.sku, 6.93) : 0;
           btlRows.push({
             monthKey: reportMonthKey,
             page: pageNum,
@@ -6597,8 +6824,8 @@ async function parseSingleAutodchPdf(file) {
             skuDesc: meta.skuDesc,
             billable: meta.billable,
             quantity: qty,
-            unitTariff,
-            amountToPay: meta.billable ? Number((qty * unitTariff).toFixed(2)) : 0,
+            unitTariff: rowTariff,
+            amountToPay: meta.billable ? Number((qty * rowTariff).toFixed(2)) : 0,
             fileName: file.name
           });
         }
@@ -6623,6 +6850,7 @@ async function parseSingleAutodchPdf(file) {
           const qty = parseInt(mWithCode[4], 10) || 0;
           if (curName.includes("תל אביב")) {
             const meta = getTlvRowMetadata(curCode, action);
+            const rowTariff = meta.billable ? getSkuUnitPrice(meta.sku, 6.93) : 0;
             tlvRows.push({
               monthKey: reportMonthKey,
               page: pageNum,
@@ -6634,8 +6862,8 @@ async function parseSingleAutodchPdf(file) {
               skuDesc: meta.skuDesc,
               billable: meta.billable,
               quantity: qty,
-              unitTariff,
-              amountToPay: meta.billable ? Number((qty * unitTariff).toFixed(2)) : 0,
+              unitTariff: rowTariff,
+              amountToPay: meta.billable ? Number((qty * rowTariff).toFixed(2)) : 0,
               fileName: file.name
             });
           }
@@ -6645,6 +6873,7 @@ async function parseSingleAutodchPdf(file) {
             const action = mCont[1].trim();
             const qty = parseInt(mCont[2], 10) || 0;
             const meta = getTlvRowMetadata(curCode, action);
+            const rowTariff = meta.billable ? getSkuUnitPrice(meta.sku, 6.93) : 0;
             tlvRows.push({
               monthKey: reportMonthKey,
               page: pageNum,
@@ -6656,8 +6885,8 @@ async function parseSingleAutodchPdf(file) {
               skuDesc: meta.skuDesc,
               billable: meta.billable,
               quantity: qty,
-              unitTariff,
-              amountToPay: meta.billable ? Number((qty * unitTariff).toFixed(2)) : 0,
+              unitTariff: rowTariff,
+              amountToPay: meta.billable ? Number((qty * rowTariff).toFixed(2)) : 0,
               fileName: file.name
             });
           }
@@ -7368,7 +7597,7 @@ function getEffectiveTestRowTariff(r) {
   if (testsState.tariffMode === "MANUAL" && testsState.tariff > 0) {
     return testsState.tariff;
   }
-  return THEORY_TEST_UNIT_PRICE;
+  return getSkuUnitPrice(r?.sku || "8002290", 4.20);
 }
 
 function setTestsTariff(val) {
@@ -7892,29 +8121,11 @@ function openCoursesFileBrowser(replaceAll) {
 }
 
 function getCourseTariffByMonth(year, month) {
-  // מחירי שאילתות הקורסים לפי תקופה:
-  // החל מאוקטובר 2026 (01/10/2026): מחיר שאילתה רגילה 6.93 ₪
-  // מ- 1.7.2026 עד 30.9.2026: 18.20 ₪
-  // מ- 1.7.2025 עד 30.6.2026: 17.90 ₪
-  // מ- 1.7.2024 עד 30.6.2025: 17.30 ₪
-  // מ- 1.7.2023 עד 30.6.2024: 16.80 ₪
-  const y = parseInt(year, 10) || 2026;
-  const m = parseInt(month, 10) || 1;
-  const ym = y * 100 + m;
-  if (ym >= 202610) return 6.93;
-  if (ym >= 202607) return 18.20;
-  if (ym >= 202507) return 17.90;
-  if (ym >= 202407) return 17.30;
-  return 16.80;
+  return getSkuUnitPrice("8001401", 6.93);
 }
 
 function getCourseTariffBadgeHtml(unitTariff) {
-  if (unitTariff === 6.93) return `<span class="badge badge-success">6.93 ₪ (החל מ-10/2026 - שאילתה)</span>`;
-  if (unitTariff === 18.20) return `<span class="badge badge-info">18.20 ₪ (1.7.26–30.9.26)</span>`;
-  if (unitTariff === 17.90) return `<span class="badge badge-info">17.90 ₪ (מ-01/07/2025)</span>`;
-  if (unitTariff === 17.30) return `<span class="badge badge-warning">17.30 ₪ (מ-01/07/2024)</span>`;
-  if (unitTariff === 16.80) return `<span class="badge badge-muted">16.80 ₪ (מ-01/07/2023)</span>`;
-  return `<span class="badge badge-info">${fmtCurrency(unitTariff)}</span>`;
+  return `<span class="badge badge-success">${fmtCurrency(unitTariff)} (מק"ט 8001401/8001400)</span>`;
 }
 
 function normalizeCourseVendor(rawName) {
@@ -7978,7 +8189,11 @@ async function parseSingleCoursesPdf(file) {
           const refreshQty = parseInt(mRow[4], 10) || 0;
           const correctDrivingQty = basicQty + advancedQty;
           const totalQty = refreshQty + correctDrivingQty;
-          const unitTariff = getCourseTariffByMonth(reportYear, reportMonth);
+          const refreshTariff = getSkuUnitPrice("8001401", 6.93);
+          const correctTariff = getSkuUnitPrice("8001400", 6.93);
+          const unitTariff = refreshTariff;
+          const refreshPay = Number((refreshQty * refreshTariff).toFixed(2));
+          const correctDrivingPay = Number((correctDrivingQty * correctTariff).toFixed(2));
 
           vendorMap.set(vNorm.key, {
             monthKey,
@@ -7993,9 +8208,11 @@ async function parseSingleCoursesPdf(file) {
             refreshQty,
             totalQty,
             unitTariff,
-            refreshPay: Number((refreshQty * unitTariff).toFixed(2)),
-            correctDrivingPay: Number((correctDrivingQty * unitTariff).toFixed(2)),
-            totalPay: Number((totalQty * unitTariff).toFixed(2)),
+            refreshTariff,
+            correctTariff,
+            refreshPay,
+            correctDrivingPay,
+            totalPay: Number((refreshPay + correctDrivingPay).toFixed(2)),
             timeliness: null,
             fileName: file.name
           });
@@ -8046,7 +8263,11 @@ async function parseSingleCoursesPdf(file) {
           const refreshQty = mRef ? (parseInt(mRef[1], 10) || 0) : 0;
           const correctDrivingQty = mCor ? (parseInt(mCor[1], 10) || 0) : 0;
           const totalQty = refreshQty + correctDrivingQty;
-          const unitTariff = getCourseTariffByMonth(reportYear, reportMonth);
+          const refreshTariff = getSkuUnitPrice("8001401", 6.93);
+          const correctTariff = getSkuUnitPrice("8001400", 6.93);
+          const unitTariff = refreshTariff;
+          const refreshPay = Number((refreshQty * refreshTariff).toFixed(2));
+          const correctDrivingPay = Number((correctDrivingQty * correctTariff).toFixed(2));
 
           if (vendorMap.has(vNorm.key)) {
             const existing = vendorMap.get(vNorm.key);
@@ -8054,9 +8275,12 @@ async function parseSingleCoursesPdf(file) {
             existing.refreshQty = refreshQty;
             existing.correctDrivingQty = correctDrivingQty;
             existing.totalQty = totalQty;
-            existing.refreshPay = Number((refreshQty * unitTariff).toFixed(2));
-            existing.correctDrivingPay = Number((correctDrivingQty * unitTariff).toFixed(2));
-            existing.totalPay = Number((totalQty * unitTariff).toFixed(2));
+            existing.unitTariff = unitTariff;
+            existing.refreshTariff = refreshTariff;
+            existing.correctTariff = correctTariff;
+            existing.refreshPay = refreshPay;
+            existing.correctDrivingPay = correctDrivingPay;
+            existing.totalPay = Number((refreshPay + correctDrivingPay).toFixed(2));
           } else {
             vendorMap.set(vNorm.key, {
               monthKey,
@@ -8071,9 +8295,11 @@ async function parseSingleCoursesPdf(file) {
               refreshQty,
               totalQty,
               unitTariff,
-              refreshPay: Number((refreshQty * unitTariff).toFixed(2)),
-              correctDrivingPay: Number((correctDrivingQty * unitTariff).toFixed(2)),
-              totalPay: Number((totalQty * unitTariff).toFixed(2)),
+              refreshTariff,
+              correctTariff,
+              refreshPay,
+              correctDrivingPay,
+              totalPay: Number((refreshPay + correctDrivingPay).toFixed(2)),
               timeliness: null,
               fileName: file.name
             });
@@ -8729,10 +8955,13 @@ function parseOwnershipSheetRows(sheetRows, fileName) {
     if (!rawQty || !/^\d+(\.\d+)?$/.test(rawQty)) continue;
     if (!rawAmt || !/^\d+(\.\d+)?$/.test(rawAmt)) continue;
 
-    const feeRate = parseFloat(rawFee) || 0;
+    const origFeeRate = parseFloat(rawFee) || 0;
     const transfersCount = parseInt(rawQty, 10) || 0;
-    const amount = Number((parseFloat(rawAmt) || 0).toFixed(2));
-    if (feeRate <= 0 || transfersCount <= 0) continue;
+    if (origFeeRate <= 0 || transfersCount <= 0) continue;
+
+    const sku = mapOwnershipFeeToSku(origFeeRate);
+    const feeRate = getSkuUnitPrice(sku, origFeeRate);
+    const amount = Number((transfersCount * feeRate).toFixed(2));
 
     if (rawCompNum && /^\d{5,12}$/.test(rawCompNum)) {
       curCompanyNum = rawCompNum;
@@ -8754,6 +8983,8 @@ function parseOwnershipSheetRows(sheetRows, fileName) {
       payerCode: curPayerCode || "-",
       companyName: curCompanyName || "חברת צי רכב",
       merkavaCode: curMerkavaCode || "00000000",
+      sku,
+      origFeeRate,
       feeRate,
       transfersCount,
       amount,
@@ -9283,7 +9514,8 @@ async function handleCentralFilesUpload(fileList) {
     const lowerName = file.name.toLowerCase();
     try {
       if (lowerName.endsWith(".xlsx")) {
-        const sheetRows = await parseXlsxFirstSheetRows(file);
+        const allSheets = await parseXlsxAllSheets(file);
+        const sheetRows = allSheets[0]?.rows || [];
         if (!sheetRows || sheetRows.length === 0) {
           unrecognizedFiles.push(file.name);
           continue;
@@ -9297,6 +9529,32 @@ async function handleCentralFilesUpload(fileList) {
         const hdrF = String(firstCols.F || "").trim();
         const hdrG = String(firstCols.G || "").trim();
         const hdrL = String(firstCols.L || "").trim();
+
+        // -1. Check if SKU Prices & Special Charges file (מחירים וחיובים מיוחדים / חיובים ועיבודים מיוחדים - גיליון 'ריכוז מקטים ומחירים')
+        const skuCatalogSheet = allSheets.find(sh =>
+          sh.name.includes("ריכוז מקטים") ||
+          sh.name.includes("מחירים") ||
+          isSkuPricesSheet(sh.rows, file.name)
+        );
+        if (skuCatalogSheet) {
+          const parsedSkus = parseSkuPricesSheetRows(skuCatalogSheet.rows, file.name);
+          if (parsedSkus.length > 0) {
+            applyLoadedSkuPrices(parsedSkus, file.name);
+            const uniqueSkuCount = skuPricesState.itemsBySku.size;
+            recordLoadedFileLog({
+              fileName: file.name,
+              fileType: "Excel (.xlsx)",
+              domain: "מחירים וחיובים מיוחדים (מחירון מק\"טים)",
+              periods: `גיליון: ${skuCatalogSheet.name}`,
+              summary: `${fmtNum(parsedSkus.length)} שורות מחירון (${fmtNum(uniqueSkuCount)} מק"טים ייחודיים) - כל החישובים במערכת עודכנו לפי הקובץ`,
+              screenId: "screenSkuPrices",
+              navId: "navItemSpecial"
+            });
+            recognizedCount++;
+            unlockedDomains.add("מחירים וחיובים מיוחדים (מחירון מק\"טים)");
+            continue;
+          }
+        }
 
         // 0. Check if Ownership Transfer Fees file (אגרות העברת בעלות מציי רכב)
         if (isOwnershipTransferSheet(sheetRows, file.name)) {
@@ -9622,24 +9880,28 @@ function buildTopicsSummaryList(monthFilter) {
   });
   const batchCustSet = new Set(batchRows.map(r => r.payerCode));
   const batchQty = batchRows.reduce((a, b) => a + b.quantity, 0);
-  const batchPay = Number(batchRows.reduce((a, b) => a + b.quantity * getQueryTariffByYear(b.year), 0).toFixed(2));
-  const batchTariffs = Array.from(new Set(batchRows.map(r => `${getQueryTariffByYear(r.year).toFixed(2)} ₪`))).join(" / ") || "6.10 / 6.93 ₪";
+  const batchPay = Number(batchRows.reduce((a, b) => a + b.quantity * getSkuUnitPrice(b.sku || "8001394", 6.93), 0).toFixed(2));
+  const batchTariffs = Array.from(new Set(batchRows.map(r => `${getSkuUnitPrice(r.sku || "8001394", 6.93).toFixed(2)} ₪`))).join(" / ") || `${getSkuUnitPrice("8001394", 6.93).toFixed(2)} ₪`;
   const batchPeriods = Array.from(new Set(batchRows.map(r => `${String(r.month).padStart(2, "0")}/${r.year}`))).join(", ");
 
   // 2. Online Queries
   const onlineRows = onlineState.rawRows.filter(r => !mf || r.monthKey === mf);
   const onlineCustSet = new Set(onlineRows.map(r => r.payerCode));
   const onlineQty = onlineRows.reduce((a, b) => a + b.quantity, 0);
-  const onlinePay = Number(onlineRows.reduce((a, b) => a + b.amountToPay, 0).toFixed(2));
-  const onlineTariffs = Array.from(new Set(onlineRows.map(r => `${(r.unitTariff || getQueryTariffByYear(r.year)).toFixed(2)} ₪`))).join(" / ") || "6.10 / 6.93 ₪";
+  const onlinePay = Number(onlineRows.reduce((a, b) => a + b.quantity * getSkuUnitPrice(b.sku, b.unitTariff || 6.93), 0).toFixed(2));
+  const onlineSkusCount = new Set(onlineRows.map(r => r.sku)).size;
+  const onlineTariffs = onlineSkusCount > 1
+    ? `לפי ${onlineSkusCount} מק"טים במחירון`
+    : (Array.from(new Set(onlineRows.map(r => `${getSkuUnitPrice(r.sku, 6.93).toFixed(2)} ₪`))).join(" / ") || `${getSkuUnitPrice("8001398", 6.93).toFixed(2)} ₪`);
   const onlinePeriods = Array.from(new Set(onlineRows.map(r => `${r.month}/${r.year}`))).join(", ");
 
   // 3. Photo Stations
   const photoRows = photoState.rows.filter(r => !mf || r.monthKey === mf);
   const photoCustSet = new Set(photoRows.map(r => r.vendor));
   const photoQty = photoRows.reduce((a, b) => a + b.calls, 0);
-  const photoPay = Number(photoRows.reduce((a, b) => a + b.calls * getQueryTariffByYear(b.monthKey), 0).toFixed(2));
-  const photoTariffs = Array.from(new Set(photoRows.map(r => `${getQueryTariffByYear(r.monthKey).toFixed(2)} ₪`))).join(" / ") || "6.10 / 6.93 ₪";
+  const photoUnitPrice = getSkuUnitPrice("8001397", 6.93);
+  const photoPay = Number((photoQty * photoUnitPrice).toFixed(2));
+  const photoTariffs = `${photoUnitPrice.toFixed(2)} ₪ (מק"ט 8001397)`;
   const photoPeriods = Array.from(new Set(photoRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
   // 4. Theory Tests
@@ -9647,7 +9909,7 @@ function buildTopicsSummaryList(monthFilter) {
   const testsCustSet = new Set(testsRows.map(r => r.vendorName));
   const testsQty = testsRows.reduce((a, b) => a + b.totalExaminees, 0);
   const testsPay = Number(testsRows.reduce((a, b) => a + b.totalExaminees * getEffectiveTestRowTariff(b), 0).toFixed(2));
-  const testsTariffs = Array.from(new Set(testsRows.map(r => `${getEffectiveTestRowTariff(r).toFixed(2)} ₪`))).join(" / ") || "4.20 ₪";
+  const testsTariffs = `${getSkuUnitPrice("8002290", 4.20).toFixed(2)} ₪ (מק"ט 8002290)`;
   const testsPeriods = Array.from(new Set(testsRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
   // 5. Courses
@@ -9655,21 +9917,21 @@ function buildTopicsSummaryList(monthFilter) {
   const coursesCustSet = new Set(coursesRows.map(r => r.vendorKey));
   const coursesQty = coursesRows.reduce((a, b) => a + b.totalQty, 0);
   const coursesPay = Number(coursesRows.reduce((a, b) => a + b.totalPay, 0).toFixed(2));
-  const coursesTariffs = Array.from(new Set(coursesRows.map(r => `${r.unitTariff.toFixed(2)} ₪`))).join(" / ") || "6.93 / 18.20 / 17.90 / 17.30 / 16.80 ₪";
+  const coursesTariffs = `${getSkuUnitPrice("8001401", 6.93).toFixed(2)} ₪ (מק"טים 8001400/1)`;
   const coursesPeriods = Array.from(new Set(coursesRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
   // 6. Tel Aviv (#AUTODCH)
   const tlvRows = autodchState.tlvRows.filter(r => r.billable && (!mf || r.monthKey === mf));
   const tlvQty = tlvRows.reduce((a, b) => a + b.quantity, 0);
   const tlvPay = Number(tlvRows.reduce((a, b) => a + b.amountToPay, 0).toFixed(2));
-  const tlvTariffs = Array.from(new Set(tlvRows.map(r => `${(r.unitTariff || getQueryTariffByYear(r.monthKey)).toFixed(2)} ₪`))).join(" / ") || "6.10 / 6.93 ₪";
+  const tlvTariffs = `${getSkuUnitPrice("8001398", 6.93).toFixed(2)} ₪ (לפי מק"ט)`;
   const tlvPeriods = Array.from(new Set(tlvRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
   // 7. National Insurance (#AUTODCH)
   const btlRows = autodchState.btlRows.filter(r => r.billable && (!mf || r.monthKey === mf));
   const btlQty = btlRows.reduce((a, b) => a + b.quantity, 0);
   const btlPay = Number(btlRows.reduce((a, b) => a + b.amountToPay, 0).toFixed(2));
-  const btlTariffs = Array.from(new Set(btlRows.map(r => `${(r.unitTariff || getQueryTariffByYear(r.monthKey)).toFixed(2)} ₪`))).join(" / ") || "6.10 / 6.93 ₪";
+  const btlTariffs = `${getSkuUnitPrice("8001384", 6.93).toFixed(2)} ₪ (מק"ט 8001384)`;
   const btlPeriods = Array.from(new Set(btlRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
   // 8. Ownership Transfer Fees
@@ -9677,7 +9939,7 @@ function buildTopicsSummaryList(monthFilter) {
   const ownCustSet = new Set(ownRows.map(r => r.companyNum || r.payerCode || r.companyName));
   const ownQty = ownRows.reduce((a, b) => a + b.transfersCount, 0);
   const ownPay = Number(ownRows.reduce((a, b) => a + b.amount, 0).toFixed(2));
-  const ownTariffs = Array.from(new Set(ownRows.map(r => `${r.feeRate} ₪`))).join(" / ") || "257 / 87 / 43 ₪";
+  const ownTariffs = `${getSkuUnitPrice("8006661", 257)} / ${getSkuUnitPrice("8006663", 87)} / ${getSkuUnitPrice("8006662", 43)} ₪`;
   const ownPeriods = Array.from(new Set(ownRows.map(r => formatMonthLabelHeb(r.monthKey)))).join(", ");
 
   return [
@@ -9685,7 +9947,7 @@ function buildTopicsSummaryList(monthFilter) {
       name: "שאילתות אצוות",
       category: "שירותי מידע",
       format: "Excel (.xlsx)",
-      rule: "מק\"ט 8001394 | קיבוץ יומי ללקוח (2025: 6.10 ₪ | 2026: 6.93 ₪)",
+      rule: `מק"ט 8001394 | מחושב לפי מחירון מק"טים (${getSkuUnitPrice("8001394", 6.93).toFixed(2)} ₪ ליחידה)`,
       loaded: batchState.rawRows.length > 0,
       hasDataInFilter: batchRows.length > 0,
       filesInfo: batchState.rawRows.length > 0 ? `${batchState.fileNames.length} קבצים (${batchPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
@@ -9701,7 +9963,7 @@ function buildTopicsSummaryList(monthFilter) {
       name: "שאילתות און ליין",
       category: "שירותי מידע",
       format: "Excel (.xlsx)",
-      rule: "ללא קוד תשובה וללא קיבוץ שורות (2025: 6.10 ₪ | 2026: 6.93 ₪)",
+      rule: `ללא קוד תשובה וללא קיבוץ | כל שורה מחושבת לפי מחיר המק"ט שלה במחירון (8001398, 8001419, 8002870–5 וכו')`,
       loaded: onlineState.rawRows.length > 0,
       hasDataInFilter: onlineRows.length > 0,
       filesInfo: onlineState.rawRows.length > 0 ? `${onlineState.fileNames.length} קבצים (${onlinePeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
@@ -9717,7 +9979,7 @@ function buildTopicsSummaryList(monthFilter) {
       name: "תחנות צילום",
       category: "שירותי מידע",
       format: "Excel (.xlsx)",
-      rule: "דוחות MF_Report - הלפרין / מרמנת (2025: 6.10 ₪ | 2026: 6.93 ₪)",
+      rule: `דוחות MF_Report - הלפרין / מרמנת | מק"ט 8001397 (${getSkuUnitPrice("8001397", 6.93).toFixed(2)} ₪)`,
       loaded: photoState.rows.length > 0,
       hasDataInFilter: photoRows.length > 0,
       filesInfo: photoState.rows.length > 0 ? `${photoState.files.length} קבצים (${photoPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
@@ -9733,7 +9995,7 @@ function buildTopicsSummaryList(monthFilter) {
       name: "מבחנים עיוניים",
       category: "שירותי מידע",
       format: "PDF (.pdf)",
-      rule: "דוח מבחנים עיוניים לזכיין - מק\"ט 8002290 (תעריף קבוע: 4.20 ₪ בכל התקופה)",
+      rule: `דוח מבחנים עיוניים לזכיין - מק"ט 8002290 (${getSkuUnitPrice("8002290", 4.20).toFixed(2)} ₪ לפי מחירון מק"טים)`,
       loaded: testsState.rows.length > 0,
       hasDataInFilter: testsRows.length > 0,
       filesInfo: testsState.rows.length > 0 ? `${testsState.fileNames.length} דוחות (${testsPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
@@ -9749,7 +10011,7 @@ function buildTopicsSummaryList(monthFilter) {
       name: "חיוב קורסים",
       category: "שירותי מידע",
       format: "PDF (.pdf)",
-      rule: "דוח NK2015F2/FP - רענון ונהיגה נכונה (מ-10/26: 6.93 | 1.7.26–30.9.26: 18.20 | מ-1.7.25: 17.90 | מ-1.7.24: 17.30 | מ-1.7.23: 16.80 ₪)",
+      rule: `דוח NK2015F2/FP - רענון (8001401: ${getSkuUnitPrice("8001401", 6.93).toFixed(2)} ₪) ונהיגה נכונה (8001400: ${getSkuUnitPrice("8001400", 6.93).toFixed(2)} ₪)`,
       loaded: coursesState.rows.length > 0,
       hasDataInFilter: coursesRows.length > 0,
       filesInfo: coursesState.rows.length > 0 ? `${coursesState.fileNames.length} דוחות (${coursesPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
@@ -9765,7 +10027,7 @@ function buildTopicsSummaryList(monthFilter) {
       name: "חיובים לתל אביב",
       category: "שירותי מידע",
       format: "PDF (#AUTODCH)",
-      rule: "דוח פניות למשרד התחבורה - עיריית ת\"א (2025: 6.10 ₪ | 2026: 6.93 ₪)",
+      rule: `דוח פניות למשרד התחבורה - עיריית ת"א | מק"טים 8001384, 8001398, 8001408, 8001409 (${getSkuUnitPrice("8001398", 6.93).toFixed(2)} ₪)`,
       loaded: autodchState.tlvRows.length > 0,
       hasDataInFilter: tlvRows.length > 0,
       filesInfo: autodchState.tlvRows.length > 0 ? `${autodchState.fileNames.length} דוחות (${tlvPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
@@ -9781,7 +10043,7 @@ function buildTopicsSummaryList(monthFilter) {
       name: "חיובים לביטוח הלאומי",
       category: "שירותי מידע",
       format: "PDF (#AUTODCH)",
-      rule: "דוח פניות למשרד התחבורה - קוד 111000000550 מק\"ט 8001384 (2025: 6.10 ₪ | 2026: 6.93 ₪)",
+      rule: `דוח פניות למשרד התחבורה - קוד 111000000550 | מק"ט 8001384 (${getSkuUnitPrice("8001384", 6.93).toFixed(2)} ₪)`,
       loaded: autodchState.btlRows.length > 0,
       hasDataInFilter: btlRows.length > 0,
       filesInfo: autodchState.btlRows.length > 0 ? `${autodchState.fileNames.length} דוחות (${btlPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
@@ -9797,7 +10059,7 @@ function buildTopicsSummaryList(monthFilter) {
       name: "אגרות העברת בעלות מציי רכב",
       category: "אגרות העברת בעלות",
       format: "Excel (.xlsx)",
-      rule: "אגרות העברת בעלות מציי רכב - תקנה 00-24-03-01 (257 / 87 / 43 ₪ - ללא שורות סה\"כ)",
+      rule: `תקנה 00-24-03-01 | מק"טים 8006661 (${getSkuUnitPrice("8006661", 257)} ₪), 8006662 (${getSkuUnitPrice("8006662", 43)} ₪), 8006663 (${getSkuUnitPrice("8006663", 87)} ₪)`,
       loaded: ownershipState.rows.length > 0,
       hasDataInFilter: ownRows.length > 0,
       filesInfo: ownershipState.rows.length > 0 ? `${ownershipState.fileNames.length} קבצים (${ownPeriods || "ללא נתונים בחודש המסונן"})` : "טרם נטען קובץ",
@@ -9837,7 +10099,8 @@ function renderDataSourcesScreen() {
     coursesState.fileNames.length +
     autodchState.fileNames.length +
     ownershipState.fileNames.length +
-    missingInvoicesState.fileNames.length;
+    missingInvoicesState.fileNames.length +
+    skuPricesState.fileNames.length;
 
   const infoTotalPay = Number(infoDomainsOnly.reduce((a, b) => a + b.pay, 0).toFixed(2));
   const infoTotalQty = infoDomainsOnly.reduce((a, b) => a + b.qty, 0);
@@ -9856,22 +10119,37 @@ function renderDataSourcesScreen() {
       <div class="kpi-card">
         <div class="kpi-label"><span>תחומי חיוב ולקוחות במערכת</span><span class="badge ${activeDomainsCount > 0 ? 'badge-success' : 'badge-muted'}">${activeDomainsCount} מתוך 8 תחומים</span></div>
         <div class="kpi-val">${fmtNum(unifiedCustomersCount)} לקוחות</div>
-        <div class="kpi-meta"><span>סה"כ קבצים שנטענו בסשן: ${fmtNum(totalSystemFiles)} קבצים</span></div>
+        <div class="kpi-meta"><span>סה"כ קבצים שנטענו בסשן: ${fmtNum(totalSystemFiles)} קבצים | מחירון: ${fmtNum(skuPricesState.itemsBySku.size)} מק"טים</span></div>
       </div>
       <div class="kpi-card kpi-success">
         <div class="kpi-label"><span>סך הכל חיובי שירותי מידע (₪)</span><span class="badge badge-info">תקנת שירותי מידע (40-50-01-36)</span></div>
         <div class="kpi-val">${fmtCurrency(infoTotalPay)}</div>
-        <div class="kpi-meta"><span>סה"כ יחידות מידע: ${fmtNum(infoTotalQty)} (שאילתות, צילום, מבחנים, קורסים, ת"א וביטוח לאומי)</span></div>
+        <div class="kpi-meta"><span>סה"כ יחידות מידע: ${fmtNum(infoTotalQty)} (מחושב לפי מחירון המק"טים)</span></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label"><span>סך הכל אגרות העברת בעלות (₪)</span><span class="badge badge-warning">תקנת העברת בעלות (00-24-03-01)</span></div>
         <div class="kpi-val">${fmtCurrency(ownershipPay)}</div>
-        <div class="kpi-meta"><span>סה"כ העברות בעלות מציי רכב: ${fmtNum(ownershipQty)} (${ownershipState.fileNames.length} קבצים)</span></div>
+        <div class="kpi-meta"><span>סה"כ העברות בעלות מציי רכב: ${fmtNum(ownershipQty)} (מק"טים 8006661–3)</span></div>
       </div>
     `;
   }
 
   const domainsStatus = [
+    {
+      name: "מחירים וחיובים מיוחדים (מחירון מק\"טים)",
+      category: "מחירון מק\"טים",
+      format: "Excel (.xlsx)",
+      rule: "גיליון 'ריכוז מקטים ומחירים' (מס' מק\"ט A, תיאור B, יח' מידה C, מחיר D) - פתוח לעדכון לחישובי המערכת",
+      loaded: true,
+      filesInfo: skuPricesState.fileNames.length > 0
+        ? `נטען קובץ: ${skuPricesState.fileNames.join(", ")} (${fmtNum(skuPricesState.itemsBySku.size)} מק"טים)`
+        : `מחירון 11/2026 פעיל (${fmtNum(skuPricesState.itemsBySku.size)} מק"טים | ניתן לטעון קובץ או לעדכן ידנית)`,
+      qty: skuPricesState.itemsBySku.size,
+      pay: null,
+      screenId: "screenSkuPrices",
+      navId: "navItemSpecial",
+      isSkuCatalog: true
+    },
     ...billingDomains,
     {
       name: "זיהוי חיובים חסרים (קובץ הכנסות מרכבה)",
@@ -9892,22 +10170,31 @@ function renderDataSourcesScreen() {
 
   let domRowsHtml = "";
   for (const d of domainsStatus) {
-    const statusBadge = d.loaded
+    const statusBadge = d.isSkuCatalog
+      ? `<span class="badge badge-success">${skuPricesState.fileNames.length > 0 ? "נטען קובץ מחירון ✓" : "פעיל ופתוח לעדכון ✓"}</span>`
+      : d.loaded
       ? `<span class="badge badge-success">פתוח ופעיל בתפריט ✓</span>`
       : `<span class="badge badge-muted">ממתין לקובץ</span>`;
-    const catBadge = d.isOwnership
+    const catBadge = d.isSkuCatalog
+      ? `<span class="badge badge-success">מחירון מק"טים</span>`
+      : d.isOwnership
       ? `<span class="badge badge-warning">אגרות העברת בעלות</span>`
       : d.isInfoService
       ? `<span class="badge badge-info">שירותי מידע</span>`
       : `<span class="badge badge-muted">בקרת חשבוניות</span>`;
 
-    const rowClickAttr = d.loaded || d.isReconciliationOnly
-      ? `class="topic-row" onclick="navigateScreen('${d.screenId}', document.getElementById('${d.navId}'))" title="לחץ על השורה למעבר ישיר למסך הפירוט בתפריט"`
+    const rowClickAttr = d.loaded || d.isReconciliationOnly || d.isSkuCatalog
+      ? `class="topic-row" onclick="navigateScreen('${d.screenId}', document.getElementById('${d.navId}'))" title="לחץ על השורה למעבר ישיר למסך הפירוט / העדכון בתפריט"`
       : `class="topic-row" onclick="openCentralFileBrowser()" title="לחץ לטעינת קובץ עבור נושא זה"`;
 
-    const actionBtn = d.loaded || d.isReconciliationOnly
+    const actionBtn = d.isSkuCatalog
+      ? `<button class="btn btn-primary" style="min-height:36px; padding:0 14px; font-size:13px;" onclick="event.stopPropagation(); navigateScreen('${d.screenId}', document.getElementById('${d.navId}'))">עדכון מחירי מק"טים ←</button>`
+      : d.loaded || d.isReconciliationOnly
       ? `<button class="btn btn-primary" style="min-height:36px; padding:0 14px; font-size:13px;" onclick="event.stopPropagation(); navigateScreen('${d.screenId}', document.getElementById('${d.navId}'))">פתח מסך פירוט ←</button>`
       : `<button class="btn" style="min-height:36px; padding:0 14px; font-size:13px;" onclick="event.stopPropagation(); openCentralFileBrowser()">טען קובץ</button>`;
+
+    const qtyDisplay = d.isSkuCatalog ? `${fmtNum(d.qty)} מק"טים` : (d.loaded ? fmtNum(d.qty) : "-");
+    const payDisplay = d.isSkuCatalog ? `<span class="badge badge-info">לפי מק"ט</span>` : (d.loaded ? fmtCurrency(d.pay) : "-");
 
     domRowsHtml += `
       <tr ${rowClickAttr}>
@@ -9917,8 +10204,8 @@ function renderDataSourcesScreen() {
         <td style="font-size:13px; color:var(--text-secondary);">${escHtml(d.rule)}</td>
         <td>${statusBadge}</td>
         <td style="font-weight:${d.loaded ? '700' : '400'};">${escHtml(d.filesInfo)}</td>
-        <td class="num" style="font-weight:700;">${d.loaded ? fmtNum(d.qty) : "-"}</td>
-        <td class="num" style="font-weight:700; font-size:15px; color:${d.loaded ? (d.isOwnership ? 'var(--theme-primary)' : 'var(--color-success)') : 'var(--text-secondary)'};">${d.loaded ? fmtCurrency(d.pay) : "-"}</td>
+        <td class="num" style="font-weight:700;">${qtyDisplay}</td>
+        <td class="num" style="font-weight:700; font-size:15px; color:${d.loaded ? (d.isOwnership ? 'var(--theme-primary)' : 'var(--color-success)') : 'var(--text-secondary)'};">${payDisplay}</td>
         <td>${actionBtn}</td>
       </tr>
     `;
@@ -10004,9 +10291,6 @@ function clearAllSystemData() {
   missingInvoicesState.fileNames = [];
   missingInvoicesState.invoices = [];
   missingInvoicesState.filters = { activityMonth: "ALL", invoiceMonth: "AUTO_NEXT", domain: "ALL", viewMode: "MISSING_ONLY", search: "" };
-  invoiceFileMap = new Map();
-  invoiceMappingLoaded = false;
-  setInvoiceMappingStatus("קובץ המיפוי טרם נטען.");
 
   loadedFilesLog = [];
 
@@ -10186,7 +10470,7 @@ function collectAllUnifiedBillingComponents() {
   }
   for (const item of batchMap.values()) {
     const id = resolveUnifiedCustomerIdentity(item.payerCode, item.clientName, item.merkavaCode, lookup);
-    const tariff = getQueryTariffByYear(item.year);
+    const tariff = getSkuUnitPrice(item.sku || "8001394", 6.93);
     components.push({
       ...id,
       rawCode: item.payerCode,
@@ -10206,7 +10490,9 @@ function collectAllUnifiedBillingComponents() {
   // 2. Online Queries (every row as-is without grouping) -> שירותי מידע
   for (const r of onlineState.rawRows) {
     const id = resolveUnifiedCustomerIdentity(r.payerCode, r.clientName, r.merkavaCode, lookup);
-    const tariff = r.unitTariff || getQueryTariffByYear(r.year);
+    const tariff = getSkuUnitPrice(r.sku, r.unitTariff || 6.93);
+    const amt = Number((r.quantity * tariff).toFixed(2));
+    const skuDesc = getSkuDescription(r.sku);
     components.push({
       ...id,
       rawCode: r.payerCode,
@@ -10214,11 +10500,11 @@ function collectAllUnifiedBillingComponents() {
       category: "INFO",
       categoryLabel: "שירותי מידע",
       domain: "שאילתות און ליין",
-      componentDesc: `שאילתות און ליין - ${r.clientName} (שורה #${r.rowSeq})`,
+      componentDesc: `שאילתות און ליין - ${skuDesc ? skuDesc + " " : ""}(שורה #${r.rowSeq})`,
       sku: r.sku,
       quantity: r.quantity,
       unitTariff: tariff,
-      amountToPay: r.amountToPay,
+      amountToPay: amt,
       fileName: r.fileName
     });
   }
@@ -10243,7 +10529,7 @@ function collectAllUnifiedBillingComponents() {
   }
   for (const item of photoMap.values()) {
     const id = resolveUnifiedCustomerIdentity("זכיין צילום", item.vendor, "-", lookup);
-    const tariff = getQueryTariffByYear(item.monthKey);
+    const tariff = getSkuUnitPrice("8001397", 6.93);
     components.push({
       ...id,
       rawCode: item.vendor,
@@ -10252,7 +10538,7 @@ function collectAllUnifiedBillingComponents() {
       categoryLabel: "שירותי מידע",
       domain: "תחנות צילום",
       componentDesc: `תחנות צילום - ${item.service} (${item.branchesCount.size} סניפים)`,
-      sku: "תחנות צילום",
+      sku: "8001397",
       quantity: item.calls,
       unitTariff: tariff,
       amountToPay: Number((item.calls * tariff).toFixed(2)),
@@ -10284,6 +10570,8 @@ function collectAllUnifiedBillingComponents() {
   // 5. Courses (Refresh + Correct Driving components) -> שירותי מידע
   for (const r of coursesState.rows) {
     const id = resolveUnifiedCustomerIdentity(r.vendorKey, r.vendorDisplay, "-", lookup);
+    const refTariff = getSkuUnitPrice("8001401", r.unitTariff || 6.93);
+    const corTariff = getSkuUnitPrice("8001400", r.unitTariff || 6.93);
     if (r.refreshQty > 0) {
       components.push({
         ...id,
@@ -10295,8 +10583,8 @@ function collectAllUnifiedBillingComponents() {
         componentDesc: "קורסי חובה בנהיגה - קורסי רענון",
         sku: "8001401",
         quantity: r.refreshQty,
-        unitTariff: r.unitTariff,
-        amountToPay: r.refreshPay,
+        unitTariff: refTariff,
+        amountToPay: Number((r.refreshQty * refTariff).toFixed(2)),
         fileName: r.fileName
       });
     }
@@ -10311,8 +10599,8 @@ function collectAllUnifiedBillingComponents() {
         componentDesc: `קורסי נהיגה נכונה (בסיסיים: ${fmtNum(r.basicQty)} | מתקדמים: ${fmtNum(r.advancedQty)})`,
         sku: "8001400",
         quantity: r.correctDrivingQty,
-        unitTariff: r.unitTariff,
-        amountToPay: r.correctDrivingPay,
+        unitTariff: corTariff,
+        amountToPay: Number((r.correctDrivingQty * corTariff).toFixed(2)),
         fileName: r.fileName
       });
     }
@@ -10322,7 +10610,7 @@ function collectAllUnifiedBillingComponents() {
   for (const r of autodchState.tlvRows) {
     if (!r.billable) continue;
     const id = resolveUnifiedCustomerIdentity(r.code, r.clientName, "200279", lookup);
-    const tariff = r.unitTariff || getQueryTariffByYear(r.monthKey);
+    const tariff = getSkuUnitPrice(r.sku, r.unitTariff || 6.93);
     components.push({
       ...id,
       rawCode: r.code,
@@ -10334,7 +10622,7 @@ function collectAllUnifiedBillingComponents() {
       sku: r.sku,
       quantity: r.quantity,
       unitTariff: tariff,
-      amountToPay: r.amountToPay,
+      amountToPay: Number((r.quantity * tariff).toFixed(2)),
       fileName: r.fileName
     });
   }
@@ -10343,7 +10631,7 @@ function collectAllUnifiedBillingComponents() {
   for (const r of autodchState.btlRows) {
     if (!r.billable) continue;
     const id = resolveUnifiedCustomerIdentity(r.code, r.clientName, "30025352", lookup);
-    const tariff = r.unitTariff || getQueryTariffByYear(r.monthKey);
+    const tariff = getSkuUnitPrice(r.sku, r.unitTariff || 6.93);
     components.push({
       ...id,
       rawCode: r.code,
@@ -10355,7 +10643,7 @@ function collectAllUnifiedBillingComponents() {
       sku: r.sku,
       quantity: r.quantity,
       unitTariff: tariff,
-      amountToPay: r.amountToPay,
+      amountToPay: Number((r.quantity * tariff).toFixed(2)),
       fileName: r.fileName
     });
   }
@@ -10363,6 +10651,8 @@ function collectAllUnifiedBillingComponents() {
   // 8. Ownership Transfer Fees (אגרות העברת בעלות מציי רכב) -> תקנה נפרדת (OWNERSHIP)
   for (const r of ownershipState.rows) {
     const id = resolveUnifiedCustomerIdentity(r.payerCode !== "-" ? r.payerCode : r.companyNum, r.companyName, r.merkavaCode, lookup);
+    const skuCode = r.sku || mapOwnershipFeeToSku(r.origFeeRate || r.feeRate);
+    const tariff = getSkuUnitPrice(skuCode, r.feeRate);
     components.push({
       ...id,
       rawCode: r.payerCode !== "-" ? r.payerCode : r.companyNum,
@@ -10370,11 +10660,11 @@ function collectAllUnifiedBillingComponents() {
       category: "OWNERSHIP",
       categoryLabel: "אגרות העברת בעלות",
       domain: "אגרות העברת בעלות",
-      componentDesc: `העברת בעלות מציי רכב - אגרה ${fmtNum(r.feeRate)} ₪ (ח.פ. ${r.companyNum})`,
-      sku: `אגרה ${r.feeRate}`,
+      componentDesc: `העברת בעלות מציי רכב - מק"ט ${skuCode} (${fmtNum(tariff)} ₪ | ח.פ. ${r.companyNum})`,
+      sku: skuCode,
       quantity: r.transfersCount,
-      unitTariff: r.feeRate,
-      amountToPay: r.amount,
+      unitTariff: tariff,
+      amountToPay: Number((r.transfersCount * tariff).toFixed(2)),
       fileName: r.fileName
     });
   }
@@ -11162,7 +11452,7 @@ function parseInvoicesSheetRows(sheetRows, fileName) {
     else if (t === "שנה/חודש") colMap.yearMonth = colLet;
     else if (t.includes("שנת כספים")) colMap.fiscalYear = colLet;
     else if (t.includes("שורה נגדית")) colMap.budgetItem = colLet;
-    else if (t === "מספר חשבון מכירה" || t === "מסמך לחיוב" || t === "מסמך חיוב") colMap.billingDoc = colLet;
+    else if (t === "מסמך חיוב") colMap.billingDoc = colLet;
   }
 
   const parsed = [];
@@ -12325,274 +12615,6 @@ function renderMissingChargesScreens() {
   if (t2) t2.innerHTML = tbHtml;
 }
 
-/* Invoice file access shares the browser's saved S: handle with Collecting Dashboard. */
-const INVOICE_DB_NAME = "collecting-dashboard-file-access";
-const INVOICE_DB_STORE = "handles";
-const INVOICE_ROOT_KEY = "invoice-files-root-folder";
-const INVOICE_DATA_KEY = "collecting-data-folder";
-const INVOICE_MAPPING_UPDATER_PATH = "S:\\Collecting_Data_Files\\Invoice_Mapping_App\\Invoice_Mapping_App.exe";
-let invoiceFileMap = new Map();
-let invoiceMappingLoaded = false;
-let invoiceRootHandle = null;
-let invoicePreviewObjectUrl = "";
-
-function normalizeInvoiceBillingKey(value) {
-  const text = typeof value === "number" && Number.isFinite(value) ? String(Math.trunc(value)) : String(value ?? "");
-  const key = text.replace(/\u00a0/g, " ").trim().replace(/\.0+$/, "").replace(/\s+/g, "");
-  return /^(?:-+|—|0+)$/.test(key) ? "" : key;
-}
-
-function setInvoiceMappingStatus(message) {
-  const element = document.getElementById("invoiceMappingStatus");
-  if (element) element.textContent = message;
-}
-
-function setInvoiceRootStatus(message) {
-  const element = document.getElementById("invoiceRootStatus");
-  if (element) element.textContent = message;
-}
-
-function invoiceDb() {
-  return new Promise((resolve, reject) => {
-    if (!window.indexedDB) return reject(new Error("IndexedDB אינו זמין"));
-    const request = indexedDB.open(INVOICE_DB_NAME, 1);
-    request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains(INVOICE_DB_STORE)) request.result.createObjectStore(INVOICE_DB_STORE);
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function savedInvoiceHandle(key, handleToSave) {
-  const db = await invoiceDb();
-  try {
-    return await new Promise((resolve, reject) => {
-      const transaction = db.transaction(INVOICE_DB_STORE, handleToSave ? "readwrite" : "readonly");
-      const request = handleToSave
-        ? transaction.objectStore(INVOICE_DB_STORE).put(handleToSave, key)
-        : transaction.objectStore(INVOICE_DB_STORE).get(key);
-      request.onsuccess = () => resolve(request.result || null);
-      request.onerror = () => reject(request.error);
-    });
-  } finally { db.close(); }
-}
-
-async function authorizeInvoiceRootFolder() {
-  if (!window.showDirectoryPicker) {
-    setInvoiceRootStatus("בחירת תיקייה זמינה בדפדפן Chrome או Edge בלבד.");
-    return null;
-  }
-  try {
-    const handle = await window.showDirectoryPicker({ id: "invoice-files-root", mode: "read" });
-    invoiceRootHandle = handle;
-    try { await savedInvoiceHandle(INVOICE_ROOT_KEY, handle); } catch (error) { console.info("שמירת הרשאת החשבוניות נכשלה", error); }
-    setInvoiceRootStatus("הגישה אושרה. יש לוודא שנבחר כל כונן S:\\ כתיקיית השורש.");
-    return handle;
-  } catch (error) {
-    if (error.name !== "AbortError") setInvoiceRootStatus("לא ניתן לאשר גישה לכונן S:\\.");
-    return null;
-  }
-}
-
-async function getAuthorizedInvoiceRoot() {
-  const handle = invoiceRootHandle || await savedInvoiceHandle(INVOICE_ROOT_KEY);
-  if (handle) invoiceRootHandle = handle;
-  if (handle?.queryPermission) {
-    let permission = await handle.queryPermission({ mode: "read" });
-    if (permission !== "granted" && handle.requestPermission) permission = await handle.requestPermission({ mode: "read" });
-    if (permission === "granted") return handle;
-  }
-  return authorizeInvoiceRootFolder();
-}
-
-async function refreshInvoiceRootStatus() {
-  try {
-    const handle = invoiceRootHandle || await savedInvoiceHandle(INVOICE_ROOT_KEY);
-    if (!handle) return;
-    invoiceRootHandle = handle;
-    const permission = await handle.queryPermission({ mode: "read" });
-    setInvoiceRootStatus(permission === "granted" ? "הגישה לתיקיית החשבוניות מאושרת." : "נמצאה הרשאה שמורה. ייתכן שיידרש אישור מחדש בעת פתיחת חשבונית.");
-  } catch (error) { setInvoiceRootStatus("יש לאשר גישה לכל כונן S:\\."); }
-}
-
-function extractMappedInvoicePath(cell) {
-  if (cell?.l?.Target) return String(cell.l.Target).trim();
-  const formula = String(cell?.f || cell?.v || "").trim().replace(/^=/, "");
-  const match = formula.match(/^HYPERLINK\(\s*"((?:[^"]|"")*)"/i);
-  if (match) return match[1].replace(/""/g, '"').trim();
-  const value = String(cell?.v || "").trim();
-  return /^(?:[a-z]:\\|\\\\|file:)/i.test(value) ? value : "";
-}
-
-function parseInvoiceMappingWorkbook(buffer) {
-  if (!window.XLSX) throw new Error("רכיב קריאת Excel אינו זמין. יש לבדוק חיבור לאינטרנט ולרענן את הדף.");
-  const workbook = XLSX.read(buffer, { type: "array", cellFormula: true });
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  if (!sheet?.["!ref"]) throw new Error("קובץ המיפוי ריק.");
-  const range = XLSX.utils.decode_range(sheet["!ref"]);
-  let headerRow = -1, billingColumn = -1, linkColumn = -1;
-  for (let row = range.s.r; row <= Math.min(range.e.r, range.s.r + 15); row++) {
-    billingColumn = -1; linkColumn = -1;
-    for (let col = range.s.c; col <= range.e.c; col++) {
-      const value = String(sheet[XLSX.utils.encode_cell({ r:row, c:col })]?.v ?? "").replace(/\u00a0/g, " ").trim();
-      if (value === "מספר חשבון מכירה") billingColumn = col;
-      if (value === "קישור לפתיחת הקובץ") linkColumn = col;
-    }
-    if (billingColumn >= 0 && linkColumn >= 0) { headerRow = row; break; }
-  }
-  if (headerRow < 0) throw new Error("נדרשות העמודות „מספר חשבון מכירה” ו„קישור לפתיחת הקובץ”.");
-  const mapping = new Map();
-  for (let row = headerRow + 1; row <= range.e.r; row++) {
-    const billing = normalizeInvoiceBillingKey(sheet[XLSX.utils.encode_cell({ r:row, c:billingColumn })]?.v);
-    const rawPath = extractMappedInvoicePath(sheet[XLSX.utils.encode_cell({ r:row, c:linkColumn })]);
-    if (!billing || !rawPath) continue;
-    const path = rawPath.replace(/^file:\/{2,3}/i, "").replace(/\//g, "\\");
-    if (!/^S:\\/i.test(path)) continue;
-    const entries = mapping.get(billing) || [];
-    if (!entries.some(entry => entry.path.toLocaleLowerCase("he") === path.toLocaleLowerCase("he")))
-      entries.push({ path, name: path.split("\\").filter(Boolean).pop() || `חשבונית ${billing}` });
-    mapping.set(billing, entries);
-  }
-  if (!mapping.size) throw new Error("לא נמצאו במיפוי קישורים תקינים לקובצי חשבוניות בכונן S:\\.");
-  return mapping;
-}
-
-async function loadInvoiceMappingFile(file) {
-  if (!file) return;
-  try {
-    const map = parseInvoiceMappingWorkbook(await file.arrayBuffer());
-    invoiceFileMap = map;
-    invoiceMappingLoaded = true;
-    setInvoiceMappingStatus(`נטען ${file.name}: ${fmtNum(map.size)} מספרי חשבון מכירה.`);
-    refreshInvoiceRootStatus();
-    updateStatusBanner(`מיפוי החשבוניות נטען: ${fmtNum(map.size)} מספרי חשבון מכירה.`, "success");
-    logAudit("UPLOAD_INVOICE_MAPPING", file.name, `${map.size} מספרי חשבון מכירה`);
-  } catch (error) {
-    invoiceFileMap = new Map();
-    invoiceMappingLoaded = false;
-    setInvoiceMappingStatus(`טעינת המיפוי נכשלה: ${error.message}`);
-    updateStatusBanner(`טעינת מיפוי החשבוניות נכשלה: ${error.message}`, "danger");
-  }
-}
-
-function isInvoiceMappingFile(name) {
-  return /מיפוי[ _-]*חשבוניות[ _-]*ברשת/i.test(name) && /\.xlsx?$/i.test(name);
-}
-
-async function loadInvoiceMappingFromDataFolder(handle) {
-  const candidates = [];
-  for await (const entry of handle.values()) {
-    if (entry.kind === "file" && isInvoiceMappingFile(entry.name)) candidates.push(await entry.getFile());
-  }
-  candidates.sort((a, b) => b.lastModified - a.lastModified || b.name.localeCompare(a.name, "he"));
-  if (!candidates.length) throw new Error("לא נמצא קובץ „מיפוי חשבוניות ברשת” בתיקייה שנבחרה.");
-  await loadInvoiceMappingFile(candidates[0]);
-}
-
-async function chooseInvoiceDataFolder() {
-  if (!window.showDirectoryPicker) return setInvoiceMappingStatus("בחירת תיקייה זמינה בדפדפן Chrome או Edge בלבד.");
-  try {
-    const handle = await window.showDirectoryPicker({ id: "collecting-data-files", mode: "read" });
-    try { await savedInvoiceHandle(INVOICE_DATA_KEY, handle); } catch (error) { console.info("שמירת תיקיית הנתונים נכשלה", error); }
-    await loadInvoiceMappingFromDataFolder(handle);
-  } catch (error) {
-    if (error.name !== "AbortError") setInvoiceMappingStatus(`טעינת המיפוי מתיקיית הנתונים נכשלה: ${error.message}`);
-  }
-}
-
-async function restoreInvoiceMappingFromDataFolder() {
-  try {
-    const handle = await savedInvoiceHandle(INVOICE_DATA_KEY);
-    if (handle && await handle.queryPermission({ mode: "read" }) === "granted") await loadInvoiceMappingFromDataFolder(handle);
-  } catch (error) { console.info("שחזור מיפוי החשבוניות נכשל", error); }
-}
-
-async function showInvoiceMappingUpdater() {
-  try { await navigator.clipboard.writeText(INVOICE_MAPPING_UPDATER_PATH); } catch (error) {}
-  alert("נתיב תוכנית עדכון המיפוי:\n" + INVOICE_MAPPING_UPDATER_PATH + "\n\nהפעילו אותה מחלון ההפעלה של Windows (Win + R). בסיום טענו שוב את קובץ המיפוי.");
-}
-
-function invoiceBillingConflict(key) {
-  const owners = new Set(missingInvoicesState.invoices.filter(inv => normalizeInvoiceBillingKey(inv.billingDoc) === key)
-    .map(inv => inv.normMerkava || inv.normName).filter(Boolean));
-  return owners.size > 1;
-}
-
-function invoiceFileIndicator(inv) {
-  if (!invoiceMappingLoaded) return "";
-  const key = normalizeInvoiceBillingKey(inv.billingDoc);
-  const entries = key && !invoiceBillingConflict(key) ? invoiceFileMap.get(key) || [] : [];
-  if (!entries.length) return '<span class="invoice-file-indicator no-print" style="color:#94a3b8;background:#f8fafc;border-color:#dbe3ea;cursor:default" title="לא נמצא קובץ חשבונית למספר חשבון המכירה או שהמזהה משויך ליותר מלקוח אחד">✕</span>';
-  const encoded = encodeURIComponent(key).replace(/'/g, "%27");
-  const count = entries.length > 1 ? `<span class="invoice-file-indicator__count">${entries.length}</span>` : "";
-  return `<button type="button" class="invoice-file-indicator no-print" title="צפייה בחשבונית לפי מספר חשבון מכירה ${escHtml(key)}" aria-label="צפייה בחשבונית לפי מספר חשבון מכירה ${escHtml(key)}" onclick="event.stopPropagation();openInvoiceFiles('${encoded}')"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>${count}</button>`;
-}
-
-function invoicePathParts(path, root) {
-  const parts = String(path).replace(/^file:\/{2,3}/i, "").replace(/\//g, "\\").split("\\").filter(Boolean);
-  const index = parts.findIndex(part => part.toLocaleLowerCase("he") === String(root?.name || "").toLocaleLowerCase("he"));
-  return index >= 0 ? parts.slice(index + 1) : /^[a-z]:$/i.test(parts[0] || "") ? parts.slice(1) : parts;
-}
-
-async function resolveMappedInvoiceFile(entry, root) {
-  const parts = invoicePathParts(entry.path, root);
-  if (!parts.length || parts.some(part => part === "." || part === "..")) throw new Error("נתיב החשבונית אינו תקין.");
-  let directory = root;
-  for (const folder of parts.slice(0, -1)) directory = await directory.getDirectoryHandle(folder);
-  return (await directory.getFileHandle(parts.at(-1))).getFile();
-}
-
-function closeInvoiceFilesModal() { document.getElementById("invoiceFilesModal").classList.remove("active"); }
-function closeInvoicePreviewModal() {
-  document.getElementById("invoicePreviewModal").classList.remove("active");
-  document.getElementById("invoicePreviewFrame").removeAttribute("src");
-  if (invoicePreviewObjectUrl) URL.revokeObjectURL(invoicePreviewObjectUrl);
-  invoicePreviewObjectUrl = "";
-}
-
-function showInvoicePreview(file) {
-  if (invoicePreviewObjectUrl) URL.revokeObjectURL(invoicePreviewObjectUrl);
-  invoicePreviewObjectUrl = URL.createObjectURL(file);
-  document.getElementById("invoicePreviewTitle").textContent = file.name || "קובץ החשבונית";
-  document.getElementById("invoicePreviewFrame").src = invoicePreviewObjectUrl;
-  document.getElementById("invoicePreviewOpen").href = invoicePreviewObjectUrl;
-  document.getElementById("invoicePreviewDownload").href = invoicePreviewObjectUrl;
-  document.getElementById("invoicePreviewDownload").download = file.name || "invoice.pdf";
-  document.getElementById("invoicePreviewModal").classList.add("active");
-}
-
-function openInvoiceFiles(encodedKey) {
-  const key = decodeURIComponent(encodedKey);
-  const entries = invoiceBillingConflict(key) ? [] : invoiceFileMap.get(key) || [];
-  if (!entries.length) return;
-  if (entries.length === 1) return openMappedInvoiceFile(encodedKey, 0);
-  document.getElementById("invoiceFilesDescription").textContent = `למספר חשבון מכירה ${key} נמצאו ${entries.length} קבצים. בחרו קובץ לפתיחה.`;
-  document.getElementById("invoiceFilesList").innerHTML = entries.map((entry, index) =>
-    `<button type="button" onclick="openMappedInvoiceFile('${encodedKey}',${index})"><span>${escHtml(entry.name)}</span><span>↗</span></button>`).join("");
-  document.getElementById("invoiceFilesModal").classList.add("active");
-}
-
-async function openMappedInvoiceFile(encodedKey, index) {
-  const key = decodeURIComponent(encodedKey);
-  const entry = invoiceBillingConflict(key) ? null : invoiceFileMap.get(key)?.[index];
-  if (!entry) return;
-  let root = null;
-  try {
-    root = await getAuthorizedInvoiceRoot();
-    if (!root) return;
-    const file = await resolveMappedInvoiceFile(entry, root);
-    closeInvoiceFilesModal();
-    showInvoicePreview(file);
-  } catch (error) {
-    const message = error?.name === "NotFoundError" || error?.name === "TypeMismatchError"
-      ? `הקובץ לא נמצא מתוך תיקיית השורש שנבחרה. יש לבחור את כל כונן S:\\ ולבדוק שהרשת זמינה.\n\nהנתיב במיפוי:\n${entry.path}`
-      : "לא ניתן לפתוח את החשבונית. יש לוודא שהרשת זמינה ולאשר מחדש גישה לכל כונן S:\\ במסך מקורות הנתונים.";
-    alert(message);
-    console.info("פתיחת קובץ החשבונית נכשלה", error);
-  }
-}
-
 function openMissingChargeDrilldown(itemId) {
   const allReconciled = runMissingChargesReconciliation();
   const item = allReconciled.find(x => x.itemId === itemId);
@@ -12606,7 +12628,7 @@ function openMissingChargeDrilldown(itemId) {
   if (item.clientInvoicesInMonth.length === 0) {
     monthInvsRowsHtml = `
       <tr>
-        <td colspan="7" style="text-align:center; padding:16px; color:var(--color-danger); font-weight:700;">
+        <td colspan="6" style="text-align:center; padding:16px; color:var(--color-danger); font-weight:700;">
           לא נמצאה אף חשבונית ללקוח זה בחודש הרישום ${escHtml(item.targetInvMonthKey)}
         </td>
       </tr>
@@ -12620,7 +12642,6 @@ function openMissingChargeDrilldown(itemId) {
         <tr ${rowStyle}>
           <td class="num">${idx + 1}</td>
           <td class="num" style="font-weight:700;">${escHtml(inv.docNumber)}</td>
-          <td class="num"><bdi dir="ltr">${escHtml(inv.billingDoc || "-")}</bdi> ${invoiceFileIndicator(inv)}</td>
           <td class="num">${escHtml(inv.regDateDisplay)} (${escHtml(inv.yearMonthRaw)})</td>
           <td class="num">${escHtml(inv.merkavaCode)} - ${escHtml(inv.accountName)}</td>
           <td class="num" style="font-weight:700; color:var(--color-success);">${fmtCurrency(inv.amount)}</td>
@@ -12634,7 +12655,7 @@ function openMissingChargeDrilldown(itemId) {
   if (item.clientInvoicesAllYear.length === 0) {
     yearInvsRowsHtml = `
       <tr>
-        <td colspan="7" style="text-align:center; padding:16px; color:var(--text-secondary);">
+        <td colspan="6" style="text-align:center; padding:16px; color:var(--text-secondary);">
           לא נמצאו חשבוניות ללקוח זה בכל קובץ ההכנסות השנתי
         </td>
       </tr>
@@ -12645,7 +12666,6 @@ function openMissingChargeDrilldown(itemId) {
         <tr>
           <td class="num">${idx + 1}</td>
           <td class="num" style="font-weight:700;">${escHtml(inv.docNumber)}</td>
-          <td class="num"><bdi dir="ltr">${escHtml(inv.billingDoc || "-")}</bdi> ${invoiceFileIndicator(inv)}</td>
           <td class="num">${escHtml(inv.regDateDisplay)} (${escHtml(inv.yearMonthRaw)})</td>
           <td class="num">${escHtml(inv.merkavaCode)}</td>
           <td class="num" style="font-weight:700;">${fmtCurrency(inv.amount)}</td>
@@ -12675,7 +12695,6 @@ function openMissingChargeDrilldown(itemId) {
           <tr>
             <th>#</th>
             <th>מספר מסמך (עמודה G)</th>
-            <th>מספר חשבון מכירה וצפייה בחשבונית</th>
             <th>תאריך רישום (עמודה F)</th>
             <th>לקוח ושם חשבון (עמודות D, E)</th>
             <th>סכום חשבונית (עמודה L)</th>
@@ -12693,7 +12712,6 @@ function openMissingChargeDrilldown(itemId) {
           <tr>
             <th>#</th>
             <th>מספר מסמך (עמודה G)</th>
-            <th>מספר חשבון מכירה וצפייה בחשבונית</th>
             <th>תאריך רישום (עמודה F)</th>
             <th>קוד לקוח במרכבה (D)</th>
             <th>סכום במטבע מסמך (L)</th>
@@ -12906,10 +12924,514 @@ function exportMissingChargesToExcel() {
 }
 
 /* =========================================================================
+   SCREEN 17: מחירים וחיובים מיוחדים - ניהול ועדכון מחירי מק"טים (SKU PRICE CATALOG)
+   ========================================================================= */
+function openSkuPricesFileBrowser() {
+  document.getElementById("skuPricesFilesInput").click();
+}
+
+function isSkuPricesSheet(sheetRows, fileName) {
+  if (!sheetRows || sheetRows.length === 0) return false;
+  const fn = String(fileName || "");
+  if (fn.includes("מחירים") || fn.includes("חיובים מיוחדים") || fn.includes("עיבודים מיוחדים")) {
+    for (let i = 0; i < Math.min(sheetRows.length, 6); i++) {
+      const r = sheetRows[i]?.cols || sheetRows[i] || {};
+      const line = Object.values(r).join(" ");
+      if (line.includes("מק\"ט") || line.includes("מקט") || line.includes("מחיר")) return true;
+    }
+  }
+  for (let i = 0; i < Math.min(sheetRows.length, 6); i++) {
+    const r = sheetRows[i]?.cols || sheetRows[i] || {};
+    const a = String(r.A || "").trim();
+    const b = String(r.B || "").trim();
+    const c = String(r.C || "").trim();
+    const d = String(r.D || "").trim();
+    if (
+      (a.includes("מק\"ט") || a.includes("מקט")) &&
+      (b.includes("תיאור") || c.includes("יחידת מידה") || d.includes("מחיר"))
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function parseSkuPricesSheetRows(sheetRows, fileName) {
+  if (!sheetRows || sheetRows.length === 0) return [];
+  let colMap = { sku: "A", desc: "B", unit: "C", price: "D" };
+  let startIdx = 0;
+
+  for (let i = 0; i < Math.min(sheetRows.length, 8); i++) {
+    const r = sheetRows[i]?.cols || sheetRows[i] || {};
+    const entries = Object.entries(r);
+    const isHdr = entries.some(([, v]) => {
+      const s = String(v || "").trim();
+      return s.includes("מס' מק\"ט") || s.includes("תיאור מק\"ט") || s.includes("מחיר ליחידה");
+    });
+    if (isHdr) {
+      startIdx = i + 1;
+      for (const [colLet, text] of entries) {
+        const t = String(text || "").trim();
+        if (t.includes("מס'") || (t.includes("מק\"ט") && !t.includes("תיאור")) || (t.includes("מקט") && !t.includes("תיאור"))) colMap.sku = colLet;
+        else if (t.includes("תיאור")) colMap.desc = colLet;
+        else if (t.includes("יחידת") || t.includes("מידה")) colMap.unit = colLet;
+        else if (t.includes("מחיר") || t.includes("תעריף")) colMap.price = colLet;
+      }
+      break;
+    }
+  }
+
+  const parsed = [];
+  for (let i = startIdx; i < sheetRows.length; i++) {
+    const r = sheetRows[i]?.cols || sheetRows[i] || {};
+    const rawSku = String(r[colMap.sku] || "").trim();
+    const rawDesc = String(r[colMap.desc] || "").trim();
+    const rawUnit = String(r[colMap.unit] || "יח").trim();
+    const rawPrice = String(r[colMap.price] || "").replace(/,/g, "").replace(/₪/g, "").trim();
+
+    if (!rawSku && !rawDesc && !rawPrice) continue;
+    if (rawSku.includes("מק\"ט") || rawSku.includes("מקט") || rawPrice.includes("מחיר")) continue;
+    if (!/^\d{4,10}$/.test(rawSku)) continue;
+
+    const price = parseFloat(rawPrice);
+    if (isNaN(price) || price < 0) continue;
+
+    parsed.push({
+      sku: rawSku,
+      desc: rawDesc || `מק"ט ${rawSku}`,
+      unit: rawUnit || "יח",
+      price: Number(price.toFixed(2)),
+      fileName
+    });
+  }
+  return parsed;
+}
+
+function recalculateAllLoadedDomainsBySkuPrices() {
+  // 1. Online Queries: each row uses its own SKU price
+  for (const r of onlineState.rawRows) {
+    r.unitTariff = getSkuUnitPrice(r.sku, 6.93);
+    r.amountToPay = Number((r.quantity * r.unitTariff).toFixed(2));
+  }
+
+  // 2. Theory Tests: sync default tariff from SKU 8002290 unless manually overridden in tests screen
+  if (testsState.tariffMode !== "MANUAL") {
+    testsState.tariff = getSkuUnitPrice("8002290", 4.20);
+    const inp = document.getElementById("numTestsTariff");
+    if (inp) inp.value = testsState.tariff.toFixed(2);
+  }
+
+  // 3. Courses: refresh (8001401) and correct driving (8001400)
+  const refTariff = getSkuUnitPrice("8001401", 6.93);
+  const corTariff = getSkuUnitPrice("8001400", 6.93);
+  for (const r of coursesState.rows) {
+    r.unitTariff = refTariff;
+    r.refreshTariff = refTariff;
+    r.correctTariff = corTariff;
+    r.refreshPay = Number((r.refreshQty * refTariff).toFixed(2));
+    r.correctDrivingPay = Number((r.correctDrivingQty * corTariff).toFixed(2));
+    r.totalPay = Number((r.refreshPay + r.correctDrivingPay).toFixed(2));
+  }
+
+  // 4. Tel Aviv & National Insurance (#AUTODCH): each billable row uses its SKU price
+  for (const r of autodchState.tlvRows) {
+    r.unitTariff = r.billable ? getSkuUnitPrice(r.sku, 6.93) : 0;
+    r.amountToPay = r.billable ? Number((r.quantity * r.unitTariff).toFixed(2)) : 0;
+  }
+  for (const r of autodchState.btlRows) {
+    r.unitTariff = r.billable ? getSkuUnitPrice(r.sku, 6.93) : 0;
+    r.amountToPay = r.billable ? Number((r.quantity * r.unitTariff).toFixed(2)) : 0;
+  }
+
+  // 5. Ownership Transfer Fees: map 8006661 (257), 8006662 (43), 8006663 (87)
+  for (const r of ownershipState.rows) {
+    const skuCode = r.sku || mapOwnershipFeeToSku(r.origFeeRate || r.feeRate);
+    r.sku = skuCode;
+    r.feeRate = getSkuUnitPrice(skuCode, r.origFeeRate || r.feeRate);
+    r.amount = Number((r.transfersCount * r.feeRate).toFixed(2));
+  }
+
+  // Re-render all screens so new prices are reflected everywhere immediately
+  if (batchState.rawRows.length > 0) { populateBatchPeriods(false); renderBatchScreens(); }
+  if (onlineState.rawRows.length > 0) { populateOnlinePeriods(false); renderOnlineScreens(); }
+  if (photoState.rows.length > 0) renderPhotoScreens();
+  if (testsState.rows.length > 0) renderTestsScreens();
+  if (coursesState.rows.length > 0) renderCoursesScreens();
+  if (autodchState.tlvRows.length > 0 || autodchState.btlRows.length > 0) renderAutodchScreens();
+  if (ownershipState.rows.length > 0) { populateOwnershipFilters(false); renderOwnershipScreens(); }
+
+  syncAllScreensAndNavigation();
+}
+
+function applyLoadedSkuPrices(parsedRows, fileName) {
+  if (!parsedRows || parsedRows.length === 0) return;
+  if (fileName && !skuPricesState.fileNames.includes(fileName)) {
+    skuPricesState.fileNames = [fileName];
+  }
+  rebuildSkuCatalogMaps(parsedRows, false);
+  recalculateAllLoadedDomainsBySkuPrices();
+}
+
+async function handleSkuPricesUpload(fileList) {
+  const files = Array.from(fileList || []).filter(f => f.name.toLowerCase().endsWith(".xlsx"));
+  if (files.length === 0) {
+    updateStatusBanner("נא לבחור קובץ אקסל (.xlsx) של מחירים וחיובים מיוחדים.", "warning");
+    return;
+  }
+
+  let loadedCount = 0;
+  for (const file of files) {
+    try {
+      const allSheets = await parseXlsxAllSheets(file);
+      const targetSheet = allSheets.find(sh =>
+        sh.name.includes("ריכוז מקטים") ||
+        sh.name.includes("מחירים") ||
+        isSkuPricesSheet(sh.rows, file.name)
+      ) || allSheets[0];
+
+      if (targetSheet) {
+        const parsedSkus = parseSkuPricesSheetRows(targetSheet.rows, file.name);
+        if (parsedSkus.length > 0) {
+          applyLoadedSkuPrices(parsedSkus, file.name);
+          loadedCount += parsedSkus.length;
+
+          recordLoadedFileLog({
+            fileName: file.name,
+            fileType: "Excel (.xlsx)",
+            domain: "מחירים וחיובים מיוחדים (מחירון מק\"טים)",
+            periods: `גיליון: ${targetSheet.name}`,
+            summary: `${fmtNum(parsedSkus.length)} שורות מחירון (${fmtNum(skuPricesState.itemsBySku.size)} מק"טים ייחודיים) - כל החישובים במערכת עודכנו`,
+            screenId: "screenSkuPrices",
+            navId: "navItemSpecial"
+          });
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      updateStatusBanner(`שגיאה בקריאת קובץ מחירי המק"טים ${file.name}: ${err.message}`, "danger");
+      return;
+    }
+  }
+
+  if (loadedCount === 0) {
+    updateStatusBanner("לא נמצא גיליון מחירי מק\"טים תקין בקובץ שנבחר. ודא שהקובץ מכיל עמודות מס' מק\"ט, תיאור מק\"ט ומחיר ליחידה.", "warning");
+    return;
+  }
+
+  syncAllScreensAndNavigation();
+  updateStatusBanner(
+    `נקלט בהצלחה קובץ המחירון (${fmtNum(loadedCount)} שורות | ${fmtNum(skuPricesState.itemsBySku.size)} מק"טים). כל החישובים במערכת עודכנו לפי מחירי המק"טים בקובץ!`,
+    "success"
+  );
+  logAudit("UPLOAD_SKU_PRICES", files.map(f => f.name).join(", "), `עודכנו מחירי ${skuPricesState.itemsBySku.size} מק"טים`);
+}
+
+function onSkuPriceEdit(skuCode, newVal, fromQuickPill = false) {
+  const s = String(skuCode || "").trim();
+  const num = parseFloat(newVal);
+  if (!s || isNaN(num) || num < 0) return;
+  const rounded = Number(num.toFixed(2));
+  skuPricesState.activePriceBySku[s] = rounded;
+  skuPricesState.modifiedSkus.add(s);
+
+  if (fromQuickPill) {
+    const inp = document.getElementById(`inpSkuPrice_${s}`);
+    if (inp) inp.value = rounded.toFixed(2);
+  }
+
+  recalculateAllLoadedDomainsBySkuPrices();
+  updateStatusBanner(
+    `עודכן מחיר מק"ט ${s} (${getSkuDescription(s) || "מותאם"}) ל-${fmtCurrency(rounded)} לצורך החישובים במערכת בלבד. כל הדוחות חושבו מחדש.`,
+    "info"
+  );
+  logAudit("EDIT_SKU_PRICE", s, `עדכון מחיר מק"ט ${s} ל-${rounded} ₪ במערכת`);
+}
+
+function addOrUpdateCustomSku() {
+  const sku = (document.getElementById("inpNewSkuCode")?.value || "").trim();
+  const desc = (document.getElementById("inpNewSkuDesc")?.value || "").trim();
+  const unit = (document.getElementById("inpNewSkuUnit")?.value || "יח").trim();
+  const priceRaw = document.getElementById("inpNewSkuPrice")?.value || "";
+  const price = parseFloat(priceRaw);
+
+  if (!sku || !/^\d{3,10}$/.test(sku)) {
+    updateStatusBanner("נא להזין מספר מק\"ט תקין (ספרות בלבד, למשל 8001394).", "warning");
+    return;
+  }
+  if (isNaN(price) || price < 0) {
+    updateStatusBanner("נא להזין מחיר ליחידה תקין (₪).", "warning");
+    return;
+  }
+
+  const rounded = Number(price.toFixed(2));
+  const hint = inferSkuDomainHint(sku, desc);
+  if (!skuPricesState.itemsBySku.has(sku)) {
+    skuPricesState.rawRows.push({
+      sku,
+      desc: desc || `מק"ט ${sku}`,
+      unit: unit || "יח",
+      price: rounded,
+      ...hint
+    });
+    skuPricesState.itemsBySku.set(sku, {
+      sku,
+      desc: desc || `מק"ט ${sku}`,
+      unit: unit || "יח",
+      domainHint: hint.domainHint,
+      isOwnership: hint.isOwnership,
+      sourcePrices: [rounded]
+    });
+  } else {
+    const existing = skuPricesState.itemsBySku.get(sku);
+    if (desc) existing.desc = desc;
+    if (unit) existing.unit = unit;
+    if (!existing.sourcePrices.includes(rounded)) existing.sourcePrices.push(rounded);
+  }
+
+  skuPricesState.activePriceBySku[sku] = rounded;
+  skuPricesState.modifiedSkus.add(sku);
+
+  document.getElementById("inpNewSkuCode").value = "";
+  document.getElementById("inpNewSkuDesc").value = "";
+  document.getElementById("inpNewSkuPrice").value = "";
+
+  recalculateAllLoadedDomainsBySkuPrices();
+  updateStatusBanner(`מק"ט ${sku} (${desc || getSkuDescription(sku)}) נשמר במחירון המערכת במחיר ${fmtCurrency(rounded)} וכל החישובים עודכנו.`, "success");
+}
+
+function resetSkuPricesToDefault() {
+  skuPricesState.fileNames = [];
+  rebuildSkuCatalogMaps(DEFAULT_SKU_CATALOG_ROWS, false);
+  recalculateAllLoadedDomainsBySkuPrices();
+  updateStatusBanner("מחירון המק\"טים אופס למחירון ברירת המחדל (ריכוז מקטים ומחירים 11/2026) וכל החישובים במערכת עודכנו.", "info");
+  logAudit("RESET_SKU_PRICES", "screenSkuPrices", "איפוס מחירון מק\"טים לברירת מחדל");
+}
+
+function collectActiveSkuSessionUsage() {
+  const usage = new Map();
+  const add = (sku, qty, amt) => {
+    const s = String(sku || "").trim();
+    if (!s || s === "-") return;
+    if (!usage.has(s)) usage.set(s, { qty: 0, amt: 0 });
+    const u = usage.get(s);
+    u.qty += Number(qty || 0);
+    u.amt = Number((u.amt + Number(amt || 0)).toFixed(2));
+  };
+
+  for (const r of batchState.rawRows) {
+    const sku = r.sku || "8001394";
+    const p = getSkuUnitPrice(sku, 6.93);
+    add(sku, r.quantity, r.quantity * p);
+  }
+  for (const r of onlineState.rawRows) {
+    const sku = r.sku || "8001398";
+    const p = getSkuUnitPrice(sku, 6.93);
+    add(sku, r.quantity, r.quantity * p);
+  }
+  for (const r of photoState.rows) {
+    const p = getSkuUnitPrice("8001397", 6.93);
+    add("8001397", r.calls, r.calls * p);
+  }
+  for (const r of testsState.rows) {
+    const sku = r.sku || "8002290";
+    const p = getEffectiveTestRowTariff(r);
+    add(sku, r.totalExaminees, r.totalExaminees * p);
+  }
+  for (const r of coursesState.rows) {
+    const pRef = getSkuUnitPrice("8001401", 6.93);
+    const pCor = getSkuUnitPrice("8001400", 6.93);
+    if (r.refreshQty > 0) add("8001401", r.refreshQty, r.refreshQty * pRef);
+    if (r.correctDrivingQty > 0) add("8001400", r.correctDrivingQty, r.correctDrivingQty * pCor);
+  }
+  for (const r of autodchState.tlvRows) {
+    if (r.billable) {
+      const p = getSkuUnitPrice(r.sku, 6.93);
+      add(r.sku, r.quantity, r.quantity * p);
+    }
+  }
+  for (const r of autodchState.btlRows) {
+    if (r.billable) {
+      const p = getSkuUnitPrice(r.sku, 6.93);
+      add(r.sku, r.quantity, r.quantity * p);
+    }
+  }
+  for (const r of ownershipState.rows) {
+    const sku = r.sku || mapOwnershipFeeToSku(r.origFeeRate || r.feeRate);
+    const p = getSkuUnitPrice(sku, r.feeRate);
+    add(sku, r.transfersCount, r.transfersCount * p);
+  }
+
+  // Also ensure any SKU that appeared in loaded files but wasn't in itemsBySku is added dynamically
+  for (const s of usage.keys()) {
+    if (!skuPricesState.itemsBySku.has(s)) {
+      const p = getSkuUnitPrice(s, 6.93);
+      const hint = inferSkuDomainHint(s, "");
+      skuPricesState.itemsBySku.set(s, {
+        sku: s,
+        desc: `מק"ט ${s} (זוהה בקבצי המקור)`,
+        unit: "יח",
+        domainHint: hint.domainHint,
+        isOwnership: hint.isOwnership,
+        sourcePrices: [p]
+      });
+      if (skuPricesState.activePriceBySku[s] === undefined) {
+        skuPricesState.activePriceBySku[s] = p;
+      }
+    }
+  }
+
+  return usage;
+}
+
+function renderSkuPricesScreen() {
+  const usageMap = collectActiveSkuSessionUsage();
+  const totalUniqueSkus = skuPricesState.itemsBySku.size;
+  const activeUsedSkusCount = Array.from(usageMap.values()).filter(u => u.qty > 0).length;
+  const modifiedCount = skuPricesState.modifiedSkus.size;
+
+  const badge1 = document.getElementById("navBadgeSkuPrices");
+  const badge2 = document.getElementById("navBadgeSkuSettings");
+  if (badge1) {
+    badge1.textContent = `${totalUniqueSkus} מק"טים`;
+    badge1.className = skuPricesState.fileNames.length > 0 || modifiedCount > 0 ? "badge badge-success" : "badge badge-info";
+  }
+  if (badge2) {
+    badge2.textContent = modifiedCount > 0 ? `${modifiedCount} עודכנו` : "פעיל";
+  }
+
+  const subEl = document.getElementById("skuPricesDropZoneSubtitle");
+  if (subEl) {
+    subEl.textContent = skuPricesState.fileNames.length > 0
+      ? `נטען קובץ מחירון: ${skuPricesState.fileNames.join(", ")} (${fmtNum(totalUniqueSkus)} מק"טים ייחודיים מתוך ${fmtNum(skuPricesState.rawRows.length)} שורות בגיליון 'ריכוז מקטים ומחירים').`
+      : `פעיל מחירון מק"טים מובנה מגיליון 'ריכוז מקטים ומחירים' (11/2026 - ${fmtNum(totalUniqueSkus)} מק"טים). ניתן לטעון קובץ מחירים וחיובים מיוחדים (.xlsx) או לערוך מחירים בטבלה.`;
+  }
+
+  let totalSessionPayBySkus = 0;
+  for (const u of usageMap.values()) totalSessionPayBySkus += u.amt;
+  totalSessionPayBySkus = Number(totalSessionPayBySkus.toFixed(2));
+
+  const kpiEl = document.getElementById("skuPricesKpiGrid");
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label"><span>סה"כ מק"טים במחירון המערכת</span><span class="badge badge-info">${skuPricesState.fileNames.length > 0 ? "מקובץ שנטען" : "מחירון 11/2026"}</span></div>
+        <div class="kpi-val">${fmtNum(totalUniqueSkus)} מק"טים</div>
+        <div class="kpi-meta"><span>מתוך ${fmtNum(skuPricesState.rawRows.length)} שורות בגיליון "ריכוז מקטים ומחירים"</span></div>
+      </div>
+      <div class="kpi-card kpi-success">
+        <div class="kpi-label"><span>מק"טים פעילים בקבצים שנטענו בסשן</span><span class="badge badge-success">${fmtNum(activeUsedSkusCount)} מק"טים בשימוש</span></div>
+        <div class="kpi-val">${fmtCurrency(totalSessionPayBySkus)}</div>
+        <div class="kpi-meta"><span>סך כל החיובים המחושבים בסשן לפי מחירי המק"טים</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>עדכוני מחיר ידניים בסשן (לצורך חישוב)</span><span class="badge ${modifiedCount > 0 ? 'badge-warning' : 'badge-muted'}">${modifiedCount > 0 ? `${modifiedCount} שונו ידנית` : "ללא שינוי ידני"}</span></div>
+        <div class="kpi-val">${fmtNum(modifiedCount)}</div>
+        <div class="kpi-meta"><span>השינויים פועלים בזיכרון המערכת בלבד ואינם משנים את קובץ המקור</span></div>
+      </div>
+    `;
+  }
+
+  const q = (document.getElementById("txtSkuSearch")?.value || "").trim().toLowerCase();
+  const catFilter = document.getElementById("selSkuCategoryFilter")?.value || "ALL";
+
+  const itemsList = Array.from(skuPricesState.itemsBySku.values()).filter(item => {
+    const u = usageMap.get(item.sku) || { qty: 0, amt: 0 };
+    const isMod = skuPricesState.modifiedSkus.has(item.sku);
+    if (catFilter === "ACTIVE_SESSION" && u.qty <= 0) return false;
+    if (catFilter === "INFO_SERVICES" && item.isOwnership) return false;
+    if (catFilter === "OWNERSHIP" && !item.isOwnership) return false;
+    if (catFilter === "MODIFIED" && !isMod) return false;
+    if (q) {
+      const hay = `${item.sku} ${item.desc} ${item.domainHint} ${item.unit}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => a.sku.localeCompare(b.sku, undefined, { numeric: true }));
+
+  const tbody = document.querySelector("#tblSkuPricesCatalog tbody");
+  if (!tbody) return;
+
+  let rowsHtml = "";
+  itemsList.forEach((item, idx) => {
+    const activePrice = getSkuUnitPrice(item.sku, item.sourcePrices[0] || 0);
+    const u = usageMap.get(item.sku) || { qty: 0, amt: 0 };
+    const isMod = skuPricesState.modifiedSkus.has(item.sku);
+    const catBadge = item.isOwnership
+      ? `<span class="badge badge-warning">${escHtml(item.domainHint)}</span>`
+      : `<span class="badge badge-info">${escHtml(item.domainHint)}</span>`;
+
+    const sourcePricesPills = item.sourcePrices.map(sp => {
+      const isSelected = Math.abs(sp - activePrice) < 0.005;
+      return `<button type="button" class="btn ${isSelected ? 'btn-primary' : ''}" style="min-height:28px; padding:0 8px; font-size:12px; margin-left:4px;" onclick="onSkuPriceEdit('${escHtml(item.sku)}', ${sp}, true)" title="לחץ לבחירת מחיר זה לחישוב במערכת">${fmtCurrency(sp)}</button>`;
+    }).join("");
+
+    rowsHtml += `
+      <tr style="${isMod ? 'background-color:var(--bg-warning);' : ''}">
+        <td class="num">${idx + 1}</td>
+        <td class="num" style="font-weight:700; font-size:15px;">${escHtml(item.sku)}</td>
+        <td style="font-weight:700;">${escHtml(item.desc)}</td>
+        <td><span class="badge badge-muted">${escHtml(item.unit)}</span></td>
+        <td>${catBadge}</td>
+        <td class="num">${sourcePricesPills}</td>
+        <td>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="number" id="inpSkuPrice_${escHtml(item.sku)}" class="form-control" style="max-width:130px; min-height:36px; font-weight:700;" step="0.01" min="0" value="${activePrice.toFixed(2)}" onchange="onSkuPriceEdit('${escHtml(item.sku)}', this.value, false)">
+            <span style="font-size:13px; color:var(--text-secondary);">₪</span>
+            ${isMod ? `<span class="badge badge-warning">עודכן במערכת</span>` : ""}
+          </div>
+        </td>
+        <td class="num" style="font-weight:700;">${u.qty > 0 ? fmtNum(u.qty) : "-"}</td>
+        <td class="num" style="font-weight:700; color:${u.amt > 0 ? 'var(--color-success)' : 'var(--text-secondary)'};">${u.amt > 0 ? fmtCurrency(u.amt) : "-"}</td>
+      </tr>
+    `;
+  });
+
+  tbody.innerHTML = rowsHtml;
+
+  const srcFooter = document.getElementById("skuPricesFooterSource");
+  if (srcFooter) {
+    srcFooter.textContent = skuPricesState.fileNames.length > 0
+      ? `מקור המחירון: ${skuPricesState.fileNames.join(", ")} (גיליון "ריכוז מקטים ומחירים")`
+      : `מקור המחירון: גיליון "ריכוז מקטים ומחירים" (11/2026 - מובנה במערכת)`;
+  }
+}
+
+function exportSkuPricesToExcel() {
+  const usageMap = collectActiveSkuSessionUsage();
+  const itemsList = Array.from(skuPricesState.itemsBySku.values()).sort((a, b) => a.sku.localeCompare(b.sku, undefined, { numeric: true }));
+
+  const rows = itemsList.map(item => {
+    const activePrice = getSkuUnitPrice(item.sku, item.sourcePrices[0] || 0);
+    const u = usageMap.get(item.sku) || { qty: 0, amt: 0 };
+    return [
+      { v: item.sku, t: "s", bold: true },
+      { v: item.desc, t: "s" },
+      { v: item.unit, t: "s" },
+      { v: activePrice, t: "c", bold: true },
+      { v: item.domainHint, t: "s" },
+      { v: u.qty, t: "n" },
+      { v: u.amt, t: "c" }
+    ];
+  });
+
+  downloadNativeXlsx("ריכוז_מקטים_ומחירים_במערכת.xlsx", [
+    {
+      name: "ריכוז מקטים ומחירים",
+      headers: ["מס' מק\"ט", "תיאור מק\"ט", "יחידת מידה", "מחיר ליחידה (₪)", "שיוך לתחום במערכת", "כמות פעילה בסשן", "סה\"כ חיוב מחושב בסשן (₪)"],
+      rows,
+      colWidths: [16, 36, 14, 18, 30, 18, 22]
+    }
+  ]);
+  updateStatusBanner(`יוצא בהצלחה מחירון המק"טים של המערכת (${fmtNum(itemsList.length)} מק"טים).`, "success");
+}
+
+/* =========================================================================
    GLOBAL ACTIONS & FILE INPUT / DRAG-AND-DROP LISTENERS
    ========================================================================= */
 function exportActiveDomainToExcel() {
-  if (currentScreenId === "screenDataSources" || currentScreenId === "screenUnified" || currentScreenId === "screenUnifiedReport") {
+  if (currentScreenId === "screenSkuPrices") {
+    exportSkuPricesToExcel();
+  } else if (currentScreenId === "screenDataSources" || currentScreenId === "screenUnified" || currentScreenId === "screenUnifiedReport") {
     exportUnifiedToExcel();
   } else if (currentScreenId === "screenMissingCharges" || currentScreenId === "screenMissingChargesReport") {
     exportMissingChargesToExcel();
@@ -12964,6 +13486,13 @@ document.getElementById("centralFilesInput").addEventListener("change", e => {
 document.getElementById("missingInvoicesFilesInput").addEventListener("change", e => {
   if (e.target.files && e.target.files.length > 0) {
     handleMissingInvoicesUpload(e.target.files);
+    e.target.value = "";
+  }
+});
+
+document.getElementById("skuPricesFilesInput").addEventListener("change", e => {
+  if (e.target.files && e.target.files.length > 0) {
+    handleSkuPricesUpload(e.target.files);
     e.target.value = "";
   }
 });
@@ -13089,8 +13618,6 @@ function setupDropZone(zoneId, onFilesDropped) {
    STARTUP INITIALIZATION (EMPTY BY DEFAULT, OPENING ON "מקורות הנתונים")
    ========================================================================= */
 (function initApp() {
-  refreshInvoiceRootStatus();
-  restoreInvoiceMappingFromDataFolder();
   const header = document.querySelector(".app-header");
   const syncHeaderHeight = () => document.documentElement.style.setProperty("--measured-header-height", `${header.offsetHeight}px`);
   syncHeaderHeight();
@@ -13107,6 +13634,7 @@ function setupDropZone(zoneId, onFilesDropped) {
 
   setupDropZone("centralDropZone", files => handleCentralFilesUpload(files));
   setupDropZone("missingInvoicesDropZone", files => handleMissingInvoicesUpload(files));
+  setupDropZone("skuPricesDropZone", files => handleSkuPricesUpload(files));
   setupDropZone("batchDropZone", files => handleBatchFilesUpload(files, false));
   setupDropZone("onlineDropZone", files => handleOnlineFilesUpload(files, false));
   setupDropZone("photoDropZone", files => handlePhotoFilesUpload(files, false));
@@ -13124,6 +13652,7 @@ function setupDropZone(zoneId, onFilesDropped) {
   renderAutodchScreens();
   renderOwnershipScreens();
   renderMissingChargesScreens();
+  renderSkuPricesScreen();
   syncAllScreensAndNavigation();
   updateStatusBanner("המערכת מוכנה. גרור קבצים מכל סוג (Excel / PDF) לאיזור הטעינה המרכזי במסך 'מקורות הנתונים' לזיהוי אוטומטי ופתיחת המסכים בתפריט.", "info");
 })();
